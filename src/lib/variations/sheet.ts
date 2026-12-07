@@ -21,7 +21,19 @@ export interface SheetLine {
   amount: number | null;
 }
 
+/**
+ * Two kinds of the one sheet (README R195): a PRICE given before the work, and WORKS COMPLETED under the client's
+ * site instruction, at cost plus a margin. Same row, same lines — a sheet changes kind without anything re-entered.
+ */
+export type SheetBasis = 'price' | 'completed';
+
 export interface PriceSheet {
+  basis: SheetBasis;
+  /** Cost plus this many per cent — only on a works-completed sheet. Null is no margin line. */
+  margin_percent: number | null;
+  /** The site instruction the work was done under: its number, and its date. */
+  instruction_ref: string | null;
+  instruction_date: string | null;
   addressed_to: string | null;
   project_line: string | null;
   price_date: string | null;
@@ -33,7 +45,16 @@ export interface PriceSheet {
 }
 
 export const DEFAULT_VALID_DAYS = 30;
-export const GST_RATE = 0.1;
+export const GST_PERCENT = 10;
+/** What a works-completed sheet starts at when the office chooses it — shown, and theirs to change before saving. */
+export const DEFAULT_MARGIN_PERCENT = 10;
+
+/** The words that differ between the two kinds. */
+export function sheetWords(basis: SheetBasis): { title: string; banner: string; scope: string; exclusions: string; slug: string } {
+  return basis === 'completed'
+    ? { title: 'Variation — works completed', banner: 'KOOBOOLONG — VARIATION, WORKS COMPLETED', scope: 'Works completed', exclusions: 'Notes', slug: 'works_completed' }
+    : { title: 'Variation price', banner: 'KOOBOOLONG — VARIATION PRICE', scope: 'Scope & assumptions', exclusions: 'Exclusions', slug: 'price' };
+}
 
 /** The exclusions the company's sheet has carried — offered as a start, never put on a sheet unasked. */
 export const STANDARD_EXCLUSIONS = [
@@ -73,24 +94,67 @@ export function moveItem(lines: readonly SheetLine[], order: readonly string[], 
   return ids;
 }
 
-export interface SheetTotals { subtotal: number; gst: number; total: number; unpriced: number }
-/** Subtotal ex GST over the priced items, GST at ten per cent, the total. Unpriced items are counted, never added as nothing. */
-export function sheetTotals(lines: readonly Pick<SheetLine, 'quantity' | 'rate' | 'amount'>[]): SheetTotals {
-  let subtotal = 0; let unpriced = 0;
-  for (const l of lines) { const a = sheetAmount(l); if (a == null) unpriced += 1; else subtotal += a; }
-  subtotal = round2(subtotal);
-  const gst = round2(subtotal * GST_RATE);
-  return { subtotal, gst, total: round2(subtotal + gst), unpriced };
+/**
+ * So many per cent of an amount, to the cent, half up — in whole cents and hundredths of a per cent, so it comes out
+ * as the database's `round(cost * pct / 100, 2)` does and never a float's cent short (a tenth of 19,131.25 is 1,913.13).
+ */
+export function percentOf(amount: number, percent: number): number {
+  return Math.floor((Math.round(amount * 100) * Math.round(percent * 100) + 5000) / 10000) / 100;
+}
+
+/** A variation's claim: the cost of its lines plus the margin on it — the TS twin of app.variation_claim_total; change both together. */
+export function claimTotal(cost: number, marginPercent: number | null | undefined): number {
+  return marginPercent == null ? round2(cost) : round2(cost + percentOf(cost, marginPercent));
+}
+
+export interface SheetTotals {
+  /** The priced items added up. */
+  cost: number;
+  /** The margin on the cost, where the sheet names one; null where it does not. */
+  margin: number | null;
+  marginPercent: number | null;
+  /** Ex GST: the cost, with the margin on it where there is one. */
+  subtotal: number;
+  gst: number;
+  total: number;
+  unpriced: number;
+}
+/** The priced items added up, the margin where there is one, GST at ten per cent, the total. Unpriced items are counted, never added as nothing. */
+export function sheetTotals(lines: readonly Pick<SheetLine, 'quantity' | 'rate' | 'amount'>[], marginPercent: number | null = null): SheetTotals {
+  let cost = 0; let unpriced = 0;
+  for (const l of lines) { const a = sheetAmount(l); if (a == null) unpriced += 1; else cost += a; }
+  cost = round2(cost);
+  const margin = marginPercent == null ? null : percentOf(cost, marginPercent);
+  const subtotal = round2(cost + (margin ?? 0));
+  const gst = percentOf(subtotal, GST_PERCENT);
+  return { cost, margin, marginPercent, subtotal, gst, total: round2(subtotal + gst), unpriced };
+}
+
+/** 10 · 12.5 — a percentage as it is said. */
+export const fmtPercent = (n: number) => String(Math.round(n * 100) / 100);
+
+/** The days the work was done on, from the lines that carry one: first to last. Null where no line says. */
+export function worksPeriod(lines: readonly Pick<SheetLine, 'work_date'>[]): { from: string; to: string } | null {
+  const days = lines.map((l) => l.work_date).filter((d): d is string => Boolean(d)).sort();
+  return days.length ? { from: days[0], to: days[days.length - 1] } : null;
+}
+
+/** The instruction's number where the variation's title already carries it ("SI#0611 – …") — offered, never saved unasked. */
+export function guessInstructionRef(title: string): string | null {
+  const m = /\bS\.?I\.?\s*#?\s*-?\s*\d[\w/]*/i.exec(title);
+  return m ? m[0].replace(/\s+/g, '') : null;
 }
 
 /** What has to be answered before the sheet prints. Empty means it is ready to send. */
-export function sheetProblems(sheet: Pick<PriceSheet, 'addressed_to' | 'price_date'> | null, lines: readonly SheetLine[]): string[] {
+export function sheetProblems(sheet: (Pick<PriceSheet, 'addressed_to' | 'price_date'> & Partial<Pick<PriceSheet, 'basis' | 'instruction_ref' | 'instruction_date'>>) | null, lines: readonly SheetLine[]): string[] {
   const out: string[] = [];
   if (lines.length === 0) out.push('There are no items yet — add the labour, plant and materials in the build-up above.');
   const blank = lines.filter((l) => sheetAmount(l) == null);
   if (blank.length) out.push(`${blank.length} item${blank.length === 1 ? ' has' : 's have'} no quantity or no rate: ${blank.slice(0, 4).map((l) => l.description).join('; ')}${blank.length > 4 ? '…' : ''}.`);
   if (!sheet?.addressed_to?.trim()) out.push('Say who the price is to.');
-  if (!sheet?.price_date) out.push('Give the price its date.');
+  if (!sheet?.price_date) out.push(sheet?.basis === 'completed' ? 'Give the sheet its date.' : 'Give the price its date.');
+  // Works completed stand on the instruction to do them: its number or its date has to be on the sheet.
+  if (sheet?.basis === 'completed' && !sheet.instruction_ref?.trim() && !sheet.instruction_date) out.push('Give the site instruction’s number or its date.');
   return out;
 }
 
@@ -127,9 +191,15 @@ export function fmtLongDate(iso: string | null | undefined): string {
 }
 
 /** The line the sheet closes on: its own if one was typed, else the standing one built from who it is to and how long it stands. */
-export function closingLine(sheet: Pick<PriceSheet, 'closing_note' | 'valid_days' | 'addressed_to'>): string {
+export function closingLine(sheet: Pick<PriceSheet, 'closing_note' | 'valid_days' | 'addressed_to'> & Partial<Pick<PriceSheet, 'basis' | 'margin_percent' | 'instruction_ref' | 'instruction_date'>>): string {
   if (sheet.closing_note?.trim()) return sheet.closing_note.trim();
-  const days = sheet.valid_days ?? DEFAULT_VALID_DAYS;
   const who = sheet.addressed_to?.trim();
-  return `Price valid for ${days} days and subject to ${who ? `${who}'s` : 'the client\'s'} written instruction before works start.`;
+  const whose = who ? `${who}'s` : 'the client\'s';
+  if (sheet.basis === 'completed') {
+    const ref = sheet.instruction_ref?.trim();
+    return `Works carried out under ${whose} site instruction${ref ? ` ${ref}` : ''}${sheet.instruction_date ? ` dated ${fmtLongDate(sheet.instruction_date)}` : ''}`
+      + `${sheet.margin_percent != null ? `, priced at cost plus ${fmtPercent(sheet.margin_percent)}%` : ''}.`;
+  }
+  const days = sheet.valid_days ?? DEFAULT_VALID_DAYS;
+  return `Price valid for ${days} days and subject to ${whose} written instruction before works start.`;
 }

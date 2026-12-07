@@ -17,7 +17,7 @@ export interface PriceSheetData {
 }
 
 const num = (v: unknown): number | null => (v == null || v === '' ? null : Number(v));
-const SHEET_COLUMNS = 'addressed_to, project_line, price_date, valid_days, scope, exclusions, closing_note, item_order';
+const SHEET_COLUMNS = 'basis, margin_percent, instruction_ref, instruction_date, addressed_to, project_line, price_date, valid_days, scope, exclusions, closing_note, item_order';
 
 export async function loadPriceSheet(supabase: SupabaseClient, registerId: string): Promise<PriceSheetData | null> {
   // Never `select *` on the register: its value columns are locked (README R105).
@@ -36,13 +36,13 @@ export async function loadPriceSheet(supabase: SupabaseClient, registerId: strin
     id: String(l.id), kind: l.kind as CostKind, description: String(l.description), person_name: (l.person_name as string | null) ?? null,
     work_date: (l.work_date as string | null) ?? null, quantity: num(l.quantity), unit: String(l.unit), rate: num(l.rate), amount: num(l.amount),
   }));
-  const s = sheetRow as (Omit<PriceSheet, 'item_order'> & { item_order: string[] | null }) | null;
+  const s = sheetRow as (Omit<PriceSheet, 'item_order' | 'margin_percent' | 'basis'> & { item_order: string[] | null; margin_percent: number | string | null; basis: string | null }) | null;
   return {
     register: { id: reg.id as string, project_id: reg.project_id as string, seq: Number(reg.seq), title: reg.title as string, status: String(reg.status), vr_ref: (reg.vr_ref as string | null) ?? null },
     project: { id: project.id as string, name: project.name as string, code: project.code as string },
     org,
     lines,
-    sheet: s ? { ...s, item_order: s.item_order ?? [] } : null,
+    sheet: s ? { ...s, basis: s.basis === 'completed' ? 'completed' : 'price', margin_percent: num(s.margin_percent), item_order: s.item_order ?? [] } : null,
     defaults: {
       addressed_to: last?.addressed_to ?? ((project.principal_contractor as string | null)?.trim() || null),
       project_line: last?.project_line ?? (project.name as string),

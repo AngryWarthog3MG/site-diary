@@ -639,6 +639,11 @@ improvising; the register once shipped dead because a live smoke test was skippe
   `item_order`; no money; keepers write; frozen unless raised/priced) is the rest. `raise_variation(project, title)` raises one from
   the office (next number). `PriceSheetBlock` under the build-up; `GET /api/variations/[id]/pdf` — money + aal2 checked in the
   route, refuses a sheet with a blank in it, returned never stored, in `outputFileTracingIncludes`
+  TWO KINDS OF THE ONE SHEET (README R195, suite 79): `basis` price | completed — works done under a site instruction
+  (`instruction_ref` / `instruction_date`, one required) at COST PLUS `margin_percent` (only on a completed sheet), printed as its
+  own line. The margin is in the variation's CLAIM: `app.variation_claim_total` (lines' cost + margin, to the cent) feeds the
+  register's estimate from both the lines' sync and the sheet's; TS twin `claimTotal` / `percentOf` (whole cents) — change both
+  together. Changing kind re-enters nothing; never add a second table or a copy for the other kind
 - `src/lib/messages/` — messages from the office to a person (README R112): table `messages` (the office — admin or PM, R136 — sends to a
   member of its jobs; body and parties frozen; NEVER deleted, service role included; read/acknowledged stamped only by the
   recipient through `mark_message_read` / `acknowledge_message`; push outcome via `record_message_push`). Send through

@@ -10,7 +10,7 @@ import { LOGO_DATA_URI } from '@/lib/pdf/logo';
 import { perthToday } from '@/lib/push/decide';
 import { registerNumber } from '@/lib/claims/register';
 import { loadPriceSheet } from '@/lib/variations/sheet-load';
-import { sheetProblems } from '@/lib/variations/sheet';
+import { sheetProblems, sheetWords } from '@/lib/variations/sheet';
 import { VARIATION_PRICE_CSS, variationPriceBodyHtml } from '@/lib/variations/sheet-html';
 
 export const maxDuration = 300;
@@ -44,18 +44,20 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   if (problems.length || !data.sheet) return fail('bad_request', `The price sheet is not ready to print. ${problems.join(' ')}`, 409);
 
   const ref = registerNumber(data.register.seq);
-  const html = ['<!doctype html>', '<html lang="en-AU"><head><meta charset="utf-8">', `<title>Variation price ${ref} — ${data.org.name}</title>`,
+  // A price given before the work, or works completed under an instruction at cost plus (README R195) — the one sheet.
+  const words = sheetWords(data.sheet.basis);
+  const html = ['<!doctype html>', '<html lang="en-AU"><head><meta charset="utf-8">', `<title>${words.title} ${ref} — ${data.org.name}</title>`,
     `<style>${EMBEDDED_FONT_CSS}</style>`, `<style>${DOCKET_CSS}</style>`, `<style>${VARIATION_PRICE_CSS}</style>`, '</head><body>',
     variationPriceBodyHtml({ orgName: data.org.name, logo: LOGO_DATA_URI, ref, title: data.register.title, clientRef: data.register.vr_ref, projectFallback: data.project.name }, data.sheet, data.lines),
     '</body></html>'].join('');
   try {
     const pdf = await renderPdfDocument(html, {
-      title: `Variation price ${ref} — ${data.register.title}`, author: data.org.name, subject: `${data.project.name} — variation price ${ref}`,
-      keywords: [data.org.code, data.project.code, ref, 'variation price'],
+      title: `${words.title} ${ref} — ${data.register.title}`, author: data.org.name, subject: `${data.project.name} — ${words.title.toLowerCase()} ${ref}`,
+      keywords: [data.org.code, data.project.code, ref, words.title.toLowerCase()],
       instant: new Date(`${data.sheet.price_date ?? perthToday()}T00:00:00Z`), idSeed: createHash('sha256').update(html).digest('hex'),
-      footerLeft: `${data.org.code}_${data.project.code} · VARIATION PRICE · ${ref}`,
+      footerLeft: `${data.org.code}_${data.project.code} · ${words.title.toUpperCase()} · ${ref}`,
     });
-    return new Response(Buffer.from(pdf), { status: 200, headers: { 'content-type': 'application/pdf', 'content-disposition': `inline; filename="${data.org.code}_${data.project.code}_${ref}_variation_price.pdf"`, 'cache-control': 'no-store' } });
+    return new Response(Buffer.from(pdf), { status: 200, headers: { 'content-type': 'application/pdf', 'content-disposition': `inline; filename="${data.org.code}_${data.project.code}_${ref}_variation_${words.slug}.pdf"`, 'cache-control': 'no-store' } });
   } catch (err) {
     if (err instanceof BrowserUnavailableError) return fail('server_error', err.message, 501);
     return fail('server_error', `Could not render the variation price: ${err instanceof Error ? err.message.split('\n')[0] : 'PDF rendering failed.'}`, 500);

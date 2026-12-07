@@ -4224,6 +4224,34 @@ The reference prints as the register's own (V-002), with the client's reference 
 built: a company-wide library of scope wording; the sheet attached to the monthly claim automatically (it is printed
 and put in by hand); a signature or acceptance block (the company's sheet has none).
 
+**R195. Works completed, at cost plus.** On seeing R194: "the variation price is good, but I actually just wanted to
+give the price of works completed. They sent me a site instruction to proceed with the works and I only want to give
+them the rates and price for the works we done. Cost plus 10%." And, having already filled one in: "take the data from
+the sheets I've just done, I don't want to redo it." Migration 20261207120000, suite 79.
+
+- **Two kinds of the ONE sheet** (`variation_price_sheets.basis`): `price`, a price before the work (R194, unchanged),
+  and `completed`, works done under the client's site instruction. It is the same row and the same build-up lines, so
+  a sheet changes kind with nothing re-entered — the items, the addressee, the project line and the text all stay.
+  That is the whole answer to "don't make me redo it": no data is copied or migrated, the sheet already written is
+  the sheet.
+- **A works-completed sheet** carries the instruction's number and date in place of the validity (one of the two is
+  required — the work stands on the instruction), the day beside each item and who did it where the line says, "Works
+  carried out" from the first to the last of those days, the heading "Works completed" where a price says "Scope &
+  assumptions", and closes on "Works carried out under <client>'s site instruction <ref> dated <date>, priced at cost
+  plus N%". Where the variation's title already carries the number ("SI#0611 – …") the form offers it.
+- **Cost plus is a line of its own**, not an uplift hidden in the rates: the items print at cost, then Cost of works,
+  Margin (N%), Subtotal, GST, Total. `margin_percent` sits only on a works-completed sheet (a price before the work
+  carries its margin in its rates) and starts at ten when the kind is chosen — shown, and the office's to change.
+- **The margin is in the variation's claim, not just on the paper.** The register's figure, the tracker, the build-up's
+  own "Claim" and what is stamped as claimed at submission all read one function, `app.variation_claim_total`: the
+  lines' cost plus the sheet's percentage of it, to the cent. The lines' sync uses it and so does a new sync on the
+  sheet, so a line changed or a margin changed moves the claim either way. TS twin `claimTotal` / `percentOf`, in
+  whole cents so it rounds as the database does (a tenth of 19,131.25 is 1,913.13) — change both together.
+
+Not built: a margin per item or per kind (one percentage on the whole cost); the instruction itself filed against the
+variation (it is named, not attached); turning a submitted price into a works-completed claim as a second document —
+it is one sheet, and it is whichever kind it was when it was sent.
+
 ## Not built, and deliberately so
 
 - **Organisation and project creation.** `projects` can be inserted by an org admin;

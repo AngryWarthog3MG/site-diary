@@ -5287,3 +5287,7 @@ body:has(> .topbar) .homefoot--top { display: none; }
 .vps-sheet__closing { margin: 0.9rem 0 0; font-size: 0.9rem; font-weight: 600; }
 .vps-form { display: grid; gap: 0.6rem; }
 .vps-form .field { margin: 0; }
+.vps-kind { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.5rem; margin: 0.7rem 0 0; }
+.vps-kind__btn { padding: 0.6rem 0.8rem; border: 1px solid var(--ink-12); border-radius: 10px; background: var(--paper); color: var(--ink); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.vps-kind__btn small { display: block; margin-top: 0.15rem; font-size: 0.75rem; font-weight: 400; color: var(--ink-60); }
+.vps-kind__btn.is-on { border-color: var(--teal); background: var(--teal-tint); color: var(--teal-deep); }

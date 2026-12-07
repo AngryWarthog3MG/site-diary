@@ -12,6 +12,7 @@ import {
   proposeFromDiary, summarise, type CostKind, type CostLine, type RateItem,
 } from '@/lib/variations/costs';
 import type { BuildUpData } from '@/lib/variations/load';
+import { claimTotal, fmtPercent } from '@/lib/variations/sheet';
 
 type Draft = {
   kind: CostKind;
@@ -42,7 +43,7 @@ const qty = (q: number | null, unit: string) => (q == null ? '—' : unit === 'h
  * is raised or priced; once it is submitted the page reads what was claimed. Amounts on screen are previews: the
  * database works out every one, and the variation's estimate is their sum.
  */
-export function BuildUp({ data, canManage, today }: { data: BuildUpData; canManage: boolean; today: string }) {
+export function BuildUp({ data, canManage, today, marginPercent = null }: { data: BuildUpData; canManage: boolean; today: string; /** Cost plus this many per cent, where the variation's sheet says so (README R195). */ marginPercent?: number | null }) {
   const router = useRouter();
   const { register: reg, project } = data;
   const open = buildUpOpen(reg.status);
@@ -149,8 +150,8 @@ export function BuildUp({ data, canManage, today }: { data: BuildUpData; canMana
       <div className="bu-totals">
         <div className="bu-totals__main">
           <span className="label">{reg.agreed_cost != null ? 'Built up' : 'Claim'}</span>
-          <strong className="mono">{sum.count ? fmtMoney(sum.total) : '—'}</strong>
-          <span className="caption">{sum.count ? `${sum.count} line${sum.count === 1 ? '' : 's'}` : 'No lines yet'}</span>
+          <strong className="mono">{sum.count ? fmtMoney(claimTotal(sum.total, marginPercent)) : '—'}</strong>
+          <span className="caption">{sum.count ? `${sum.count} line${sum.count === 1 ? '' : 's'}${marginPercent != null ? ` · cost ${fmtMoney(sum.total)} plus ${fmtPercent(marginPercent)}%` : ''}` : 'No lines yet'}</span>
         </div>
         {COST_KINDS.map((k) => (
           <div key={k} className={sum.countByKind[k] ? '' : 'bu-totals--none'}>

@@ -61,7 +61,7 @@ export default async function BuildUpPage({ params }: { params: Promise<{ id: st
         variation’s claim on the tracker and on the day’s Variations tab. Rates come from the rate card; a line keeps the
         rate it was added at.
       </p>
-      <BuildUp data={data} canManage={canManageRegisters(current.role)} today={perthToday()} />
+      <BuildUp data={data} canManage={canManageRegisters(current.role)} today={perthToday()} marginPercent={sheetData?.sheet?.margin_percent ?? null} />
       {/* The same lines, set out as the price the company sends (README R194). Its lines arrive as props, so a line changed above redraws it without
           losing what is typed here; only a change of status starts it afresh. */}
       {sheetData && <PriceSheetBlock key={sheetData.register.status} data={sheetData} canManage={canManageRegisters(current.role)} today={perthToday()} />}
