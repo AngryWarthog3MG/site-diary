@@ -7,6 +7,7 @@ import { loadClaimsData, type ClaimsData } from '@/lib/claims/load';
 import { BrandMark } from '@/components/brand-mark';
 import { perthToday } from '@/lib/push/decide';
 import { VariationTracker } from './variation-tracker';
+import { RaiseVariation } from './raise-variation';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Variation tracker · Kooboolong IMS' };
@@ -61,6 +62,7 @@ export default async function VariationsPage({
       <hr className="rule" />
       <MoneyLock state={money} next={`/variations?project=${current.project_id}`} />
       {loadError && <p className="notice gap">{loadError}</p>}
+      {canManageRegisters(current.role) && <RaiseVariation projectId={current.project_id} moneyOpen={money === 'open'} />}
       {data && <VariationTracker data={data} userId={userId} canManage={canManageRegisters(current.role)} today={perthToday()} />}
     </main>
   );

@@ -39,8 +39,9 @@ export function VariationTracker({ data, userId, canManage, today }: { data: Cla
   if (items.length === 0) {
     return (
       <p className="claims-nil">
-        Nothing yet. A variation joins this tracker the moment it is written into a diary, signed or not, and gets a
-        number — the first will be {registerNumber(1)}. From there you move it along as it is priced, sent, decided and paid.
+        Nothing yet. A variation joins this tracker the moment it is written into a diary, signed or not — or is raised
+        here to be priced — and gets a number; the first will be {registerNumber(1)}. From there you move it along as it is
+        priced, sent, decided and paid.
       </p>
     );
   }

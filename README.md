@@ -4191,6 +4191,39 @@ when we got it" months later. Migration 20261125100000, suite 77.
 Not built: adding a photograph to a check after it is signed (it is frozen — that is a new check or a defect); the
 photographs in the job's photo library (R173); a caption per photograph.
 
+**R194. The variation price sheet.** "I need you to add Variation template into the app so I can populate it with my
+own figures but keeping it in our format so I can submit it with our monthly claim." The format already existed — the
+sheet the office sends as a spreadsheet: KOOBOOLONG — VARIATION PRICE; To, Project, Variation, Date, Variation ref,
+Price valid; Item / Description / Qty / Unit / Rate (ex GST) / Amount (ex GST); Subtotal, GST, Total; Scope &
+assumptions; Exclusions; the validity line. The app had the figures' home (the build-up, R104) and nothing that turned
+them into that page. Migration 20261207100000, suite 78.
+
+- **The figures are the build-up's lines, and only those.** Nothing is typed twice: a quantity, unit or rate is
+  changed in the build-up and the sheet follows. The internal half of the spreadsheet — cost rates, hidden costs, the
+  margin and the uplift — is NOT in the app and was not brought in; the lines are the rates as they go to the client.
+  Four units were added for the things a price carries: L, trip, night, allowance.
+- **The rest of the sheet is `variation_price_sheets`**, one row per variation: who it is to (starts from the job's
+  head contractor), the project as it should print (starts from the job's last sheet, so "Name (Job 1234)" is typed
+  once), the date, the days the price stands (30 unless changed), scope and assumptions and exclusions typed one to a
+  line and printed as dot points, a closing line of its own if the standing one will not do, and `item_order` — the
+  order the items read in, set with the arrows. It holds no money. "Start from our standard exclusions" adds the four
+  the company's sheet has carried; nothing is put on a sheet unasked.
+- **A variation can be raised from the office** (`raise_variation`, a register keeper): a price asked for before the
+  work has no diary day to be born in. It takes the job's next number and is "raised" with a line of history, exactly
+  like one from a diary, and a day that later picks that number joins it.
+- **It does not print with a blank in it** (`sheetProblems`, asked again in the route): no items, an item with no
+  quantity or no rate, nobody it is to, or no date — each named. Subtotal is the priced items added up, GST ten per
+  cent of it, to the cent; the test holds the arithmetic and the formatting ($90,180.00, 2,880, 16 November 2026).
+- **Printed, never stored** — `GET /api/variations/[id]/pdf`. It is money from top to bottom, so it is for someone who
+  sees the money with their code entered (R105, R106), checked in the route as well as the page. The build-up and the
+  sheet are the record; a stored PDF of money is what R105 keeps out of the buckets.
+- **Frozen with the build-up**: it changes while the variation is raised or priced; once submitted it is what was sent,
+  and changes again only if the variation is moved back to Priced.
+
+The reference prints as the register's own (V-002), with the client's reference beside it where one is recorded. Not
+built: a company-wide library of scope wording; the sheet attached to the monthly claim automatically (it is printed
+and put in by hand); a signature or acceptance block (the company's sheet has none).
+
 ## Not built, and deliberately so
 
 - **Organisation and project creation.** `projects` can be inserted by an org admin;

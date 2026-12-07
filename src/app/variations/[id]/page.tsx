@@ -9,8 +9,10 @@ import { canManageRegisters, seesMoney } from '@/lib/roles';
 import { isUuid } from '@/lib/api';
 import { perthToday } from '@/lib/push/decide';
 import { loadBuildUp } from '@/lib/variations/load';
+import { loadPriceSheet } from '@/lib/variations/sheet-load';
 import { registerNumber } from '@/lib/claims/register';
 import { BuildUp } from './build-up';
+import { PriceSheetBlock } from './price-sheet';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Variation build-up · Kooboolong IMS' };
@@ -44,6 +46,9 @@ export default async function BuildUpPage({ params }: { params: Promise<{ id: st
     );
   }
 
+  // The price sheet's own fields and what a new one starts from (README R194). The page still opens if it cannot be read.
+  const sheetData = await loadPriceSheet(await createClient(), id).catch(() => null);
+
   return (
     <main className="sheet sheet--wide">
       <Suspense fallback={null}>
@@ -57,6 +62,9 @@ export default async function BuildUpPage({ params }: { params: Promise<{ id: st
         rate it was added at.
       </p>
       <BuildUp data={data} canManage={canManageRegisters(current.role)} today={perthToday()} />
+      {/* The same lines, set out as the price the company sends (README R194). Its lines arrive as props, so a line changed above redraws it without
+          losing what is typed here; only a change of status starts it afresh. */}
+      {sheetData && <PriceSheetBlock key={sheetData.register.status} data={sheetData} canManage={canManageRegisters(current.role)} today={perthToday()} />}
     </main>
   );
 }

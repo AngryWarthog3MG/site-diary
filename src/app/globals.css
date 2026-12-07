@@ -5274,3 +5274,16 @@ body:has(> .topbar) .homefoot--top { display: none; }
 
 /* The head contractor's signature on the diary's Dayworks tab (README R192). */
 .dws-block--day { margin-top: 1.25rem; }
+
+/* ---- Variation price sheet (README R194) -------------------------------- */
+.vps-sheet { margin: 0.7rem 0 1rem; padding: 0.9rem 1rem; border: 1px solid var(--ink-12); border-radius: 10px; background: #fff; }
+.vps-sheet__title { margin: 0 0 0.4rem; font-weight: 700; letter-spacing: 0.06em; }
+.vps-sheet__meta { margin: 0 0 0.25rem; font-size: 0.9rem; line-height: 1.5; }
+.vps-sheet__table { margin-top: 0.6rem; }
+.vps-sheet__move { white-space: nowrap; text-align: right; }
+.vps-sheet__move .quotebtn { padding: 0 0.3rem; }
+.vps-sheet .label { margin: 0.9rem 0 0.3rem; }
+.vps-sheet__list { margin: 0; padding-left: 1.1rem; font-size: 0.9rem; line-height: 1.5; }
+.vps-sheet__closing { margin: 0.9rem 0 0; font-size: 0.9rem; font-weight: 600; }
+.vps-form { display: grid; gap: 0.6rem; }
+.vps-form .field { margin: 0; }

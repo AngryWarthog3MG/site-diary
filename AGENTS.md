@@ -633,6 +633,12 @@ improvising; the register once shipped dead because a live smoke test was skippe
   cannot type over it); a submission stamps `claimed_total`/`claimed_lines` on its status event. Screens `/rates` (screen
   `rates`, Company › Money) and `/variations/[id]` (the build-up, screen `variations`); links carry `?project=`. `src/lib/money.ts`
   `fmtMoney` for new money on screen. Suite 45
+  THE PRICE SHEET (README R194, suite 78): `sheet.ts` (pure, node-tested: `sheetItems`, `moveItem`, `sheetTotals`, `sheetProblems`,
+  `bullets`, `closingLine`, `fmtPrice`), `sheet-html.ts`, `sheet-load.ts`. The FIGURES are the build-up lines — never a second copy;
+  table `variation_price_sheets` (one per variation; addressee, project line, date, validity, scope, exclusions, closing line,
+  `item_order`; no money; keepers write; frozen unless raised/priced) is the rest. `raise_variation(project, title)` raises one from
+  the office (next number). `PriceSheetBlock` under the build-up; `GET /api/variations/[id]/pdf` — money + aal2 checked in the
+  route, refuses a sheet with a blank in it, returned never stored, in `outputFileTracingIncludes`
 - `src/lib/messages/` — messages from the office to a person (README R112): table `messages` (the office — admin or PM, R136 — sends to a
   member of its jobs; body and parties frozen; NEVER deleted, service role included; read/acknowledged stamped only by the
   recipient through `mark_message_read` / `acknowledge_message`; push outcome via `record_message_push`). Send through

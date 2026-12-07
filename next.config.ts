@@ -74,6 +74,8 @@ const nextConfig: NextConfig = {
     '/api/training/classes/*/pdf': CHROMIUM,
     '/api/training/report/pdf': CHROMIUM,
     '/api/watering/pdf': CHROMIUM,
+    // A variation's price sheet (README R194).
+    '/api/variations/*/pdf': CHROMIUM,
     // The printed registers (README R117). The plant register is covered by '/api/plant/*/pdf' above.
     '/api/plant/register/pdf': CHROMIUM,
     // The asset register and its QR labels (README R186).

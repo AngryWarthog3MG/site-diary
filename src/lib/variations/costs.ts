@@ -13,7 +13,8 @@ export type CostKind = (typeof COST_KINDS)[number];
 export const KIND_LABEL: Record<CostKind, string> = { labour: 'Labour', plant: 'Plant', material: 'Materials', other: 'Other' };
 export const KIND_ONE: Record<CostKind, string> = { labour: 'labour', plant: 'machine', material: 'material', other: 'other cost' };
 export const KIND_UNIT: Record<CostKind, string> = { labour: 'hour', plant: 'hour', material: 'each', other: 'each' };
-export const UNITS = ['hour', 'day', 'week', 'each', 'm', 'm²', 'm³', 't', 'load', 'lump sum'] as const;
+// 'L', 'trip', 'night' and 'allowance' are the price sheet's (README R194): fuel, floats, accommodation, an allowance.
+export const UNITS = ['hour', 'day', 'week', 'night', 'each', 'm', 'm²', 'm³', 't', 'L', 'load', 'trip', 'allowance', 'lump sum'] as const;
 
 /** Statuses in which a build-up may still change — the rest are what was claimed. Mirrors the SQL guard. */
 export const OPEN_STATUSES = ['raised', 'priced'] as const;
