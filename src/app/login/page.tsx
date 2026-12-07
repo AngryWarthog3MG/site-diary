@@ -21,7 +21,7 @@ export default async function LoginPage({
         </div>
         <h1 className="page-title">Sign in</h1>
         <p className="page-subtitle">
-          Your email and the password the office gave you. No password yet? Ask for a link by email instead.
+          Email and password.
         </p>
         <hr className="rule" />
         <LoginForm next={next} initialError={params.error} />

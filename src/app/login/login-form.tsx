@@ -79,7 +79,7 @@ export function LoginForm({ next, initialError }: { next: string; initialError?:
           type="password"
           className="field"
           autoComplete="current-password"
-          placeholder="The password the office gave you"
+          placeholder="Password"
         />
         <Submit busyText="Signing in…">Sign in</Submit>
         <p className="caption" style={{ margin: '0.9rem 0 0.35rem' }}>No password? A link by email works too.</p>
