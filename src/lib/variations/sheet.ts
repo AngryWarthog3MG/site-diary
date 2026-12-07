@@ -23,13 +23,15 @@ export interface SheetLine {
 
 /**
  * Two kinds of the one sheet (README R195): a PRICE given before the work, and WORKS COMPLETED under the client's
- * site instruction, at cost plus a margin. Same row, same lines — a sheet changes kind without anything re-entered.
+ * site instruction. Same row, same lines — a sheet changes kind without anything re-entered. A works-completed sheet
+ * no longer has a margin put on top (08/12): the rates carry it. The margin arithmetic stays for a sheet saved with
+ * one before that, and because it is the twin of app.variation_claim_total.
  */
 export type SheetBasis = 'price' | 'completed';
 
 export interface PriceSheet {
   basis: SheetBasis;
-  /** Cost plus this many per cent — only on a works-completed sheet. Null is no margin line. */
+  /** A margin an earlier works-completed sheet was saved with. Null — every sheet made since 08/12 — is no margin line. No screen sets one. */
   margin_percent: number | null;
   /** The site instruction the work was done under: its number, and its date. */
   instruction_ref: string | null;
@@ -46,8 +48,6 @@ export interface PriceSheet {
 
 export const DEFAULT_VALID_DAYS = 30;
 export const GST_PERCENT = 10;
-/** What a works-completed sheet starts at when the office chooses it — shown, and theirs to change before saving. */
-export const DEFAULT_MARGIN_PERCENT = 10;
 
 /** The words that differ between the two kinds. */
 export function sheetWords(basis: SheetBasis): { title: string; banner: string; scope: string; exclusions: string; slug: string } {

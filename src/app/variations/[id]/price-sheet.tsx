@@ -8,7 +8,7 @@ import { buildUpOpen } from '@/lib/variations/costs';
 import type { PriceSheetData } from '@/lib/variations/sheet-load';
 import { itemText } from '@/lib/variations/sheet-html';
 import {
-  DEFAULT_MARGIN_PERCENT, DEFAULT_VALID_DAYS, STANDARD_EXCLUSIONS, bullets, closingLine, fmtLongDate, fmtPercent, fmtPrice, fmtQty, guessInstructionRef, moveItem, sheetAmount,
+  DEFAULT_VALID_DAYS, STANDARD_EXCLUSIONS, bullets, closingLine, fmtLongDate, fmtPercent, fmtPrice, fmtQty, guessInstructionRef, moveItem, sheetAmount,
   sheetItems, sheetProblems, sheetTotals, sheetWords, unitShort, worksPeriod,
   type PriceSheet, type SheetBasis,
 } from '@/lib/variations/sheet';
@@ -16,17 +16,22 @@ import {
 /**
  * The variation's sheet (README R194, R195): the build-up above, laid out the way the company sends it, and printed
  * to go in with the monthly claim. Two kinds of the one sheet — a PRICE given before the work, or WORKS COMPLETED
- * under the client's site instruction at cost plus a margin — and changing kind re-enters nothing: the items, the
+ * under the client's site instruction — and changing kind re-enters nothing: the items, the
  * addressee, the project line and the text all stay. The figures are the build-up's lines and are changed there; this
  * is everything else on the page. It is kept while the variation is raised or priced, and once the variation is
  * submitted it reads as what was sent.
+ *
+ * No margin is added on top (08/12, Mitchell: "remove the margin, as it will be added to the costs already") — the
+ * rates in the build-up are what is charged. A sheet saved before that with a margin still shows and totals it, so
+ * no figure moves unseen, and offers one tap to take it off; nothing on the screen can put one on.
  */
 export function PriceSheetBlock({ data, canManage, today }: { data: PriceSheetData; canManage: boolean; today: string }) {
   const router = useRouter();
   const { register: reg, sheet, defaults, lines } = data;
   const editable = canManage && buildUpOpen(reg.status);
   const [basis, setBasis] = useState<SheetBasis>(sheet?.basis ?? 'price');
-  const [margin, setMargin] = useState(sheet?.margin_percent != null ? fmtPercent(sheet.margin_percent) : '');
+  // Only ever a margin an earlier sheet was saved with; it can be taken off here, never set.
+  const [margin, setMargin] = useState<number | null>(sheet?.basis === 'completed' ? sheet.margin_percent : null);
   const [instructionRef, setInstructionRef] = useState(sheet?.instruction_ref ?? '');
   const [instructionDate, setInstructionDate] = useState(sheet?.instruction_date ?? '');
   const [to, setTo] = useState(sheet?.addressed_to ?? defaults.addressed_to ?? '');
@@ -45,13 +50,12 @@ export function PriceSheetBlock({ data, canManage, today }: { data: PriceSheetDa
   const completed = basis === 'completed';
   const words = sheetWords(basis);
 
-  // Changing kind keeps everything typed. Works completed starts at cost plus ten and, where the variation's title
-  // already carries the instruction's number, offers it — both shown here and saved only with the sheet.
+  // Changing kind keeps everything typed. Where the variation's title already carries the instruction's number,
+  // works completed offers it — shown here and saved only with the sheet.
   const choose = (next: SheetBasis) => {
     if (next === basis) return;
     setBasis(next);
     if (next === 'completed') {
-      if (margin.trim() === '') setMargin(String(DEFAULT_MARGIN_PERCENT));
       if (instructionRef.trim() === '') setInstructionRef(guessInstructionRef(reg.title) ?? '');
     }
     touch();
@@ -59,16 +63,14 @@ export function PriceSheetBlock({ data, canManage, today }: { data: PriceSheetDa
 
   const days = Number(validDays);
   const daysOk = Number.isInteger(days) && days >= 1 && days <= 365;
-  const marginNum = margin.trim() === '' ? null : Number(margin);
-  const marginOk = marginNum == null || (Number.isFinite(marginNum) && marginNum >= 0 && marginNum <= 100);
   const draft: PriceSheet = useMemo(() => ({
     basis,
-    margin_percent: completed && marginOk ? marginNum : null,
+    margin_percent: completed ? margin : null,
     instruction_ref: completed ? instructionRef.trim() || null : sheet?.instruction_ref ?? null,
     instruction_date: completed ? instructionDate || null : sheet?.instruction_date ?? null,
     addressed_to: to.trim() || null, project_line: projectLine.trim() || null, price_date: date || null, valid_days: daysOk ? days : null,
     scope: scope.trim() || null, exclusions: exclusions.trim() || null, closing_note: closing.trim() || null, item_order: order,
-  }), [basis, completed, marginOk, marginNum, instructionRef, instructionDate, sheet, to, projectLine, date, days, daysOk, scope, exclusions, closing, order]);
+  }), [basis, completed, margin, instructionRef, instructionDate, sheet, to, projectLine, date, days, daysOk, scope, exclusions, closing, order]);
   const items = useMemo(() => sheetItems(lines, order), [lines, order]);
   const totals = useMemo(() => sheetTotals(items, draft.margin_percent), [items, draft.margin_percent]);
   const period = completed ? worksPeriod(items) : null;
@@ -76,17 +78,15 @@ export function PriceSheetBlock({ data, canManage, today }: { data: PriceSheetDa
   const problems = useMemo(() => [
     ...sheetProblems(draft, lines),
     ...(completed || daysOk ? [] : ['The price stands for a whole number of days, 1 to 365.']),
-    ...(marginOk ? [] : ['The margin is a percentage, 0 to 100.']),
     ...(date && date > today ? ['A sheet is dated the day it is given, not a day ahead.'] : []),
     ...(completed && instructionDate && instructionDate > today ? ['An instruction is dated the day it was given, not a day ahead.'] : []),
-  ], [draft, lines, completed, daysOk, marginOk, date, instructionDate, today]);
+  ], [draft, lines, completed, daysOk, date, instructionDate, today]);
   const ref = registerNumber(reg.seq);
   const cols = (showDay ? 7 : 6) + (editable ? 1 : 0);
   const span = showDay ? 5 : 4;
 
   async function save() {
     if (!editable || busy) return;
-    if (!marginOk) { setMsg({ kind: 'bad', text: 'The margin is a percentage, 0 to 100.' }); return; }
     if (!completed && !daysOk) { setMsg({ kind: 'bad', text: 'The price stands for a whole number of days, 1 to 365.' }); return; }
     setBusy(true); setMsg(null);
     try {
@@ -125,7 +125,7 @@ export function PriceSheetBlock({ data, canManage, today }: { data: PriceSheetDa
             A price before the work<small>How long it stands, scope, exclusions</small>
           </button>
           <button type="button" className={`vps-kind__btn${completed ? ' is-on' : ''}`} aria-pressed={completed} onClick={() => choose('completed')}>
-            Works completed, cost plus<small>Under their site instruction — the items at cost, the margin its own line</small>
+            Works completed<small>Under their site instruction — the items and rates as charged</small>
           </button>
         </div>
       )}
@@ -198,15 +198,20 @@ export function PriceSheetBlock({ data, canManage, today }: { data: PriceSheetDa
                   <input className="field field--sm" value={instructionRef} placeholder="SI#0611" maxLength={120} onChange={(e) => { setInstructionRef(e.target.value); touch(); }} /></label>
                 <label className="fieldcell"><span className="label">Date of the instruction · optional</span>
                   <input className="field field--sm" type="date" value={instructionDate} max={today} onChange={(e) => { setInstructionDate(e.target.value); touch(); }} /></label>
-                <label className="fieldcell"><span className="label">Cost plus (%) · blank for cost alone</span>
-                  <input className="field field--sm" inputMode="decimal" value={margin} placeholder="10" onChange={(e) => { setMargin(e.target.value.replace(/[^\d.]/g, '')); touch(); }} /></label>
               </>
             ) : (
               <label className="fieldcell"><span className="label">Price valid for (days)</span>
                 <input className="field field--sm" inputMode="numeric" value={validDays} onChange={(e) => { setValidDays(e.target.value.replace(/[^\d]/g, '')); touch(); }} /></label>
             )}
           </div>
-          {completed && <p className="caption">The rates in the build-up are read as your cost. The margin is added to their total as its own line, and the variation’s claim on the tracker carries it.</p>}
+          {completed && margin == null && <p className="caption">The rates in the build-up are what is charged — any margin is already in them. Nothing is added on top.</p>}
+          {completed && margin != null && (
+            <p className="notice">
+              This sheet was saved with a {fmtPercent(margin)}% margin added on top of the rates, and the variation’s claim carries it.
+              If the margin is in the rates now, take it off — the total drops by {fmtPrice(totals.margin)} when you save.{' '}
+              <button type="button" className="chip chip--link" onClick={() => { setMargin(null); touch(); }}>Take the margin off</button>
+            </p>
+          )}
           <label className="fieldcell"><span className="label">{words.scope} · one to a line</span>
             <textarea className="field" rows={4} value={scope} placeholder={completed ? 'Reinstated grass and mulch to…\nRemoved and disposed of…' : 'Supply, place and compact…\nBased on 4 weeks on site.'} onChange={(e) => { setScope(e.target.value); touch(); }} /></label>
           <label className="fieldcell"><span className="label">{words.exclusions} · one to a line{completed ? ' · optional' : ''}</span>

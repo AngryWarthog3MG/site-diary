@@ -4252,6 +4252,17 @@ Not built: a margin per item or per kind (one percentage on the whole cost); the
 variation (it is named, not attached); turning a submitted price into a works-completed claim as a second document —
 it is one sheet, and it is whichever kind it was when it was sent.
 
+**R195a. No margin on top (08/12).** "Remove the margin, as it will be added to the costs already." The works-completed
+sheet was built to show the items at cost and the margin as its own line; in practice the rates Mitchell enters are
+what he charges, so a second margin on top double-counts. The sheet no longer offers one: no "Cost plus (%)" box, no
+ten per cent when the kind is chosen, the card reads "Works completed", and a new sheet prints items, subtotal, GST and
+total — no "Cost of works" or "Margin" line, no "cost plus" in the header or the closing line. Nothing in the database
+changed: `margin_percent` and `app.variation_claim_total` stand, because one sheet on a live job (Curtin V-007, still
+raised) was saved with ten per cent and its claim carries it. Stripping that by migration would have moved a live
+variation's figure with nobody looking, so the sheet that has a margin still shows and totals it, says what the total
+drops by, and offers "Take the margin off" — saved with the sheet, by the person who can see the number. No screen can
+put one on.
+
 **R196. Signing out, when the tap is not the time.** "I have an issue with the guys' times, they aren't signing in
 and out properly, how do I combat this." The gate's own four weeks answered which half: on Curtin, 107 crew sign-ins
 over 24 days, 103 of them by the person and 99 in the 6 am hour — signing in was fine. Signing out was not: 34 by the
