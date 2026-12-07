@@ -115,7 +115,7 @@ improvising; the register once shipped dead because a live smoke test was skippe
   `filterStaff`, `assignStep`; pure, node-tested) joins them. Triggers keep it the one list: a crew insert or a ticket insert
   adds the person (`app.crew_joins_staff`, `app.ticket_holder_joins_staff`); a role change flows to crew rows that carried the
   old role, and `active=false` hides every crew row (`app.staff_flows_to_crews`). Screen `staff` (admin, Company › Staff & subcontractors),
-  `/staff` is PEOPLE (README R148): one row per person with their login too; `src/app/api/people/route.ts` adds a person with
+  `/staff` is the people page (README R148), called **Staff** on screen since 08/12 (Mitchell's word; it was "People"): one row per person with their login too; `src/app/api/people/route.ts` adds a person with
   account, memberships and crew rows in one call, a job tick writes crew row AND membership, leaving closes the login (R115).
   Assigning to a job IS writing that job's `crew` row — never a second assignment table. Suite 52
 - `src/lib/signup/` — signing up, and keeping your own details (README R197, suite 81): `model.ts` (pure, node-tested:

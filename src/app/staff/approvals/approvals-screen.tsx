@@ -54,7 +54,7 @@ function Tickets({ tickets, taken, onToggle, today }: { tickets: ApprovalTicket[
           </label>
         );
       })}
-      <p className="caption">Tick the tickets you have checked. An unticked one is left out and can be added later on People.</p>
+      <p className="caption">Tick the tickets you have checked. An unticked one is left out and can be added later on Staff.</p>
     </div>
   );
 }

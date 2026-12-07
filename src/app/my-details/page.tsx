@@ -29,7 +29,7 @@ export default async function MyDetailsPage() {
         <h1 className="page-title">My details</h1>
         <p className="page-subtitle">
           The office has not put {profile?.full_name ? <b>{profile.full_name}</b> : 'you'} on the staff list yet, so
-          there is nothing to show. Ask them to add you on the People page — your details and tickets appear here
+          there is nothing to show. Ask them to add you on the Staff page — your details and tickets appear here
           once they have.
         </p>
         <p className="caption" style={{ marginTop: '1rem' }}><Link href="/">Home</Link></p>

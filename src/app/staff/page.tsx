@@ -10,7 +10,7 @@ import { buildStaff, summarise, loginsOffTheList } from '@/lib/staff/model';
 import { StaffScreen } from './staff-screen';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'People · Kooboolong IMS' };
+export const metadata = { title: 'Staff · Kooboolong IMS' };
 
 /**
  * Everyone who works for the company, in one place (README R123): role, tickets, inductions, and which jobs they are
@@ -52,7 +52,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
   return (
     <main className="sheet sheet--wide">
       <p className="label"><BrandMark size={18} /> {org.name}</p>
-      <h1 className="page-title">People</h1>
+      <h1 className="page-title">Staff</h1>
       <p className="page-subtitle">
         Everyone who works for {org.name}, in one place: their login and title, the jobs they are on, where they are
         inducted, their tickets, and who to call. Tick a job and they are on it — the crew list the diary, the prestart and

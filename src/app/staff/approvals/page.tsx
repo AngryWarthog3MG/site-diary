@@ -108,7 +108,7 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
         orgId={org.id} orgName={org.name} today={perthToday()} requests={requests} decided={decided} jobs={jobs}
         signupOpen={Boolean(orgRow?.signup_open)} isAdmin={isAdmin} signupUrl={`${siteUrl()}/signup`}
       />
-      <p className="caption" style={{ marginTop: '1.25rem' }}>Everyone already approved is on <Link href={`/staff${q}`}>People</Link>.</p>
+      <p className="caption" style={{ marginTop: '1.25rem' }}>Everyone already approved is on <Link href={`/staff${q}`}>Staff</Link>.</p>
     </main>
   );
 }
