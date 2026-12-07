@@ -41,17 +41,17 @@ export function SignupForm({ orgs, today }: { orgs: Array<{ id: string; name: st
     const payload = { orgId: org.id, name, email, ownEmployee, employer, ...details, tickets: ticketPayload(tickets) };
     const checked = validateSignup(payload, today);
     if (!checked.ok) { setError(checked.reason); return; }
-    setBusy('Sending your details…');
+    setBusy('Submitting…');
     try {
       const res = await fetch('/api/signup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
       const body = await res.json().catch(() => null);
-      if (!res.ok || !body?.id) { setError(body?.error?.message ?? 'Your details could not be sent. Check your connection and try again.'); return; }
+      if (!res.ok || !body?.id) { setError(body?.error?.message ?? 'Your details could not be submitted. Check your connection and try again.'); return; }
       const withPhoto = tickets.filter((t) => t.photo).length;
       if (withPhoto) setBusy(`Sending ${withPhoto} photograph${withPhoto === 1 ? '' : 's'}…`);
       const photos = await sendPhotos(body);
       setSent({ ...body, photos });
     } catch {
-      setError('Your details could not be sent. Check your connection and try again.');
+      setError('Your details could not be submitted. Check your connection and try again.');
     } finally {
       setBusy(null);
     }
@@ -60,7 +60,7 @@ export function SignupForm({ orgs, today }: { orgs: Array<{ id: string; name: st
   if (sent) {
     return (
       <div className="pf__done">
-        <p className="notice"><strong>Sent to {org?.name ?? 'the office'}.</strong> You do not need to send it again.</p>
+        <p className="notice"><strong>Submitted to {org?.name ?? 'the office'}.</strong> You do not need to submit it again.</p>
         <ol className="pf__next">
           <li>{sent.emailed
             ? <>Check your email (<b>{email.trim().toLowerCase()}</b>) and tap <b>Confirm my email</b>. Look in junk if it is not there in a few minutes.</>
@@ -116,7 +116,7 @@ export function SignupForm({ orgs, today }: { orgs: Array<{ id: string; name: st
       <TicketInputs tickets={tickets} onChange={setTickets} />
 
       {error && <p className="alert" role="alert">{error}</p>}
-      <button className="button pf__send" type="submit" disabled={Boolean(busy)}>{busy ?? 'Send to the office'}</button>
+      <button className="button pf__send" type="submit" disabled={Boolean(busy)}>{busy ?? 'Submit'}</button>
       <p className="caption">
         Your details go to the office only. Nothing is shared outside the company, and you can see and correct what
         it holds once you are signed in. Already have a login? <Link href="/login">Sign in</Link>.

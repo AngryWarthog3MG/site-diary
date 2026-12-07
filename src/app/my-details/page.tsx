@@ -72,7 +72,7 @@ export default async function MyDetailsPage() {
     <main className="sheet">
       <p className="label"><BrandMark size={18} /> {(org?.name as string | undefined) ?? 'Kooboolong IMS'}</p>
       <h1 className="page-title">My details</h1>
-      <p className="page-subtitle">What the company holds about you. If something is wrong or out of date, send the change — the office checks it before it counts.</p>
+      <p className="page-subtitle">What the company holds about you. If something is wrong or out of date, submit the change — the office checks it before it counts.</p>
       <MyDetailsScreen
         today={perthToday()}
         me={{ name: me.name, role: me.role, employer: me.employer, email: profile?.email ?? null }}

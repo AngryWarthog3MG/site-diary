@@ -37,7 +37,7 @@ export async function POST(request: Request) {
   });
   if (error) {
     if (/signups busy/.test(error.message)) return bad('A lot of people are signing up right now. Try again in an hour, or ask the office to add you.', 429);
-    if (/person_requests_one_pending_signup/.test(error.message)) return bad('You have already signed up with that email — the office has it. There is no need to send it again.', 409);
+    if (/person_requests_one_pending_signup/.test(error.message)) return bad('You have already signed up with that email — the office has it. There is no need to submit it again.', 409);
     if (/Sign-ups are closed/.test(error.message)) return bad('Sign-ups are not open. Ask the office to add you.', 404);
     return bad('Your details could not be saved. Try again, or ask the office to add you.', 500);
   }

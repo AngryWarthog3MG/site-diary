@@ -25,7 +25,7 @@ export async function POST(request: Request) {
   const me = ((mine ?? []) as Array<{ org_id: string; staff_id: string; name: string; phone: string | null; emergency_contact: string | null; date_of_birth: string | null; address: string | null; medical: string | null }>)[0];
   if (!me) return fail('not_found', 'The office has not put you on the staff list yet — ask them to, then come back.', 404);
   const current: PersonDetails = { phone: me.phone, emergencyContact: me.emergency_contact, dateOfBirth: me.date_of_birth, address: me.address, medical: me.medical };
-  if (updateIsEmpty(current, asked)) return fail('bad_request', 'Nothing has changed, and there is no new ticket to send.', 400);
+  if (updateIsEmpty(current, asked)) return fail('bad_request', 'Nothing has changed, and there is no new ticket to submit.', 400);
 
   const id = crypto.randomUUID();
   const { error } = await supabase.from('person_requests').insert({

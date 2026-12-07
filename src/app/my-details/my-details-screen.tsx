@@ -54,22 +54,22 @@ export function MyDetailsScreen({ today, me, current, tickets, request }: {
     const payload = { ...details, tickets: ticketPayload(drafts) };
     const checked = validateUpdate(payload, today);
     if (!checked.ok) { setError(checked.reason); return; }
-    if (updateIsEmpty(current, checked.value)) { setError('Nothing has changed, and there is no new ticket to send.'); return; }
-    setBusy('Sending to the office…');
+    if (updateIsEmpty(current, checked.value)) { setError('Nothing has changed, and there is no new ticket to submit.'); return; }
+    setBusy('Submitting…');
     try {
       const res = await fetch('/api/my-details', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
       const body = await res.json().catch(() => null);
-      if (!res.ok || !body?.id) { setError(body?.error?.message ?? 'That could not be sent. Check your connection and try again.'); return; }
+      if (!res.ok || !body?.id) { setError(body?.error?.message ?? 'That could not be submitted. Check your connection and try again.'); return; }
       const photos = await uploadTicketPhotos(drafts, body.tickets ?? [], async (ticketId, photo) => {
         const form = new FormData();
         form.set('id', body.id); form.set('ticket', ticketId); form.set('file', photo.blob, `ticket.${photo.extension}`);
         return (await fetch('/api/my-details/photo', { method: 'POST', body: form })).ok;
       });
-      setNote(`Sent to the office.${body.ticketsSaved === false ? ' The tickets did not save — show the office your cards.' : ''}${photos.failed ? ` ${photos.failed} photograph${photos.failed === 1 ? '' : 's'} did not send — show the office the card.` : ''}`);
+      setNote(`Submitted — the office will check it.${body.ticketsSaved === false ? ' The tickets did not save — show the office your cards.' : ''}${photos.failed ? ` ${photos.failed} photograph${photos.failed === 1 ? '' : 's'} did not send — show the office the card.` : ''}`);
       setEditing(false); setDrafts([]);
       router.refresh();
     } catch {
-      setError('That could not be sent. Check your connection and try again.');
+      setError('That could not be submitted. Check your connection and try again.');
     } finally {
       setBusy(null);
     }
@@ -160,13 +160,13 @@ export function MyDetailsScreen({ today, me, current, tickets, request }: {
       )}
       {!pending && editing && (
         <section className="md__card">
-          <h2 className="md__h">Send a change to the office</h2>
+          <h2 className="md__h">Submit a change</h2>
           <form className="pf" onSubmit={(e) => { e.preventDefault(); void send(); }} onChange={() => setError(null)} noValidate>
             <DetailFields value={details} onChange={setDetails} needAll={false} />
             <h3 className="pf__h">A new or renewed ticket</h3>
             <TicketInputs tickets={drafts} onChange={setDrafts} />
             {error && <p className="alert" role="alert">{error}</p>}
-            <button className="button pf__send" type="submit" disabled={Boolean(busy)}>{busy ?? 'Send to the office'}</button>
+            <button className="button pf__send" type="submit" disabled={Boolean(busy)}>{busy ?? 'Submit'}</button>
             <button type="button" className="button button--quiet" disabled={Boolean(busy)} onClick={() => { setEditing(false); setError(null); }}>Cancel</button>
           </form>
         </section>
