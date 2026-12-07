@@ -421,9 +421,15 @@ async function replay(item: OutboxItem): Promise<void> {
       return;
     }
     case 'signin_out': {
+      // `leftAt` is the time gate duty said the person left (README R196); the tap's own clock travels beside it.
+      // A stated time the database refuses is a refusal, not a retry — the same time will be refused tomorrow.
+      const out = { signed_out_at: new Date().toISOString(), signed_out_on_device_at: p.at, ...(p.leftAt ? { signed_out_stated_at: p.leftAt } : {}) };
       const { data, error } = await supabase.from('site_signins')
-        .update({ signed_out_at: new Date().toISOString(), signed_out_on_device_at: p.at }).eq('id', item.subjectId).select('id');
-      if (error && !isFrozen(error)) throw error;
+        .update(out).eq('id', item.subjectId).select('id');
+      if (error && !isFrozen(error)) {
+        if (p.leftAt && (error.code === '23514' || error.code === '42501')) throw Object.assign(new Error(error.message), { code: '42501' });
+        throw error;
+      }
       if (!error && (!data || data.length === 0)) {
         const { data: row } = await supabase.from('site_signins').select('signed_out_at').eq('id', item.subjectId).maybeSingle();
         if (row && !row.signed_out_at) throw Object.assign(new Error('The sign-out could not be recorded from this account.'), { code: '42501' });
@@ -436,7 +442,7 @@ async function replay(item: OutboxItem): Promise<void> {
           const match = (open ?? []).find((r) => normaliseName(String(r.person_name)) === key);
           if (!match) throw Object.assign(new Error('That sign-in no longer exists and nobody by that name is on site.'), { code: '42501' });
           const { error: e2 } = await supabase.from('site_signins')
-            .update({ signed_out_at: new Date().toISOString(), signed_out_on_device_at: p.at }).eq('id', match.id);
+            .update(out).eq('id', match.id);
           if (e2 && !isFrozen(e2)) throw e2;
         }
       }

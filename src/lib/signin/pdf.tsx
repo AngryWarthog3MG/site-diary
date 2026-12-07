@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
 import { LOGO_DATA_URI } from '@/lib/pdf/logo';
 import { fmtDate } from '@/lib/pdf/dates';
-import { KIND_LABEL, eventClock, hoursOnSite, splitDay, type SignInRow } from './register';
+import { KIND_LABEL, eventClock, hoursOnSite, leftAtStated, outClock, recordedAt, splitDay, type SignInRow } from './register';
 
 /**
  * The day's attendance register as a document: everyone who was on site,
@@ -68,7 +68,7 @@ export function SignInDoc({ data }: { data: SignInPdfData }): ReactElement {
                     <td>{KIND_LABEL[r.person_kind]}</td>
                     <td className={r.inducted === false ? 'vr-missing' : ''}>{r.inducted == null ? '—' : r.inducted ? 'Yes' : 'NO'}</td>
                     <td className="n mono">{eventClock(r.signed_in_on_device_at, r.signed_in_at)}</td>
-                    <td className="n mono">{r.signed_out_at ? eventClock(r.signed_out_on_device_at, r.signed_out_at) : 'on site'}</td>
+                    <td className="n mono">{r.signed_out_at ? `${outClock(r)}${leftAtStated(r) ? ' *' : ''}` : 'on site'}</td>
                     <td className="n mono">{h == null ? '—' : h.toFixed(2)}</td>
                   </tr>
                 );
@@ -79,6 +79,12 @@ export function SignInDoc({ data }: { data: SignInPdfData }): ReactElement {
         {notInducted > 0 && (
           <p className="src">
             {notInducted} {notInducted === 1 ? 'person was' : 'people were'} not recorded as inducted on this job when they signed in.
+          </p>
+        )}
+        {all.some((r) => leftAtStated(r)) && (
+          <p className="src">
+            * The time this person left was given by whoever signed them out, after the event; the sign-out itself was
+            recorded at {all.filter((r) => leftAtStated(r)).map((r) => `${recordedAt(r, data.date)} (${r.person_name})`).join(', ')}.
           </p>
         )}
         <p className="src">

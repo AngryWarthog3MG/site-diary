@@ -9,6 +9,10 @@ export interface TimesheetLoad {
   combined: Array<{ id: string; orgId: string; alias: string; name: string; note: string | null }>;
   /** Lines the office added for the week (README R122), removed ones included — the sheet counts only the live ones. */
   added: OfficeTime[];
+  /** Who is on a diary's labour list on which day and job, names as the sheet carries them — for the gate's week (README R196). */
+  diaryDays: Array<{ projectId: string; projectCode: string; date: string; personName: string }>;
+  /** The sheet's own way of reading a name (README R107), so the gate's week puts a person on the same row. */
+  resolveName: (name: string, projectId: string) => string;
 }
 
 /**
@@ -78,10 +82,12 @@ export async function loadTimesheet(supabase: SupabaseClient, monday: string, op
   type L = { entry_id: string; person_name: string; role: string | null; hours: number | string | null; overtime_hours: number | string | null; start_time: string | null; finish_time: string | null; source_quote: string | null };
   const num = (v: number | string | null) => (v == null || v === '' ? null : Number(v));
   const facts: LabourFact[] = [];
+  const diaryDays: TimesheetLoad['diaryDays'] = [];
   for (const l of (labour.data ?? []) as L[]) {
     const e = byId.get(l.entry_id);
     if (!e) continue;
     const project = Array.isArray(e.project) ? e.project[0] : e.project;
+    diaryDays.push({ projectId: e.project_id, projectCode: project.code, date: e.entry_date, personName: resolve(l.person_name ?? '', e.project_id) });
     facts.push({
       entryId: e.id, projectId: e.project_id, projectCode: project.code, projectName: project.name,
       date: e.entry_date, signed: e.status === 'signed',
@@ -94,5 +100,5 @@ export async function loadTimesheet(supabase: SupabaseClient, monday: string, op
   }
   // The office's lines last: the company's list of names applies; a job's own nicknames do not, there is no job.
   for (const a of live) facts.push(officeFact(a, (n) => resolve(n, '')));
-  return { sheet: buildTimesheet(facts, monday), pendingCorrections: pending.length, combined, added };
+  return { sheet: buildTimesheet(facts, monday), pendingCorrections: pending.length, combined, added, diaryDays, resolveName: resolve };
 }

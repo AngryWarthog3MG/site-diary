@@ -6,7 +6,7 @@ import { createClient } from '@/lib/supabase/server';
 import { perthToday } from '@/lib/push/decide';
 import { fmtDate } from '@/lib/pdf/dates';
 import { normaliseName } from '@/lib/crew/tickets';
-import { eventClock, hoursOnSite, type SignInRow } from '@/lib/signin/register';
+import { eventClock, hoursOnSite, outClock, type SignInRow } from '@/lib/signin/register';
 import type { Membership } from '@/lib/auth';
 import { loadCurrentPlan } from '@/lib/emergency/load';
 import { loadHeadContractorEmergencyPlan } from '@/lib/subcontract/load';
@@ -45,7 +45,7 @@ export async function LabourerHome({ current, name, userId, jobs = [] }: { curre
   const swmsToSign = ((swmsRows ?? []) as Array<{ id: string; title: string; version: number }>).filter((r) => !signedSwms.has(r.id));
   const { data } = await supabase
     .from('site_signins')
-    .select('id, person_name, company, person_kind, inducted, signed_in_at, signed_in_on_device_at, signed_out_at, signed_out_on_device_at')
+    .select('id, person_name, company, person_kind, inducted, signed_in_at, signed_in_on_device_at, signed_out_at, signed_out_on_device_at, signed_out_stated_at')
     .eq('project_id', current.project_id)
     .eq('signin_date', today)
     .order('signed_in_on_device_at');
@@ -108,7 +108,7 @@ export async function LabourerHome({ current, name, userId, jobs = [] }: { curre
               {open
                 ? <>Signed in since {eventClock(open.signed_in_on_device_at, open.signed_in_at)}</>
                 : done.length > 0
-                  ? <>Signed out at {eventClock(done[done.length - 1].signed_out_on_device_at, done[done.length - 1].signed_out_at)}{hoursOnSite(done[done.length - 1]) != null ? ` · ${hoursOnSite(done[done.length - 1])} h today` : ''}</>
+                  ? <>Signed out at {outClock(done[done.length - 1])}{hoursOnSite(done[done.length - 1]) != null ? ` · ${hoursOnSite(done[done.length - 1])} h today` : ''}</>
                   : <>Not signed in yet today</>}
             </span>
             <Link className="labhome__go" href={`/signin${q}`}>{open ? 'Sign out' : done.length > 0 ? 'Sign in again' : 'Sign in'}</Link>

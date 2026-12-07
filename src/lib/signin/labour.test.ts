@@ -127,3 +127,15 @@ test('the timesheet reads the same gate mark this module writes (README R135)', 
   const { GATE_QUOTE_PREFIX } = await import('../timesheets/model.ts');
   assert.equal(GATE_QUOTE_PREFIX, GATE_PREFIX);
 });
+
+test('a leaving time stated at the sign-out is the finish, and the quote says it was given (README R196)', () => {
+  const gate: GateSignIn[] = [{
+    person_name: 'Danny Rowe', company: null, person_kind: 'crew',
+    signed_in_at: '2026-09-14T22:02:00Z', signed_in_on_device_at: '2026-09-14T22:02:00Z',
+    signed_out_at: '2026-09-15T13:47:20Z', signed_out_on_device_at: '2026-09-15T13:47:00Z',      // tapped at 21:47
+    signed_out_stated_at: '2026-09-15T07:30:00Z',                                               // left at 15:30
+  }];
+  const r = mergeGateIntoLabour(none, gate, new Map());
+  assert.equal(r.items[0].finish_time, '15:30', 'the finish is when they left, not when the supervisor tapped');
+  assert.equal(r.items[0].source_quote, `${GATE_PREFIX} in 06:02 · out 15:30 (time given at sign-out)`);
+});

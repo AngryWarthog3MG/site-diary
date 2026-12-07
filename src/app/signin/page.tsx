@@ -52,7 +52,7 @@ export default async function SignInPage({
   const [{ data: rows }, { data: crewRows }, { data: inductionRows }, { data: subRows }] = await Promise.all([
     supabase
       .from('site_signins')
-      .select('id, person_name, company, person_kind, inducted, signed_in_at, signed_in_on_device_at, signed_out_at, signed_out_on_device_at, signed_in_by, self_signed, contact')
+      .select('id, person_name, company, person_kind, inducted, signed_in_at, signed_in_on_device_at, signed_out_at, signed_out_on_device_at, signed_out_stated_at, signed_out_by, signed_in_by, self_signed, contact')
       .eq('project_id', current.project_id)
       .eq('signin_date', day)
       .order('signed_in_on_device_at'),
@@ -60,6 +60,12 @@ export default async function SignInPage({
     supabase.from('crew_inductions').select('person_name').eq('project_id', current.project_id),
     supabase.from('subcontractors').select('name, active, subcontractor_documents(kind, expires_on, active)').eq('org_id', current.project.org.id).eq('active', true),
   ]);
+  // Who gave a leaving time (README R196): named where this account may read the name, otherwise simply "at sign-out".
+  const statedBy = [...new Set(((rows ?? []) as Array<{ signed_out_by: string | null; signed_out_stated_at: string | null }>)
+    .filter((r) => r.signed_out_stated_at && r.signed_out_by).map((r) => r.signed_out_by as string))];
+  const { data: statedProfiles } = statedBy.length ? await supabase.from('profiles').select('id, full_name').in('id', statedBy) : { data: [] };
+  const names: Record<string, string> = {};
+  for (const pr of (statedProfiles ?? []) as Array<{ id: string; full_name: string | null }>) if (pr.full_name) names[pr.id] = pr.full_name;
   const companies = ((subRows ?? []) as Array<{ name: string; subcontractor_documents: DocFacts[] }>)
     .map((s) => ({ name: s.name, key: normaliseCompany(s.name), verdict: compliance(s.subcontractor_documents ?? [], today).verdict }));
 
@@ -102,7 +108,9 @@ export default async function SignInPage({
         projectId={current.project_id}
         date={day}
         isToday={day === today}
-        rows={(rows ?? []) as Array<SignInRow & { signed_in_by: string | null; self_signed: boolean; contact: string | null }>}
+        today={today}
+        names={names}
+        rows={(rows ?? []) as Array<SignInRow & { signed_in_by: string | null; signed_out_by: string | null; self_signed: boolean; contact: string | null }>}
         crew={(crewRows ?? []).map((c) => String(c.name))}
         inducted={(inductionRows ?? []).map((r) => normaliseName(String(r.person_name)))}
         canRun={canSignIn(current.role)}

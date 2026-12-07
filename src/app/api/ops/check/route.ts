@@ -15,6 +15,7 @@ import { documentReminderSweep } from '@/lib/documents-control/sweep';
 import { actionReminderSweep } from '@/lib/actions/notify';
 import { formScheduleSweep } from '@/lib/forms/sweep';
 import { assetSweep } from '@/lib/assets/sweep';
+import { signOutReminderSweep } from '@/lib/signin/sweep';
 
 export const maxDuration = 300;
 export const runtime = 'nodejs';
@@ -83,6 +84,8 @@ export async function GET(request: Request) {
   if (url.searchParams.get('assets') === '1') report.assets = await assetSweep();
   // Watchers of orders and plant issues (README R165): the first word where it was missed, a reminder when one is due.
   if (url.searchParams.get('watch') === '1') report.watch = await orderWatchSweep();
+  // Still signed in (README R196): 16:00, 17:00 and 18:00 on site — the person on their own phone, then the gate's list.
+  if (url.searchParams.get('signout') === '1') report.signout = await signOutReminderSweep();
   if (url.searchParams.get('monthly') === '1') {
     report.monthly = await sendMonthlyBundles(url.searchParams.get('force') === '1');
   }
@@ -333,6 +336,18 @@ async function sendKnockOffReminders(force = false): Promise<Record<string, numb
     .eq('entry_date', today)
     .in('author_id', userIds);
   const recorded = new Set((entries ?? []).map((e) => e.author_id as string));
+  // The nudge is about the diary, so it goes to the people who write one (README R196): a labourer who turns
+  // reminders on to be told they are still signed in is not also told that nothing was recorded.
+  const { data: authors } = await admin
+    .from('project_members')
+    .select('user_id, project:projects!inner(active)')
+    .in('user_id', userIds)
+    .in('role', ['supervisor', 'admin', 'pm']);
+  const writes = new Set(
+    (authors ?? [])
+      .filter((m) => ((Array.isArray(m.project) ? m.project[0] : m.project) as { active?: boolean } | null)?.active)
+      .map((m) => m.user_id as string),
+  );
 
   let sent = 0;
   let skipped = 0;
@@ -341,11 +356,11 @@ async function sendKnockOffReminders(force = false): Promise<Record<string, numb
   for (const sub of subs) {
     const due =
       force ||
-      shouldRemind({
+      (writes.has(sub.user_id as string) && shouldRemind({
         perthToday: today,
         hasEntryToday: recorded.has(sub.user_id as string),
         lastNotifiedOn: (sub.last_notified_on as string | null) ?? null,
-      });
+      }));
     if (!due) {
       skipped += 1;
       continue;

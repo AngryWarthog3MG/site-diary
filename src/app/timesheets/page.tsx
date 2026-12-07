@@ -11,6 +11,8 @@ import { addDays, dmy, fmtHours, normName, readWeek, weekOf } from '@/lib/timesh
 import { AddTime } from './add-time';
 import { CombineNames } from './combine-names';
 import { TimesheetTable } from './timesheet-table';
+import { GateWeekBlock } from './gate-week';
+import { loadGateWeek } from '@/lib/signin/report-load';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Timesheets · Kooboolong IMS' };
@@ -34,11 +36,14 @@ export default async function TimesheetsPage({ searchParams }: { searchParams: P
   const thisWeek = weekOf(today);
   const orgId = current.project.org.id;
   const ourJobs = memberships.filter((m) => m.project.org.id === orgId).map((m) => m.project_id);
-  const [{ sheet, pendingCorrections, combined, added }, crew, members] = await Promise.all([
+  const [{ sheet, pendingCorrections, combined, added, diaryDays, resolveName }, crew, members] = await Promise.all([
     loadTimesheet(supabase, monday, { orgIds: [orgId] }),
     supabase.from('crew').select('name').in('project_id', ourJobs).eq('active', true),
     supabase.from('project_members').select('user_id').in('project_id', ourJobs),
   ]);
+  // The same week at the gate (README R196): how each sign-in was closed, by person — names read as the sheet reads them.
+  const ourProjects = memberships.filter((m) => m.project.org.id === orgId).map((m) => ({ id: m.project_id, code: m.project.code }));
+  const gateWeek = await loadGateWeek(supabase, monday, { projects: ourProjects, today, resolve: resolveName, diaryDays });
   const memberIds = [...new Set((members.data ?? []).map((m) => m.user_id as string))];
   const { data: profiles } = memberIds.length ? await supabase.from('profiles').select('full_name').in('id', memberIds) : { data: [] };
   // Names to offer on Add time: the week's sheet, the crews, the members — one spelling each. Any other can be typed.
@@ -91,6 +96,8 @@ export default async function TimesheetsPage({ searchParams }: { searchParams: P
           </div>
         </>
       )}
+
+      <GateWeekBlock week={gateWeek} multiJob={ourProjects.length > 1} />
 
       <AddTime
         orgId={orgId} projectId={p} monday={monday} today={today}

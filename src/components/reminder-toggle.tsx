@@ -18,7 +18,7 @@ function urlBase64ToUint8Array(base64: string): Uint8Array {
   return Uint8Array.from(raw, (c) => c.charCodeAt(0));
 }
 
-export function ReminderToggle({ what = 'reminder' }: { what?: 'reminder' | 'messages' } = {}) {
+export function ReminderToggle({ what = 'reminder' }: { what?: 'reminder' | 'messages' | 'signout' } = {}) {
   const [state, setState] = useState<State>('unknown');
   const [error, setError] = useState<string | null>(null);
 
@@ -93,7 +93,7 @@ export function ReminderToggle({ what = 'reminder' }: { what?: 'reminder' | 'mes
   if (state === 'unsupported') {
     return (
       <p className="reminder-line reminder-line--muted">
-        {what === 'messages' ? 'Notifications' : 'Knock-off reminders'} need the app on your home screen — Share, then “Add to Home
+        {what === 'messages' ? 'Notifications' : what === 'signout' ? 'Sign-out reminders' : 'Knock-off reminders'} need the app on your home screen — Share, then “Add to Home
         Screen”.
       </p>
     );
@@ -115,6 +115,8 @@ export function ReminderToggle({ what = 'reminder' }: { what?: 'reminder' | 'mes
           ? 'One moment…'
           : what === 'messages'
             ? (state === 'on' ? 'Notifications are ON — turn them off' : 'Turn on notifications for messages from the office')
+          : what === 'signout'
+            ? (state === 'on' ? 'Sign-out reminder is ON — turn it off' : 'Remind me if I forget to sign out')
             : state === 'on'
               ? 'Knock-off reminder is ON — turn it off'
               : 'Remind me at knock-off if I haven’t recorded'}

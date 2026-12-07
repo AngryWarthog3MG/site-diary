@@ -26,6 +26,8 @@ export interface GateSignIn {
   signed_in_on_device_at: string;
   signed_out_at: string | null;
   signed_out_on_device_at: string | null;
+  /** The time they left as stated at the sign-out (README R196); absent on rows read before it existed. */
+  signed_out_stated_at?: string | null;
 }
 
 export interface LabourItem {
@@ -69,21 +71,23 @@ export function gateQuoteCompany(quote: unknown): string {
  * people, two rows, never one continuous day (Codex pass 30).
  */
 export function gateDays(signins: readonly GateSignIn[], roles: ReadonlyMap<string, string | null>): GateDay[] {
-  const byPerson = new Map<string, { name: string; company: string | null; ins: string[]; outs: string[]; open: boolean }>();
+  const byPerson = new Map<string, { name: string; company: string | null; ins: string[]; outs: Array<{ at: string; stated: boolean }>; open: boolean }>();
   for (const s of signins) {
     if (s.person_kind !== 'crew' && s.person_kind !== 'subcontractor') continue;
     const key = `${normaliseName(s.person_name)}|${companyKey(s.company)}`;
     const cur = byPerson.get(key) ?? { name: s.person_name.trim(), company: s.company?.trim() || null, ins: [], outs: [], open: false };
     cur.ins.push(s.signed_in_on_device_at ?? s.signed_in_at);
-    const out = s.signed_out_on_device_at ?? s.signed_out_at;
-    if (out) cur.outs.push(out); else cur.open = true;
+    // The stated leaving time is the time they left (README R196); the tap is only when it was recorded.
+    const out = s.signed_out_at ? (s.signed_out_stated_at ?? s.signed_out_on_device_at ?? s.signed_out_at) : null;
+    if (out) cur.outs.push({ at: out, stated: Boolean(s.signed_out_stated_at) }); else cur.open = true;
     byPerson.set(key, cur);
   }
   return [...byPerson.values()].map((p) => {
     const start = awstClock(p.ins.sort()[0]);
-    const finish = p.open || p.outs.length === 0 ? null : awstClock(p.outs.sort().at(-1));
+    const last = p.open || p.outs.length === 0 ? null : p.outs.sort((a, b) => a.at.localeCompare(b.at)).at(-1)!;
+    const finish = last ? awstClock(last.at) : null;
     const role = roles.get(normaliseName(p.name)) ?? (p.company ? `${p.company} · signed in` : null);
-    const quote = `${GATE_PREFIX} ${p.company ? `${p.company} · ` : ''}in ${start}${finish ? ` · out ${finish}` : ' · still on site'}`;
+    const quote = `${GATE_PREFIX} ${p.company ? `${p.company} · ` : ''}in ${start}${finish ? ` · out ${finish}${last!.stated ? ' (time given at sign-out)' : ''}` : ' · still on site'}`;
     return { name: p.name, company: p.company, role, start, finish, quote };
   }).sort((a, b) => a.start.localeCompare(b.start) || a.name.localeCompare(b.name));
 }

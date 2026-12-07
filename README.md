@@ -4252,6 +4252,51 @@ Not built: a margin per item or per kind (one percentage on the whole cost); the
 variation (it is named, not attached); turning a submitted price into a works-completed claim as a second document —
 it is one sheet, and it is whichever kind it was when it was sent.
 
+**R196. Signing out, when the tap is not the time.** "I have an issue with the guys' times, they aren't signing in
+and out properly, how do I combat this." The gate's own four weeks answered which half: on Curtin, 107 crew sign-ins
+over 24 days, 103 of them by the person and 99 in the 6 am hour — signing in was fine. Signing out was not: 34 by the
+person, 44 by a supervisor, 29 never. Eleven of the supervisor's 44 were tapped between 8 pm and 11 pm and the gate
+kept the tap as the time, so the register read fourteen-hour days. Four people accounted for most of it. On
+Kalgoorlie nobody had signed out once. Nothing reminded anyone, no labourer had notifications on, and whoever signed
+someone out late had no way to say when they left. "Build all 3." Migration 20261208100000, suite 80.
+
+- **Gate duty states when they left.** `site_signins.signed_out_stated_at` — the time the person left, as said by
+  whoever signed them out. Null means the tap is the time, as it always was. The tap's own clocks and `signed_out_by`
+  stay beside it, so the register says when they left, who said so, and when it was written down ("Left 15:30 — time
+  given by <name>, recorded 21:47"; a `*` and a note on the register PDF). Only gate duty states a time
+  (`app.can_run_talks`): not a labourer, not the server — a stated time is somebody's statement. It is after the
+  sign-in, not in the future, within a day of the sign-in; a time that fails is REFUSED, never replaced (the
+  phone-clock fallback is for a tap, not for a statement). `leftAt(row)` in `src/lib/signin/register.ts` is the ONE
+  reading of when someone left — the screen, the PDF, the hours, the gate's feed into the diary's labour list (whose
+  quote says "(time given at sign-out)") and the report all use it.
+- **The screen asks when a tap cannot be the time.** On an earlier day's page, or today from 18:00 on site
+  (`LATE_SIGNOUT_PERTH`, `mustAskLeavingTime`), signing someone else out is "Sign out…" and a time box — there is no
+  one-tap-now. Before then the tap still signs out, with "Left earlier…" beside it; "Sign everyone out" has the same
+  pair ("Everyone left at…"). A row left open on an earlier day is closed the same way, which it never could be
+  properly before. A labourer signing themselves out late is told the tap will be the time and who to ask.
+- **Nothing is filled in for anyone.** No automatic sign-out at a set hour, none by phone location: a time nobody
+  witnessed is the first thing challenged in a pay or claim dispute, and it is non-negotiable 4. An open row stays
+  open until a person closes it.
+- **Reminders** (`src/lib/signin/remind.ts` pure, `sweep.ts`; `?signout=1` on the ops check at 16:00, 17:00 and 18:00
+  on site — 08:00, 09:00, 10:00 UTC in vercel.json, change both together). Whoever is still signed in today is told
+  on their own phone, matched by name as the gate judges "their own row", three times at most, never inside two hours
+  of signing in. From 18:00 the job's supervisor and leading hand (the office, when neither has reminders on) get the
+  list once, to sign each out with the time they left. The marks are the server's (`signout_reminders`,
+  `signout_reminded_at`, `signout_digest_at` — no account writes them), so a cron fired twice tells nobody twice. The
+  switch is on the sign-in screen, under the person's own button ("Remind me if I forget to sign out"): that is where
+  a labourer is at 6 am, and it needed a door there because a labourer has no Today screen. The diary's 4 pm nudge now
+  goes only to roles that write a diary, so turning this on does not earn a labourer "nothing recorded today".
+- **The week at the gate, by person**, under the timesheet (`src/lib/signin/report.ts` pure, `report-load.ts`,
+  `src/app/timesheets/gate-week.tsx`): signed in, signed themselves out, signed out with the time given, signed out
+  by someone else's tap, never signed out, read as over 12 hours, and days on a diary with no sign-in — the ones who
+  need a word first. Names are read the way the timesheet reads them (`resolveName` from `loadTimesheet`), so a person
+  is one row in both. Counts of what the gate recorded; hours for pay are still the diary's (R135).
+
+Not built: a labourer stating their own leaving time (the tap is theirs; a time after the fact is the gate's to
+give); a text message for someone with no notifications on (the app has no SMS, and adding a provider is its own
+decision); correcting a time already recorded — a signed-out row is frozen, and the diary's labour row is where the
+supervisor's figure for pay is set; the report as a PDF or an email.
+
 ## Not built, and deliberately so
 
 - **Organisation and project creation.** `projects` can be inserted by an org admin;

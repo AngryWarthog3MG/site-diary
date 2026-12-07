@@ -156,6 +156,14 @@ improvising; the register once shipped dead because a live smoke test was skippe
   edited by hand, and a row typed or heard is only ever filled where blank. The review screen polls it every
   minute. Nothing is stored until the supervisor saves or signs, as ever. A row still carrying the gate's mark has "Confirm
   clocks" (`GATE_CONFIRMED`, README R171) and raises `labour_gate_unconfirmed` before signing, TS and SQL alike
+  WHEN THEY LEFT (README R196, suite 80): `signed_out_stated_at` is the time gate duty SAID the person left (after the
+  sign-in, not in the future, within a day; `app.can_run_talks` only — never a labourer, never the server; refused, never
+  replaced). `leftAt(row)` in `register.ts` is the ONE reading of a leaving time — never read `signed_out_on_device_at`
+  for it again; that is only when the sign-out was written down. The screen asks the time instead of taking the tap on
+  an earlier day or from 18:00 (`mustAskLeavingTime`). NEVER sign anyone out automatically or fill a time in.
+  `remind.ts` + `sweep.ts`: `?signout=1` at 16:00/17:00/18:00 Perth (vercel.json — change both together) pushes whoever
+  is still signed in, then gate duty's list; `signout_reminders` / `signout_reminded_at` / `signout_digest_at` are the
+  server's. `report.ts` + `report-load.ts`: the week at the gate by person, under the timesheet (`GateWeekBlock`)
 - `src/lib/photos/day.ts` — the leading hand's photographs of the day (README R172): table `day_photos` (by job and day, file
   in `entry-photos/{project}/day/{date}/`, written by `app.can_run_talks`, frozen), NO screen of its own — `DayPhotosBlock`
   (`src/app/entries/day-photos-block.tsx`) sits inside the Daily Diary for someone who runs the site but does not write

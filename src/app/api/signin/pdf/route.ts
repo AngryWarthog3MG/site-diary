@@ -39,7 +39,7 @@ export async function POST(request: Request) {
 
   const { data: rows, error } = await supabase
     .from('site_signins')
-    .select('id, person_name, company, person_kind, inducted, signed_in_at, signed_in_on_device_at, signed_out_at, signed_out_on_device_at')
+    .select('id, person_name, company, person_kind, inducted, signed_in_at, signed_in_on_device_at, signed_out_at, signed_out_on_device_at, signed_out_stated_at')
     .eq('project_id', projectId)
     .eq('signin_date', date)
     .order('signed_in_on_device_at');

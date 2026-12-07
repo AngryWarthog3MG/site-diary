@@ -450,7 +450,7 @@ export function ReviewScreen(props: {
         const [{ data: gate }, { data: crewRows }] = await Promise.all([
           supabase
             .from('site_signins')
-            .select('person_name, company, person_kind, signed_in_at, signed_in_on_device_at, signed_out_at, signed_out_on_device_at')
+            .select('person_name, company, person_kind, signed_in_at, signed_in_on_device_at, signed_out_at, signed_out_on_device_at, signed_out_stated_at')
             .eq('project_id', props.projectId)
             .eq('signin_date', props.entryDate)
             .in('person_kind', ['crew', 'subcontractor']),

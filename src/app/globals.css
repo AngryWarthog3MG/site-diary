@@ -3990,6 +3990,17 @@ a.dash-row:hover { background: var(--teal-tint); }
 .signin__add { margin-top: 1.25rem; }
 .signin__grid { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem; }
 .signin__list--left .signin__name { font-weight: 500; }
+/* The "when did they leave?" panel (README R196): under its row, or under the heading for everyone. */
+.signin__row { flex-wrap: wrap; }
+.signin__ask { flex: 1 0 100%; margin: 0.35rem 0 0.25rem; padding: 0.75rem; border: 1px solid var(--ink-12); border-radius: 10px; background: var(--paper-dim); }
+.signin__ask .field { max-width: 11rem; }
+.signin__askbtns { display: flex; align-items: center; gap: 1rem; margin-top: 0.6rem; }
+.signin__askbtns .button { width: auto; min-height: 44px; padding: 0.4rem 1rem; }
+.signin__ask .caption { margin: 0.5rem 0 0; }
+.signin__headbtns { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.25rem 1rem; }
+.signin__latecap { margin: 0 0 0.5rem; }
+.signin__latenote { margin-top: 0.6rem; }
+.signin__stated { font-size: 0.75rem; color: var(--ink-60); }
 .daynav__today { align-self: center; font-size: 0.875rem; color: var(--ink-60); }
 
 /* SWMS and JSA. */
@@ -5291,3 +5302,9 @@ body:has(> .topbar) .homefoot--top { display: none; }
 .vps-kind__btn { padding: 0.6rem 0.8rem; border: 1px solid var(--ink-12); border-radius: 10px; background: var(--paper); color: var(--ink); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
 .vps-kind__btn small { display: block; margin-top: 0.15rem; font-size: 0.75rem; font-weight: 400; color: var(--ink-60); }
 .vps-kind__btn.is-on { border-color: var(--teal); background: var(--teal-tint); color: var(--teal-deep); }
+
+/* The week at the gate, under the timesheet (README R196). */
+.gw-table th { white-space: normal; min-width: 5.5rem; vertical-align: bottom; }
+.gw-table th:last-child, .gw-table td:last-child { text-align: right; }
+.gw-table td.gw-bad { color: #9A2B2B; font-weight: 700; }
+.gw-table tfoot td { border-top: 2px solid var(--ink-12); font-weight: 600; }
