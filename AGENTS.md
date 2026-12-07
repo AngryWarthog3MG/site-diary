@@ -118,6 +118,21 @@ improvising; the register once shipped dead because a live smoke test was skippe
   `/staff` is PEOPLE (README R148): one row per person with their login too; `src/app/api/people/route.ts` adds a person with
   account, memberships and crew rows in one call, a job tick writes crew row AND membership, leaving closes the login (R115).
   Assigning to a job IS writing that job's `crew` row — never a second assignment table. Suite 52
+- `src/lib/signup/` — signing up, and keeping your own details (README R197, suite 81): `model.ts` (pure, node-tested:
+  `validateSignup`, `validateUpdate`, `cleanTickets`, `changes` — a blank in an update clears NOTHING; `NONE_DECLARED` — a
+  No to the medical question is an answer, a blank is "never asked"; never draw one as the other), `server.ts`
+  (`storeTicketPhoto`, `sendConfirmEmail`, `notifyOffice`). Tables `person_requests` (kind signup | update; frozen as asked;
+  pending → approved | declined with a reason by `app.is_org_office`, or withdrawn by its owner; never deleted; a signup is
+  written ONLY by the server, only while `organisations.signup_open`, forty an hour), `person_request_tickets` (an accepted
+  one becomes `crew_tickets` under the SAME id — the photo `crew-tickets/{org}/{id}.ext` is filed once, never copied),
+  `person_request_keys` (server only), `staff_details` (date of birth, address, medical — office only; own via
+  `my_details()`; a job's runners get emergency contact + medical via `crew_emergency_details`, never the rest).
+  Public: `/signup`, `/signup/confirm`, `/api/signup`, `/api/signup/photo` (in `PUBLIC_PATHS`; no rail, no top bar).
+  Signed in: `/my-details` (no screen — every role, own rows only), `/api/my-details`. Office: `/staff/approvals` (screen
+  `staff`), `POST /api/people/requests/[id]`. Approving a sign-up IS `addPerson` (`src/lib/members/add-person.ts`, the People
+  page's own path — never make an account any other way); the record is written first, the request closed last, every
+  step repeatable. Sign-ups in the auth service stay OFF. Never let a person change their own name, sign-in email or
+  employer through a request, and never add pay details (TFN, bank, super) to any of it
 - `src/lib/members/account.ts` — removed from their last job, the account is CLOSED, never deleted (README R115): a ban in
   the auth service, the profile and the record kept, `account_closed` / `account_reopened` in `member_access_events`. The
   members DELETE calls `closeAccountIfOrphaned`; add and bulk add call `reopenAccount`. Never `auth.admin.deleteUser` —

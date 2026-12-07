@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { LoginForm } from './login-form';
 
 export const metadata = { title: 'Sign in · Kooboolong IMS' };
@@ -24,6 +25,11 @@ export default async function LoginPage({
         </p>
         <hr className="rule" />
         <LoginForm next={next} initialError={params.error} />
+        {/* Signing up (README R197): the form says so itself when sign-ups are closed. */}
+        <div className="auth-card__signup">
+          New here? Fill in your details and tickets, and the office approves you.
+          <Link className="button button--quiet" href="/signup">Sign up</Link>
+        </div>
         <p className="brand__org">Kooboolong Services Pty Ltd</p>
       </section>
       <div className="brand__wave" aria-hidden />

@@ -5308,3 +5308,73 @@ body:has(> .topbar) .homefoot--top { display: none; }
 .gw-table th:last-child, .gw-table td:last-child { text-align: right; }
 .gw-table td.gw-bad { color: #9A2B2B; font-weight: 700; }
 .gw-table tfoot td { border-top: 2px solid var(--ink-12); font-weight: 600; }
+
+/* Signing up, My details and the office's approvals (README R197). */
+.auth-card__signup { margin: 1.25rem 0 0; padding-top: 1rem; border-top: 1px solid var(--ink-08); font-size: 0.95rem; line-height: 1.5; color: var(--ink-60); }
+.auth-card__signup .button { margin-top: 0.6rem; text-decoration: none; }
+.pf { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.35rem; }
+.pf .field { width: 100%; min-width: 0; box-sizing: border-box; }
+.pf > *, .pf__ticket > *, .pf__dates > * { min-width: 0; }
+.pf textarea.field { min-height: 0; padding-top: 0.6rem; padding-bottom: 0.6rem; line-height: 1.4; resize: vertical; }
+.pf__gap { margin-top: 0.75rem; }
+.pf__h { margin: 1.5rem 0 0.25rem; font-size: 1.1rem; }
+.pf__medical { margin: 0.75rem 0 0; padding: 0; border: 0; min-width: 0; }
+.pf__medical legend { padding: 0; }
+.pf__yn { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.4rem; }
+.pf__tickets { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; margin-top: 0.5rem; }
+.pf__ticket { grid-template-columns: minmax(0, 1fr); padding: 0.85rem; border: 1px solid var(--ink-12); border-radius: var(--r-ui); background: var(--paper-dim); display: grid; gap: 0.1rem; }
+.pf__ticket-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.35rem; }
+.pf__dates { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.6rem; margin-top: 0.75rem; }
+.pf__dates label { display: grid; gap: 0.25rem; margin: 0; }
+.pf__photo { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.75rem; }
+.pf__thumb { width: 4.5rem; height: 3.25rem; object-fit: cover; border-radius: 8px; border: 1px solid var(--ink-12); background: var(--paper); display: block; }
+.pf__tickets > .button { margin-top: 0; }
+.pf__send { margin-top: 1.25rem; }
+.pf__next { margin: 1rem 0 0; padding-left: 1.25rem; display: grid; gap: 0.5rem; line-height: 1.5; }
+
+.md { display: grid; gap: 1rem; margin-top: 1rem; }
+.md__card { padding: 1rem; border: 1px solid var(--ink-12); border-radius: var(--r-ui); background: var(--paper); }
+.md__card--waiting { border-color: var(--amber); background: var(--amber-tint); }
+.md__h { margin: 0 0 0.5rem; font-size: 1.1rem; }
+.md__list { margin: 0.25rem 0 0.5rem; display: grid; gap: 0; }
+.md__row { display: grid; grid-template-columns: minmax(7rem, 9.5rem) minmax(0, 1fr); gap: 0.25rem 0.75rem; padding: 0.45rem 0; border-top: 1px solid var(--ink-08); }
+.md__row:first-child { border-top: 0; }
+.md__row dt { color: var(--ink-60); font-size: 0.9rem; }
+.md__row dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.md__none { color: var(--amber); }
+.md__ticket { margin: 0.35rem 0 0; }
+.md__btn { margin-top: 0.5rem; }
+.md__held { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 0.75rem; align-items: center; padding: 0.6rem 0; border-top: 1px solid var(--ink-08); }
+.md__nophoto { display: grid; place-items: center; width: 4.5rem; height: 3.25rem; border: 1px dashed var(--ink-30); border-radius: 8px; font-size: 0.7rem; color: var(--ink-60); text-align: center; line-height: 1.2; }
+.md__state { font-size: 0.9rem; color: var(--ink-60); }
+.md__state--expired { color: var(--signal); font-weight: 700; }
+.md__state--expiring { color: var(--amber); font-weight: 600; }
+
+.ap { display: grid; gap: 0.75rem; margin-top: 1rem; }
+.ap__switch { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.85rem 1rem; border: 1px solid var(--ink-12); border-radius: var(--r-ui); background: var(--paper-dim); }
+.ap__switch--open { border-color: var(--teal); background: var(--teal-tint); }
+.ap__switch .caption { margin: 0.2rem 0 0; }
+.ap__url { font-weight: 600; overflow-wrap: anywhere; }
+.ap__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.ap__actions .button { width: auto; min-width: 8rem; margin-top: 0; }
+.ap__h { margin: 1rem 0 0; font-size: 1.15rem; }
+.ap__card { padding: 1rem; border: 1px solid var(--ink-12); border-radius: var(--r-ui); background: var(--paper); display: grid; gap: 0.5rem; }
+.ap__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 0.75rem; }
+.ap__name { margin: 0; font-size: 1.15rem; }
+.ap__ok { color: var(--teal); font-weight: 600; }
+.ap__was { color: var(--ink-60); text-decoration: line-through; }
+.ap__sub { margin: 0.5rem 0 0; font-size: 0.95rem; }
+.ap__tickets { display: grid; gap: 0.5rem; }
+.ap__ticket { display: grid; grid-template-columns: auto 4.5rem minmax(0, 1fr); gap: 0.6rem; align-items: center; padding: 0.5rem 0.6rem; border: 1px solid var(--ink-08); border-radius: 10px; }
+.ap__ticket input, .ap__job input { width: 1.2rem; height: 1.2rem; }
+.ap__set { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.6rem 0.9rem; align-items: start; }
+.ap__set .ap__sub, .ap__set .ap__jobs { grid-column: 1 / -1; }
+.ap__set label.caption { display: grid; gap: 0.25rem; margin: 0; }
+.ap__jobs { margin: 0; padding: 0; border: 0; display: grid; gap: 0.35rem; }
+.ap__job { display: flex; align-items: center; gap: 0.5rem; }
+.ap__decline { display: grid; gap: 0.5rem; }
+.ap__decline label.caption { display: grid; gap: 0.25rem; margin: 0; }
+.ap__decided { margin: 0.5rem 0 0; padding-left: 1.1rem; display: grid; gap: 0.35rem; line-height: 1.45; }
+.emerg__crew { list-style: none; margin: 0.5rem 0 0; padding: 0; display: grid; gap: 0.6rem; }
+.emerg__crew li { padding: 0.6rem 0.75rem; border: 1px solid var(--ink-08); border-radius: 10px; line-height: 1.5; }
+.pe-private { margin-top: 1rem; padding-top: 0.85rem; border-top: 1px solid var(--ink-08); display: grid; gap: 0.5rem; }

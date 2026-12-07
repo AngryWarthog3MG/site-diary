@@ -11,6 +11,7 @@ import { perthDayOf } from '@/lib/emergency/model';
 import { dueStatus, STATUS_LABEL } from '@/lib/obligations/model';
 import { PlanForm } from './plan-form';
 import { DrillForm } from './drill-form';
+import { CrewEmergency } from './crew-emergency';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Emergency plan · Kooboolong IMS' };
@@ -157,6 +158,8 @@ export default async function EmergencyPage({ searchParams }: { searchParams: Pr
           )}
         </>
       )}
+
+      {canRunTalks(current.role) && <CrewEmergency projectId={current.project_id} />}
 
       {canIssue && <PlanForm projectId={current.project_id} current={plan} />}
 

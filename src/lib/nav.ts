@@ -142,6 +142,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: '/training', name: 'Training matrix', what: 'Who holds what, what each role needs, what is expiring — this job, or the whole company', screen: 'training' },
       { href: '/training/classes', name: 'Training classes', short: 'Classes', what: 'The courses the company runs and sends people to, the classes coming up, who is booked, who came — and the ticket a class earns', screen: 'training' },
       { href: '/inbox', name: 'Messages for you', short: 'Messages', what: 'What the office has sent you', screen: 'inbox' },
+      { href: '/my-details', name: 'My details', what: 'What the company holds about you — your contact details, who to call, your tickets — and how to ask for a change' },
       { href: '/name', name: 'Your name', what: 'How your name prints on the sheets' },
     ],
   },
@@ -182,6 +183,7 @@ export const NAV_GROUPS: NavGroup[] = [
     label: 'Staff & subcontractors', scope: 'company',
     items: [
       { href: '/staff', name: 'People', what: 'Everyone who works for the company — logins, titles, jobs, tickets, inductions, who to call', screen: 'staff' },
+      { href: '/staff/approvals', name: 'Approvals', what: 'People who have signed up, and changes people have asked for to their own details — nothing counts until you approve it', screen: 'staff' },
       { href: '/inductions', name: 'Inductions', what: 'Who is inducted on each job and who is not — record one here', screen: 'inductions' },
       { href: '/timesheets', name: 'Timesheets', what: 'Everyone’s hours for the week, across every job, on one sheet', screen: 'timesheets' },
       { href: '/health', name: 'Health monitoring', short: 'Health', what: 'Confidential — blood lead, asbestos and Schedule 14 monitoring, for named record keepers only', screen: 'health' },

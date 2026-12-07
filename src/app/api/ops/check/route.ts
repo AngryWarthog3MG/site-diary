@@ -519,6 +519,10 @@ async function reconcileStorage(): Promise<Record<string, unknown>> {
   const ticketFiles = await walk('crew-tickets');
   const { data: ticketRows } = await admin.from('crew_tickets').select('photo_path');
   const ticketPaths = new Set((ticketRows ?? []).map((r) => r.photo_path as string | null).filter(Boolean) as string[]);
+  // A photograph sent with a sign-up or a change request is the request's until the office accepts the ticket
+  // (README R197) — and stays the request's if it is declined: the record of what was sent is not removed.
+  const { data: requestTicketRows } = await admin.from('person_request_tickets').select('photo_path').not('photo_path', 'is', null);
+  for (const r of requestTicketRows ?? []) ticketPaths.add(r.photo_path as string);
   const ticketOrphans = ticketFiles.filter((f) => !ticketPaths.has(f.path)).map((f) => f.path);
 
   // Subcontractor certificates: a file with no document row, or a row whose file is gone.

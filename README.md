@@ -4297,6 +4297,55 @@ give); a text message for someone with no notifications on (the app has no SMS, 
 decision); correcting a time already recorded — a signed-out row is frozen, and the diary's labour row is where the
 supervisor's figure for pay is set; the report as a PDF or an email.
 
+**R197. Signing up, and keeping your own details.** "Next I want to create the system so people can fill in their
+info and sign up to use the app. Once they have signed up, I need to approve them. Then all their info is online."
+Until now a person existed in the app only when the office typed them in (R148), and sign-ups in the auth service are
+off on purpose (R114). Both stay true: nothing here makes an account, and nothing a person types reaches the record
+until the office approves it. Mitchell's four answers shaped it — tickets, date of birth and address, and medical
+notes as well as the contact details; employees and subcontractors' workers alike; a Sign up button on the login page
+rather than a link handed out; and, once approved, a person keeps their own details up to date with each change
+approved again. Migration 20261209100000, suite 81.
+
+- *One table of requests.* `person_requests` holds a `signup` (a stranger asking to join) or an `update` (a member
+  asking to change their own details or add a ticket), with `person_request_tickets` beside it. What was asked is
+  frozen the moment it is written; it ends approved or declined by the office — with a reason — or withdrawn by its
+  owner, once, and is never deleted. A sign-up is written only by the server, only while the company's sign-ups are
+  open (`organisations.signup_open`, an admin's switch on the Approvals page — the off switch for junk, which a public
+  button will attract), and at most forty an hour per company, counted under a lock so a flood ends at the table. One
+  waiting sign-up per email; one waiting update per person.
+- *The email is confirmed, because it becomes the login.* A mistyped address would hand somebody else the account. The
+  sign-up is answered with a note carrying one link; opening it stamps `email_confirmed_at` (the server's alone) and
+  pushes the office. The Approvals page lists confirmed sign-ups first and folds the unconfirmed away — still
+  approvable, with a warning, for the person standing at the desk. The two keys (confirmation, photograph upload) sit
+  in `person_request_keys`, which no account can read.
+- *Approving a sign-up IS adding a person.* The People page's Add person became `addPerson`
+  (`src/lib/members/add-person.ts`) and the approval calls it — so there is one rule for who may put whom on which job
+  (an admin of the job, or a PM who manages people on it), one way an account is made, one welcome note. The office
+  may correct the name to how it goes on the sheets; what the person typed stays on the request and the name it went
+  under is kept beside it (`approved_name`). The record is written first and the request closed last, and every step
+  is safe to repeat, so an approval that stops halfway is finished by approving again.
+- *A ticket's photograph is filed once.* It is uploaded to `crew-tickets/{org}/{request ticket id}.ext`, and an accepted
+  ticket becomes a `crew_tickets` row under that same id — the path the ticket would have had anyway, so nothing is
+  copied or moved. The office ticks which tickets it has checked; an unticked one is left out. A declined request
+  keeps its photographs: the orphan check counts a request's photograph as referenced.
+- *Private details are a separate row.* `staff_details` (date of birth, address, medical) sits beside the staff row
+  and is the office's alone. The person reads their own through `my_details()`; whoever runs a job reads the crew's
+  emergency contacts and medical notes through `crew_emergency_details(project)` — on the emergency plan page, where
+  they would look — and never the address or the birthday. A labourer reads none of anyone else's.
+- *"Nothing medical" is an answer.* The form asks and a No is kept as "None declared", so in an emergency a blank
+  means "never asked" and is drawn as such. And a blank in an update never clears what the record holds — a detail
+  is changed by giving the new one (`changes`, `src/lib/signup/model.ts`).
+- *What is not the person's to change:* their name (the tickets, inductions and diaries are filed under it — the
+  office's `rename_staff`), their sign-in email, and who employs them. The database fixes all three on an update
+  whatever was sent.
+- *Ticket photographs were readable by every member of the company, the labourer included* — by listing the bucket.
+  With licences arriving from people nobody has met, that became the record's readers and the holder
+  (`app.own_ticket_photo`).
+- *Not built:* an email to a declined applicant (the office tells them, or does not); a person changing their own
+  sign-in email; pay details — tax file number, bank, super — which Mitchell was offered and which stay out of the
+  app: it runs no payroll and they need a tighter lock than anything it holds. My details is not queued offline: it
+  is a request to the office, not a record made on site.
+
 ## Not built, and deliberately so
 
 - **Organisation and project creation.** `projects` can be inserted by an org admin;

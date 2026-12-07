@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import { PrivateDetails } from './private-details';
 import { compressPhoto } from '@/lib/photos/compress';
 import { fmtDate } from '@/lib/pdf/dates';
 import { filterStaff, type JobFilter, type Person, type PersonJob } from '@/lib/staff/model';
@@ -669,6 +670,7 @@ export function StaffScreen({ orgId, orgName, projectId, userId, today, people, 
                       </div>
                       {say('details')}
                       <p className="caption">The name is what the tickets, inductions and diaries are filed under — Rename, above, carries a new one through them.</p>
+                      <PrivateDetails staffId={p.id} orgId={orgId} />
                     </div>
                   )}
                 </div>
