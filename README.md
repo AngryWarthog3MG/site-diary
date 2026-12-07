@@ -4345,6 +4345,14 @@ approved again. Migration 20261209100000, suite 81.
   sign-in email; pay details — tax file number, bank, super — which Mitchell was offered and which stay out of the
   app: it runs no payroll and they need a tighter lock than anything it holds. My details is not queued offline: it
   is a request to the office, not a record made on site.
+- *Found by the smoke on production (08/12):* a person's change had gone in but their phone never heard back — the
+  route was waiting on the push to the office's phones before it answered, and a push has no time limit of its own.
+  Two changes. The office is told AFTER the person has their answer (`after()` in `/api/my-details` and on the
+  confirmation page; Approvals and the home nudge never depended on the push), and every push in the app now gives
+  up after ten seconds (`PUSH_TIMEOUT_MS` in `src/lib/push/send.ts`) and counts as failed. A new caller of
+  `notifyOffice` on a person's own request does the same — never `await` it before the answer. The floating Home
+  button was also showing on the public sign-up page, where it led a person with no login to the sign-in; it is off
+  there now, with the rail and the top bar.
 
 ## Not built, and deliberately so
 

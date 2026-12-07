@@ -131,7 +131,8 @@ improvising; the register once shipped dead because a live smoke test was skippe
   Signed in: `/my-details` (no screen — every role, own rows only), `/api/my-details`. Office: `/staff/approvals` (screen
   `staff`), `POST /api/people/requests/[id]`. Approving a sign-up IS `addPerson` (`src/lib/members/add-person.ts`, the People
   page's own path — never make an account any other way); the record is written first, the request closed last, every
-  step repeatable. Sign-ups in the auth service stay OFF. Never let a person change their own name, sign-in email or
+  step repeatable. `notifyOffice` on a person's own request runs in `after()`, never awaited before their answer (a push
+  gives up after `PUSH_TIMEOUT_MS`). Sign-ups in the auth service stay OFF. Never let a person change their own name, sign-in email or
   employer through a request, and never add pay details (TFN, bank, super) to any of it
 - `src/lib/members/account.ts` — removed from their last job, the account is CLOSED, never deleted (README R115): a ban in
   the auth service, the profile and the record kept, `account_closed` / `account_reopened` in `member_access_events`. The

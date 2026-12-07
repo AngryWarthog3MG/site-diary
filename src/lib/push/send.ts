@@ -19,6 +19,9 @@ function configure(): void {
   configured = true;
 }
 
+/** How long one push may take before it is given up as failed. */
+export const PUSH_TIMEOUT_MS = 10_000;
+
 export interface PushTarget {
   endpoint: string;
   p256dh: string;
@@ -46,7 +49,9 @@ export async function sendPush(
     await webpush.sendNotification(
       { endpoint: target.endpoint, keys: { p256dh: target.p256dh, auth: target.auth } },
       JSON.stringify(message),
-      { TTL: 4 * 60 * 60, urgency: 'normal' },
+      // A push service that does not answer is a failed push, not a request left hanging: without the limit the
+      // caller waits as long as the far end likes (README R197's smoke found a person's send waiting on it).
+      { TTL: 4 * 60 * 60, urgency: 'normal', timeout: PUSH_TIMEOUT_MS },
     );
     return 'sent';
   } catch (error) {

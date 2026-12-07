@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { after } from 'next/server';
 import { timingSafeEqual } from 'node:crypto';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { isUuid } from '@/lib/api';
@@ -30,7 +31,11 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
       state = 'confirmed';
       if (!req.email_confirmed_at && req.status === 'pending') {
         const { data: done } = await admin.from('person_requests').update({ email_confirmed_at: new Date().toISOString() }).eq('id', id).is('email_confirmed_at', null).select('id');
-        if (done?.length) await notifyOffice(admin, req.org_id as string, { title: 'New sign-up to approve', body: `${req.full_name as string} has signed up and confirmed their email.`, tag: `signup-${id}` });
+        // Told after the page is out: the person's "Email confirmed" does not wait on a push to the office.
+        if (done?.length) {
+          const orgId = req.org_id as string; const who = req.full_name as string;
+          after(() => notifyOffice(admin, orgId, { title: 'New sign-up to approve', body: `${who} has signed up and confirmed their email.`, tag: `signup-${id}` }));
+        }
       }
     }
   }

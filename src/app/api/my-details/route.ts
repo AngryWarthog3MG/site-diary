@@ -1,3 +1,4 @@
+import { after } from 'next/server';
 import { fail, ok, readJson, requireApiUser } from '@/lib/api';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { perthToday } from '@/lib/push/decide';
@@ -45,6 +46,9 @@ export async function POST(request: Request) {
 
   const changed = changes(current, asked).length;
   const what = [changed ? `${changed} detail${changed === 1 ? '' : 's'}` : '', rows.length ? `${rows.length} ticket${rows.length === 1 ? '' : 's'}` : ''].filter(Boolean).join(' and ');
-  await notifyOffice(createAdminClient(), me.org_id, { title: 'A change to approve', body: `${me.name} has sent ${what} for approval.`, tag: `update-${id}` });
+  // The office is told once the person has their answer: the request is already in, and a push to someone else's
+  // phone is not something their send should wait on. Approvals and the home nudge show it regardless.
+  const orgId = me.org_id; const who = me.name;
+  after(() => notifyOffice(createAdminClient(), orgId, { title: 'A change to approve', body: `${who} has sent ${what} for approval.`, tag: `update-${id}` }));
   return ok({ id, tickets: ticketsSaved ? rows.map((r) => r.id) : [], ticketsSaved });
 }
