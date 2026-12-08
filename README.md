@@ -4415,6 +4415,14 @@ with a login; and a pass is once, for good, even when the induction later change
   `scripts/induction-build.mjs` renders it to the PDF and to a questions file the editor loads ("Load sections and
   questions from a file"). A rule or a number in it is company policy: Mitchell's to change, not an edit. The 54
   questions are proposed — the paper questionnaire was not supplied — and are his to read before issuing.
+- *Everyone already here had done it (08/12).* Mitchell, with the deck uploaded and nothing issued: "dont issue the
+  induction, everyone that is already in the app has passed the induction already." Issuing never sent it to anyone
+  already on the books — only Send does, and the first-job trigger for people who join afterwards — but the list
+  showed thirty people as Not sent beside a button that would have held them all. So the list is drawn as soon as
+  there is a draft, and carries "Everyone here has already done it — record all N": each person not yet sent is put
+  on record as done in person through the same `record_induction_in_person` the single button calls, with one reason
+  typed once. It needs no induction in force, so it is pressed BEFORE issuing; after it, issuing holds nobody and
+  Send to everyone has nobody to send to. It is final, as a pass is.
 - *Not built:* the site induction in the app (it stays per job, by hand, with the head contractor's own); a time
   limit or a cap on tries; shuffled answers; a certificate PDF; reminders to people who have not started (the door
   is the reminder); sitting it offline — it needs the connection to be marked.

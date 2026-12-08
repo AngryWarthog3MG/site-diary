@@ -146,7 +146,9 @@ improvising; the register once shipped dead because a live smoke test was skippe
   cancelled; passed and in_person final, never deleted; written only by the functions), `company_induction_attempts`
   (append-only). Marking is `answer_induction_section` — every answer right, and it says which QUESTIONS were wrong,
   never which answer was right; do not add the answers to any payload a member receives. `complete_company_induction`
-  needs every section passed and the person's own name. A pass is ONCE — never re-ask on a new version. Office block
+  needs every section passed and the person's own name. A pass is ONCE — never re-ask on a new version. Existing staff
+  were inducted before the app: "Everyone here has already done it" on the office block records all not-sent people as
+  done in person (pressed before issuing) — never send the induction to people already on the books unasked. Office block
   `src/app/inductions/company-induction-block.tsx` (screen `inductions`; live writes, no outbox), person's page
   `/induction` (every role, no screen key, no rail or top bar), `POST /api/induction/send`. THE LOCK: `requireUser`
   calls `my_induction_lock()` and redirects to `/induction`; only `/induction` and `/my-details` pass

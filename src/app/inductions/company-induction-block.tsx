@@ -133,7 +133,7 @@ export function CompanyInductionBlock({ orgId, orgName, data }: { orgId: string;
 
       {draft && <DraftEditor key={draft.id} orgId={orgId} draft={draft} hasIssued={Boolean(issued)} />}
 
-      {(issued || data.people.some((p) => p.status)) && (
+      {(issued || draft || data.people.some((p) => p.status)) && (
         <PeopleList orgId={orgId} people={data.people} canSend={Boolean(issued)} />
       )}
     </section>
@@ -443,6 +443,7 @@ function DraftEditor({ orgId, draft, hasIssued }: { orgId: string; draft: Office
 // ── Who has done it ──────────────────────────────────────────────────────────
 
 type Asking = { userId: string; kind: 'in_person' | 'cancel' } | null;
+const ALREADY_DONE = 'Did the company induction in person, before it moved into the app';
 
 function PeopleList({ orgId, people, canSend }: { orgId: string; people: PersonRow[]; canSend: boolean }) {
   const router = useRouter();
@@ -450,6 +451,8 @@ function PeopleList({ orgId, people, canSend }: { orgId: string; people: PersonR
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState<Note>(null);
   const [sendAll, setSendAll] = useState(false);
+  const [allDone, setAllDone] = useState(false);
+  const [allReason, setAllReason] = useState(ALREADY_DONE);
   const [asking, setAsking] = useState<Asking>(null);
   const [reason, setReason] = useState('');
 
@@ -471,6 +474,29 @@ function PeopleList({ orgId, people, canSend }: { orgId: string; people: PersonR
     } finally {
       setBusy(null);
     }
+  }
+
+  /**
+   * Everyone already here did the induction before it moved into the app: record each person who has not been
+   * sent it as done in person, one call each, so every row is the same `record_induction_in_person` the single
+   * button makes. It needs no induction in force — it is meant to be pressed BEFORE issuing, so that issuing
+   * holds nobody already on the books and only people who join afterwards are sent it.
+   */
+  async function recordAll() {
+    const todo = people.filter((p) => personState(p) === 'not_sent' || personState(p) === 'cancelled');
+    if (!allReason.trim()) { setNote({ kind: 'bad', text: 'Say when and how they did it.' }); return; }
+    setBusy('alldone'); setNote(null);
+    let done = 0;
+    const failed: string[] = [];
+    for (const p of todo) {
+      const { error } = await supabase.rpc('record_induction_in_person', { p_org: orgId, p_user: p.user_id, p_reason: allReason });
+      if (error) failed.push(`${p.full_name ?? p.email ?? 'someone'} (${error.message.split('\n')[0]})`); else done += 1;
+    }
+    setNote(failed.length
+      ? { kind: 'bad', text: `${done} recorded as done. Not recorded: ${failed.join('; ')}.` }
+      : { kind: 'ok', text: `${done} ${done === 1 ? 'person' : 'people'} recorded as having done the induction. They will not be sent it or held.` });
+    setAllDone(false); setBusy(null);
+    router.refresh();
   }
 
   async function decide() {
@@ -500,7 +526,7 @@ function PeopleList({ orgId, people, canSend }: { orgId: string; people: PersonR
       </div>
       {note && <p className={note.kind === 'ok' ? 'notice' : 'alert'}>{note.text}</p>}
 
-      {canSend && sum.toSend > 0 && !sendAll && (
+      {canSend && sum.toSend > 0 && !sendAll && !allDone && (
         <button type="button" className="button" disabled={busy !== null} onClick={() => setSendAll(true)}>Send to everyone who hasn’t been sent it ({sum.toSend})</button>
       )}
       {canSend && sendAll && (
@@ -516,7 +542,26 @@ function PeopleList({ orgId, people, canSend }: { orgId: string; people: PersonR
           </div>
         </div>
       )}
-      {!canSend && <p className="caption">Nothing is in force, so nobody can be sent it and nobody is held.</p>}
+      {!canSend && <p className="caption">Nothing is in force, so nobody can be sent it and nobody is held. Issuing the induction sends it to nobody already here — only to people who join afterwards, and to whoever you send it to.</p>}
+
+      {sum.toSend > 0 && !allDone && !sendAll && (
+        <button type="button" className="button button--quiet" disabled={busy !== null} onClick={() => { setAllDone(true); setNote(null); }}>Everyone here has already done it — record all {sum.toSend}</button>
+      )}
+      {allDone && (
+        <div className="cind__confirm">
+          <p className="caption">
+            <b>Record {sum.toSend} {sum.toSend === 1 ? 'person' : 'people'} as having done the induction?</b> Everyone
+            listed as Not sent is put on record as done in person. They are never sent it and never held at it. It is
+            final, like a pass, and cannot be undone — if someone listed still needs to sit it, press Not yet and use
+            Done in person on each of the others instead. People who join after this still get it.
+          </p>
+          <input className="field field--sm" value={allReason} placeholder="When and how they did it" onChange={(e) => setAllReason(e.target.value)} />
+          <div className="cind__actions">
+            <button type="button" className="button" disabled={busy !== null || !allReason.trim()} onClick={() => void recordAll()}>{busy === 'alldone' ? 'Recording…' : `Record all ${sum.toSend}`}</button>
+            <button type="button" className="button button--quiet" disabled={busy !== null} onClick={() => setAllDone(false)}>Not yet</button>
+          </div>
+        </div>
+      )}
 
       <Fold label="People" count={rows.length} phoneOnly>
         <table className="docs__table cind__people">
