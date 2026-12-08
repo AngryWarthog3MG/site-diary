@@ -2,6 +2,7 @@ import { fail, ok, readJson, requireApiUser, isUuid } from '@/lib/api';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { reopenAccount } from '@/lib/members/account';
 import type { MemberRole } from '@/types/database';
+import { notifyInduction, orgOfProject } from '@/lib/company-induction/notify';
 
 const ROLES = new Set<MemberRole>(['supervisor', 'leading_hand', 'labourer', 'pm', 'admin']);
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -37,6 +38,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
 
   const admin = createAdminClient();
   const results: Array<{ email: string; name: string | null; outcome: 'added' | 'already' | 'invalid' | 'failed'; detail?: string }> = [];
+  const added: string[] = [];
   for (const p of people) {
     if (!EMAIL_RE.test(p.email)) { results.push({ ...p, outcome: 'invalid' }); continue; }
     try {
@@ -59,10 +61,16 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       const { error: mErr } = await admin.from('project_members').insert({ project_id: projectId, user_id: userId, role: role as MemberRole });
       if (mErr) throw new Error(mErr.message);
       results.push({ ...p, outcome: 'added' });
+      added.push(userId);
     } catch (err) {
       results.push({ ...p, outcome: 'failed', detail: err instanceof Error ? err.message : 'failed' });
     }
   }
+  // Anyone new to the company is sent its induction by the database (README R198); tell them once, never fatally.
+  try {
+    const orgId = added.length ? await orgOfProject(admin, projectId) : null;
+    if (orgId) await notifyInduction(admin, orgId, added, { onlyNew: true });
+  } catch { /* the memberships stand */ }
   return ok({ role, results, added: results.filter((r) => r.outcome === 'added').length });
 }
 

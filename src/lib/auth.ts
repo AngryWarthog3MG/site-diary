@@ -37,6 +37,11 @@ export interface SessionContext {
    * `next` is what it could reach — 'aal2' when the person has an authenticator set up.
    */
   aal: Aal;
+  /**
+   * The company whose induction this person still has to pass (README R198), or null. Only ever non-null on the
+   * two pages that ask to be opened by someone held at the door — everywhere else they have been sent to it.
+   */
+  inductionLock: string | null;
 }
 
 export interface Aal { current: 'aal1' | 'aal2'; next: 'aal1' | 'aal2' }
@@ -66,8 +71,13 @@ export async function readAal(supabase: Awaited<ReturnType<typeof createClient>>
 /**
  * Loads the caller and their project memberships, or sends them to /login.
  * Every server component behind the middleware should start here.
+ *
+ * It is also the door the company induction holds (README R198): someone who has been sent the induction and has
+ * not passed it is taken to /induction from every screen. Two pages pass `{ induction: 'open' }` — the induction
+ * itself and My details — and are the only ones such a person can open. A NEW page must not pass it without a
+ * reason written beside the call.
  */
-export async function requireUser(): Promise<SessionContext> {
+export async function requireUser(opts: { induction?: 'open' } = {}): Promise<SessionContext> {
   const supabase = await createClient();
 
   const {
@@ -78,7 +88,7 @@ export async function requireUser(): Promise<SessionContext> {
     redirect('/login');
   }
 
-  const [{ data: profile, error: profileError }, { data: memberships, error: membershipError }] = await Promise.all([
+  const [{ data: profile, error: profileError }, { data: memberships, error: membershipError }, { data: lock, error: lockError }] = await Promise.all([
     supabase.from('profiles').select('*').eq('id', user.id).maybeSingle(),
     supabase
       .from('project_members')
@@ -87,6 +97,7 @@ export async function requireUser(): Promise<SessionContext> {
       )
       .eq('user_id', user.id)
       .order('project_id'),
+    supabase.rpc('my_induction_lock'),
   ]);
 
   // A failed lookup must never masquerade as "you have no projects" — that
@@ -106,6 +117,14 @@ export async function requireUser(): Promise<SessionContext> {
     redirect('/name');
   }
 
+  // Held at the induction until it is passed (README R198). The database says who: sent it, not passed, the
+  // company has one in force, and not an admin. A failed check lets them through — the induction must never be
+  // the reason a supervisor cannot write up the day over a blip, and a database without the function yet has none.
+  const inductionLock = !lockError && typeof lock === 'string' && lock ? lock : null;
+  if (inductionLock && opts.induction !== 'open') {
+    redirect('/induction');
+  }
+
   // The job the person last chose comes first, so every screen that falls back
   // to "the first active job" opens on it (README R87). Only a job this account
   // holds ever moves; the cookie is a preference, not a credential.
@@ -118,6 +137,7 @@ export async function requireUser(): Promise<SessionContext> {
     profile: (profile as Profile | null) ?? null,
     memberships: preferJob((memberships ?? []) as unknown as Membership[], chosen),
     aal: await readAal(supabase),
+    inductionLock,
   };
 }
 

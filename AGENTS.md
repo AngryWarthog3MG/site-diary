@@ -134,6 +134,28 @@ improvising; the register once shipped dead because a live smoke test was skippe
   step repeatable. `notifyOffice` on a person's own request runs in `after()`, never awaited before their answer (a push
   gives up after `PUSH_TIMEOUT_MS`). Sign-ups in the auth service stay OFF. Never let a person change their own name, sign-in email or
   employer through a request, and never add pay details (TFN, bank, super) to any of it
+- `src/lib/company-induction/` — the COMPANY induction, sat in the app (README R198, suite 82; not the site induction,
+  which stays `crew_inductions`): `model.ts` (pure, node-tested: `draftProblems` — the TS half of
+  `app.company_induction_problems`, same sentences, the DB wins; `sectionRanges`, `parseQuestionsFile`, `progress`,
+  `summarisePeople`), `deck.ts` (BROWSER ONLY: pdf.js from `public/pdfjs` draws each PDF page to a 1,600 px JPEG — the
+  two files there are the installed pdfjs-dist's, held equal by `model.test.ts`; copy them again after an upgrade),
+  `load.ts`, `notify.ts` (email + push, `notified_at`). Tables `company_inductions` (one draft, one issued per company;
+  issued = frozen, a change is `revise_company_induction` → the next version supersedes), `company_induction_sections`,
+  `company_induction_questions` (`correct_index` COLUMN-LOCKED — never `select *`; the office reads the key through
+  `company_induction_answer_key`, nobody else ever), `company_induction_assignments` (pending → passed | in_person |
+  cancelled; passed and in_person final, never deleted; written only by the functions), `company_induction_attempts`
+  (append-only). Marking is `answer_induction_section` — every answer right, and it says which QUESTIONS were wrong,
+  never which answer was right; do not add the answers to any payload a member receives. `complete_company_induction`
+  needs every section passed and the person's own name. A pass is ONCE — never re-ask on a new version. Office block
+  `src/app/inductions/company-induction-block.tsx` (screen `inductions`; live writes, no outbox), person's page
+  `/induction` (every role, no screen key, no rail or top bar), `POST /api/induction/send`. THE LOCK: `requireUser`
+  calls `my_induction_lock()` and redirects to `/induction`; only `/induction` and `/my-details` pass
+  `{ induction: 'open' }` — a new page must not without a reason beside the call; it fails OPEN on error; an admin is
+  never held; it is the app's door, not an RLS rule — do not thread it through the record's policies. A person put on
+  their first job in the company is assigned by trigger `z_member_joins_company_induction`; every path that adds a
+  member then calls `notifyInduction(..., { onlyNew: true })`. Bucket `company-inductions` `{org}/{induction}/…`
+  (in the orphan check). The deck: `docs/induction/deck.mjs` → `node scripts/induction-build.mjs` → the PDF and the
+  questions file the editor loads; a rule or number in it is company policy — Mitchell's to change
 - `src/lib/members/account.ts` — removed from their last job, the account is CLOSED, never deleted (README R115): a ban in
   the auth service, the profile and the record kept, `account_closed` / `account_reopened` in `member_access_events`. The
   members DELETE calls `closeAccountIfOrphaned`; add and bulk add call `reopenAccount`. Never `auth.admin.deleteUser` —

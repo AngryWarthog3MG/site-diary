@@ -15,7 +15,7 @@ export function RefreshButton() {
   const pathname = usePathname();
   const [busy, setBusy] = useState(false);
   // Off only where no session sits behind the screen (README R116); Site sign-in keeps it.
-  if (/^\/(login|signup|auth|gate|offline)(\/|$)/.test(pathname)) return null;
+  if (/^\/(login|signup|auth|gate|offline|induction)(\/|$)/.test(pathname)) return null;
 
   async function refresh() {
     if (busy) return;

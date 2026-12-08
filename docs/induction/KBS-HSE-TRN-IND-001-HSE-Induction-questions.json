@@ -1,0 +1,551 @@
+{
+  "title": "HSE Induction",
+  "slides": 111,
+  "sections": [
+    {
+      "title": "Welcome to Kooboolong",
+      "last_page": 8,
+      "questions": [
+        {
+          "prompt": "How many answers do you need right to pass a section of this induction?",
+          "options": [
+            "About half",
+            "Most of them",
+            "Every one"
+          ],
+          "correct_index": 2
+        },
+        {
+          "prompt": "True or false: At Kooboolong, getting the job done quickly comes before health and safety.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_index": 1
+        },
+        {
+          "prompt": "Who is accountable for health and safety at Kooboolong?",
+          "options": [
+            "Only the supervisor",
+            "Only the Director",
+            "Every one of us"
+          ],
+          "correct_index": 2
+        }
+      ]
+    },
+    {
+      "title": "Our values and how we behave",
+      "last_page": 18,
+      "questions": [
+        {
+          "prompt": "You are being bullied or harassed at work. What should you do?",
+          "options": [
+            "Put up with it",
+            "Report it to your Supervisor, General Manager or Director",
+            "Post about it online"
+          ],
+          "correct_index": 1
+        },
+        {
+          "prompt": "True or false: You can post photos or videos of the work site on social media without asking anyone.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_index": 1
+        },
+        {
+          "prompt": "When working away, what is the rule on alcohol?",
+          "options": [
+            "Any drink, as long as you are off shift",
+            "Mid-strength (3.5%) only, no more than 4 cans a day",
+            "Full strength, no more than 4 cans a day"
+          ],
+          "correct_index": 1
+        },
+        {
+          "prompt": "True or false: Following the Code of Conduct is a condition of your employment.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_index": 0
+        }
+      ]
+    },
+    {
+      "title": "The law and who is responsible",
+      "last_page": 23,
+      "questions": [
+        {
+          "prompt": "True or false: Only the company has legal duties for safety — workers have none.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_index": 1
+        },
+        {
+          "prompt": "Which of these is one of YOUR duties under the law?",
+          "options": [
+            "Writing the company’s procedures",
+            "Taking care of your own safety and not putting others at risk",
+            "Buying your own machinery"
+          ],
+          "correct_index": 1
+        },
+        {
+          "prompt": "Who must follow Kooboolong’s HSE standards and procedures on site?",
+          "options": [
+            "Employees only",
+            "Supervisors only",
+            "Everyone, including visitors"
+          ],
+          "correct_index": 2
+        }
+      ]
+    },
+    {
+      "title": "Hazards and risk",
+      "last_page": 38,
+      "questions": [
+        {
+          "prompt": "What is a hazard?",
+          "options": [
+            "The chance that something goes wrong",
+            "A source of danger that could cause injury, harm or damage",
+            "An injury that has already happened"
+          ],
+          "correct_index": 1
+        },
+        {
+          "prompt": "Which control comes FIRST in the hierarchy of controls?",
+          "options": [
+            "PPE",
+            "Administrative controls",
+            "Eliminate the hazard"
+          ],
+          "correct_index": 2
+        },
+        {
+          "prompt": "True or false: PPE is the first thing to reach for when controlling a hazard.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_index": 1
+        },
+        {
+          "prompt": "You find a hazard you cannot fix yourself. What do you do?",
+          "options": [
+            "Walk past it",
+            "Report it, or tag it out",
+            "Leave it for the next shift"
+          ],
+          "correct_index": 1
+        },
+        {
+          "prompt": "You think the job you are doing is unsafe. What do you do?",
+          "options": [
+            "Keep going, carefully",
+            "Stop, and talk with your supervisor and workmates",
+            "Finish the job, then mention it"
+          ],
+          "correct_index": 1
+        }
+      ]
+    },
+    {
+      "title": "Reporting and Kooboolong IMS",
+      "last_page": 45,
+      "questions": [
+        {
+          "prompt": "What must be reported?",
+          "options": [
+            "Only injuries",
+            "Only damage to plant",
+            "Every hazard, near miss and incident"
+          ],
+          "correct_index": 2
+        },
+        {
+          "prompt": "When do you report an incident?",
+          "options": [
+            "At the end of the week",
+            "Straight away",
+            "At the next toolbox meeting"
+          ],
+          "correct_index": 1
+        },
+        {
+          "prompt": "Where can you report a hazard yourself?",
+          "options": [
+            "In Kooboolong IMS — and tell your supervisor as well",
+            "On social media",
+            "You can’t — only supervisors report"
+          ],
+          "correct_index": 0
+        },
+        {
+          "prompt": "True or false: The Safety Data Sheets for the chemicals on your site can be opened in Kooboolong IMS.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Fit for work",
+      "last_page": 57,
+      "questions": [
+        {
+          "prompt": "What is the alcohol rule?",
+          "options": [
+            "Full strength, 2 cans a day",
+            "Mid-strength (3.5%) only, no more than 4 cans a day",
+            "Any strength, no more than 4 cans a day"
+          ],
+          "correct_index": 1
+        },
+        {
+          "prompt": "You refuse a drug and alcohol test. How is that treated?",
+          "options": [
+            "Nothing happens",
+            "As a positive result",
+            "You are tested the following week instead"
+          ],
+          "correct_index": 1
+        },
+        {
+          "prompt": "Your first breath test fails. What happens next?",
+          "options": [
+            "You are tested again after 20 minutes",
+            "You are tested again tomorrow",
+            "Nothing — it is ignored"
+          ],
+          "correct_index": 0
+        },
+        {
+          "prompt": "True or false: If you feel fatigued, you should tell your supervisor.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_index": 0
+        },
+        {
+          "prompt": "How close to an office, workshop or vehicle may you smoke or vape?",
+          "options": [
+            "Right outside the door",
+            "No closer than 5 metres",
+            "No closer than 1 metre"
+          ],
+          "correct_index": 1
+        }
+      ]
+    },
+    {
+      "title": "The Golden Rules, isolation and tags",
+      "last_page": 67,
+      "questions": [
+        {
+          "prompt": "When may you operate mobile plant?",
+          "options": [
+            "Whenever the usual operator is busy",
+            "Only when you are licensed, assessed (VOC) and authorised",
+            "After watching someone else do it"
+          ],
+          "correct_index": 1
+        },
+        {
+          "prompt": "True or false: It is acceptable to walk under a suspended load if you are quick.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_index": 1
+        },
+        {
+          "prompt": "Before working on plant or equipment you must…",
+          "options": [
+            "Isolate and de-energise it",
+            "Leave it running so you can hear it",
+            "Just tell a workmate"
+          ],
+          "correct_index": 0
+        },
+        {
+          "prompt": "A machine has an Out of Service tag on it. May you operate it?",
+          "options": [
+            "Yes, if you are careful",
+            "No — never",
+            "Yes, for a short job"
+          ],
+          "correct_index": 1
+        },
+        {
+          "prompt": "Who may remove your Personal Danger tag?",
+          "options": [
+            "Your supervisor",
+            "Anyone, once the job looks finished",
+            "Only you"
+          ],
+          "correct_index": 2
+        }
+      ]
+    },
+    {
+      "title": "Driving and vehicles",
+      "last_page": 74,
+      "questions": [
+        {
+          "prompt": "What is the most you may drive on a gravel road?",
+          "options": [
+            "110 km/h",
+            "100 km/h",
+            "80 km/h"
+          ],
+          "correct_index": 2
+        },
+        {
+          "prompt": "What is the most you may drive when towing a trailer?",
+          "options": [
+            "80 km/h",
+            "100 km/h",
+            "110 km/h"
+          ],
+          "correct_index": 1
+        },
+        {
+          "prompt": "On a long drive, how often should you stop for a break?",
+          "options": [
+            "Every two hours",
+            "Every four hours",
+            "Only when you arrive"
+          ],
+          "correct_index": 0
+        },
+        {
+          "prompt": "You feel drowsy while driving. What do you do?",
+          "options": [
+            "Turn the radio up and keep going",
+            "Stop immediately and have a nap",
+            "Speed up to get there sooner"
+          ],
+          "correct_index": 1
+        },
+        {
+          "prompt": "True or false: If you lose your driver’s licence, you must tell your supervisor.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_index": 0
+        }
+      ]
+    },
+    {
+      "title": "PPE and looking after your body",
+      "last_page": 85,
+      "questions": [
+        {
+          "prompt": "When must PPE be worn on site?",
+          "options": [
+            "Only when the supervisor is watching",
+            "At all times",
+            "Only in the afternoon"
+          ],
+          "correct_index": 1
+        },
+        {
+          "prompt": "True or false: An air-purifying respirator can be used in a confined space.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_index": 1
+        },
+        {
+          "prompt": "What is the right way to lift a load?",
+          "options": [
+            "Bend at the waist with straight legs",
+            "Bend your knees, keep the load close, lift with your legs",
+            "Twist as you lift to save time"
+          ],
+          "correct_index": 1
+        },
+        {
+          "prompt": "Which is the most serious form of heat stress?",
+          "options": [
+            "Heat rash",
+            "Heat cramps",
+            "Heat stroke"
+          ],
+          "correct_index": 2
+        },
+        {
+          "prompt": "How much water should you drink in the heat?",
+          "options": [
+            "A cup at smoko",
+            "Half a litre every half hour",
+            "Only when you feel thirsty"
+          ],
+          "correct_index": 1
+        }
+      ]
+    },
+    {
+      "title": "High-risk work",
+      "last_page": 95,
+      "questions": [
+        {
+          "prompt": "Who needs accredited working-at-heights training?",
+          "options": [
+            "Only the person in the harness",
+            "Everyone working at height, including the standby person",
+            "Nobody, if they are careful"
+          ],
+          "correct_index": 1
+        },
+        {
+          "prompt": "What does fall restraint do?",
+          "options": [
+            "Stops you reaching the edge at all",
+            "Catches you after you have fallen",
+            "Holds your tools"
+          ],
+          "correct_index": 0
+        },
+        {
+          "prompt": "True or false: A shackle with no SWL stamped on it can still be used.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_index": 1
+        },
+        {
+          "prompt": "Where do you find the Safety Data Sheet for a chemical on your site?",
+          "options": [
+            "In Kooboolong IMS, under Chemicals & SDS",
+            "You guess from the label",
+            "They are not kept"
+          ],
+          "correct_index": 0
+        },
+        {
+          "prompt": "A blue circle sign with a white symbol means…",
+          "options": [
+            "You must do this — usually wear PPE",
+            "An emergency exit",
+            "A hazard is nearby"
+          ],
+          "correct_index": 0
+        },
+        {
+          "prompt": "You need to walk up to a machine that is working. What do you do first?",
+          "options": [
+            "Walk up from behind it",
+            "Radio ahead to the operator and stay visible",
+            "Wave from the blind side"
+          ],
+          "correct_index": 1
+        }
+      ]
+    },
+    {
+      "title": "Emergencies, first aid and injuries",
+      "last_page": 103,
+      "questions": [
+        {
+          "prompt": "What is the first thing to do in an emergency?",
+          "options": [
+            "Film it on your phone",
+            "Make sure you and the people near you are safe, then report it",
+            "Carry on working"
+          ],
+          "correct_index": 1
+        },
+        {
+          "prompt": "In P.A.S.S., what does the P stand for?",
+          "options": [
+            "Push the door open",
+            "Pull the pin",
+            "Phone the office"
+          ],
+          "correct_index": 1
+        },
+        {
+          "prompt": "Thunder comes 20 seconds after the lightning. What do you do?",
+          "options": [
+            "Keep working",
+            "Take cover",
+            "Wait and count the next one"
+          ],
+          "correct_index": 1
+        },
+        {
+          "prompt": "After the last lightning or thunder, how long do you stay under cover?",
+          "options": [
+            "5 minutes",
+            "15 minutes",
+            "30 minutes"
+          ],
+          "correct_index": 2
+        },
+        {
+          "prompt": "True or false: You are covered by workers’ compensation if you are injured at work.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_index": 0
+        }
+      ]
+    },
+    {
+      "title": "Environment, housekeeping and leave",
+      "last_page": 111,
+      "questions": [
+        {
+          "prompt": "You spill fuel. What is the right order?",
+          "options": [
+            "Report it, then walk away",
+            "Control, contain, clean up, report",
+            "Cover it with dirt and carry on"
+          ],
+          "correct_index": 1
+        },
+        {
+          "prompt": "True or false: Only the company can be held responsible for harming the environment — not individuals.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_index": 1
+        },
+        {
+          "prompt": "You uncover what looks like a cultural artefact. What do you do?",
+          "options": [
+            "Keep digging",
+            "Stop work, protect it and report it",
+            "Take it home"
+          ],
+          "correct_index": 1
+        },
+        {
+          "prompt": "You are sick and cannot come to work. What do you do?",
+          "options": [
+            "Text a workmate",
+            "Phone your direct supervisor as soon as you can",
+            "Say nothing and explain later"
+          ],
+          "correct_index": 1
+        }
+      ]
+    }
+  ]
+}

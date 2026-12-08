@@ -66,7 +66,7 @@ export function AppMenu({ slotId }: { slotId: string }) {
   }, [open, slotId]);
 
   // Off only where no session sits behind the screen (README R116); Site sign-in keeps it.
-  if (/^\/(login|signup|auth|gate|offline)(\/|$)/.test(pathname)) return null;
+  if (/^\/(login|signup|auth|gate|offline|induction)(\/|$)/.test(pathname)) return null;
 
   const jobId = me?.project?.id ?? projectParam ?? null;
   // The same list the home page and the rail draw. Until the role is known

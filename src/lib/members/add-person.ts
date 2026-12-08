@@ -2,6 +2,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { ROLE_LABEL } from '@/lib/roles';
 import type { MemberRole } from '@/types/database';
 import { sendWelcome } from '@/lib/members/welcome';
+import { notifyInduction } from '@/lib/company-induction/notify';
 import { reopenAccount } from '@/lib/members/account';
 import { normaliseName } from '@/lib/crew/tickets';
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -152,7 +153,10 @@ export async function addPerson(supabase: SupabaseClient, user: { id: string }, 
       if (madeAccount || joined.length) {
         const { data: me } = await supabase.from('profiles').select('full_name').eq('id', user.id).maybeSingle();
         const sent = await sendWelcome({ email, name, role: title, projectName: okJobs.map((j) => j.name).join(', ') || 'the company', addedBy: (me?.full_name as string | null) ?? null });
-        loginNote = ` Login ${madeAccount ? 'made' : 'kept'} as ${ROLE_LABEL[title]}${joined.length ? ` on ${joined.join(', ')}` : ''}${password ? '; password set — tell them in person' : ''}.${sent ? ` A note went to ${email}.` : ' The welcome note did not send.'}`;
+        // New to the company with an induction in force: the database has already put it in front of them (the
+        // first-job trigger, README R198). Tell them, once — only someone never told before is written to.
+        const induction = joined.length ? await notifyInduction(admin, orgId, [userId], { onlyNew: true }) : { told: 0 };
+        loginNote = ` Login ${madeAccount ? 'made' : 'kept'} as ${ROLE_LABEL[title]}${joined.length ? ` on ${joined.join(', ')}` : ''}${password ? '; password set — tell them in person' : ''}.${sent ? ` A note went to ${email}.` : ' The welcome note did not send.'}${induction.told ? ' The induction link went with it.' : ''}`;
       } else {
         loginNote = ` Login already on ${okJobs.map((j) => j.code).join(', ')}.${password ? ' Password set — tell them in person.' : ''}`;
       }

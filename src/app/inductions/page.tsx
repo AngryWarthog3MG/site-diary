@@ -7,6 +7,8 @@ import { Fold } from '@/components/fold';
 import { perthToday } from '@/lib/push/decide';
 import { peopleOnJob, notInducted, type Induction } from '@/lib/crew/inductions';
 import { InductionsBlock } from '@/app/settings/members/inductions-block';
+import { loadOfficeInduction } from '@/lib/company-induction/load';
+import { CompanyInductionBlock } from './company-induction-block';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Inductions · Kooboolong IMS' };
@@ -30,6 +32,9 @@ export default async function InductionsPage({ searchParams }: { searchParams: P
   const ids = jobs.map((j) => j.id);
   const supabase = await createClient();
   const today = perthToday();
+  // The company's own induction, sat in the app (README R198), above the site inductions per job. The office keeps
+  // it: this page is pm/admin only, and the database refuses everyone else whatever the page shows.
+  const company = await loadOfficeInduction(supabase, org.id);
   const [{ data: crew }, { data: members }, { data: rows }] = await Promise.all([
     ids.length ? supabase.from('crew').select('project_id, name').in('project_id', ids).eq('active', true) : Promise.resolve({ data: [] }),
     ids.length ? supabase.from('project_members').select('project_id, user_id').in('project_id', ids) : Promise.resolve({ data: [] }),
@@ -64,6 +69,12 @@ export default async function InductionsPage({ searchParams }: { searchParams: P
       <p className="label"><BrandMark size={18} /> {org.name}</p>
       <h1 className="page-title">Inductions</h1>
       <p className="page-subtitle">
+        Two things: the company induction everyone does once, in the app, and the site induction each person has
+        on each job.
+      </p>
+      <CompanyInductionBlock orgId={org.id} orgName={org.name} data={company} />
+      <h2 className="cind__title cind__title--site">Site inductions</h2>
+      <p className="caption">
         Who has had the site induction on each job, and who has not. An induction is per job and by name — the
         crew prestart and the gate mark a sign-on from anyone not on a job’s list. Record one here or on the day.
       </p>

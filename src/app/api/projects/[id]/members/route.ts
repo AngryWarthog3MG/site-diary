@@ -6,6 +6,7 @@ import { ROLE_LABEL, SCREENS, grantableScreens, type Screen } from '@/lib/roles'
 import { sendWelcome } from '@/lib/members/welcome';
 import { closeAccountIfOrphaned, reopenAccount } from '@/lib/members/account';
 import { cleanName } from '@/lib/people/name';
+import { notifyInduction, orgOfProject } from '@/lib/company-induction/notify';
 
 const ROLES = new Set<MemberRole>(['supervisor', 'leading_hand', 'labourer', 'pm', 'admin']);
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -128,6 +129,13 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     auth.supabase.from('profiles').select('full_name').eq('id', auth.user.id).maybeSingle(),
   ]);
   const sent = await sendWelcome({ email, name, role: role as MemberRole, projectName: project?.name ?? 'the job', addedBy: me?.full_name ?? null });
+  // New to the company with an induction in force: the database has put it in front of them (README R198); tell
+  // them once. Never fatal — the door takes them to it whether or not the note goes.
+  try {
+    const admin = createAdminClient();
+    const orgId = await orgOfProject(admin, projectId);
+    if (orgId) await notifyInduction(admin, orgId, [userId], { onlyNew: true });
+  } catch { /* the membership stands */ }
   const who = name ?? email;
   const pw = password ? ' Their password is set — tell them in person; the note does not carry it.' : '';
   return ok({

@@ -4365,6 +4365,60 @@ approved again. Migration 20261209100000, suite 81.
   button was also showing on the public sign-up page, where it led a person with no login to the sign-in; it is off
   there now, with the rail and the top bar.
 
+**R198. The company induction, sat in the app.** "I want to implement that guys do the company induction through the
+app, it will be made up of a slideshow and questions after each section. They need to get all answers right to pass
+the induction. The induction will be sent to them via a link once they have signed up and approved." Until now the
+Inductions page held only the SITE induction — per job, by name, recorded by hand (R88, R138). The company's own
+induction was a PowerPoint shown in a room with a paper questionnaire. Mitchell's four answers shaped this: the deck
+is uploaded as a PDF, each page a slide; someone sent it is held at the door until they pass; it goes to everyone
+with a login; and a pass is once, for good, even when the induction later changes. Migration 20261210100000, suite 82.
+
+- *The office builds it on the Inductions page.* A draft takes the deck as a PDF, the office marks the slide each
+  section ends on, types the questions after each and ticks the right answer. `save_company_induction_draft` saves it
+  whole a moment after the last keystroke and answers with what is still missing (`app.company_induction_problems`;
+  its TypeScript half is `draftProblems`, the same sentences). A draft may be half-written; it is issued only when
+  nothing is missing, and issued is frozen — a change is the next version (`revise_company_induction` copies the last
+  one into a new draft), which supersedes the old in the same statement. One draft and one issued version per company.
+- *The PDF becomes slides in the office's browser.* The server cannot do it: sharp's binary has no PDF reader and a
+  hundred pages through Chromium is the load R110 warns against. So `src/lib/company-induction/deck.ts` draws each
+  page with pdf.js (the installed package's two files, served from `public/pdfjs`, held equal by a test) and uploads
+  a 1,600 px JPEG per slide to bucket `company-inductions` `{org}/{induction}/{stamp}-p-001.jpg`, then the PDF
+  itself, then names them on the draft in one write. The house rule that nothing may sit between "uploaded" and
+  "named" cannot hold for a hundred files; what stands in for it is that a failed upload takes back exactly the paths
+  it made, the old set goes only after the draft names the new one (and the database leaves any file another version
+  still shows), and the nightly orphan check now walks the bucket.
+- *The right answers never reach the phone.* `correct_index` is column-locked: a member reads a question and its
+  answers, never which is right; the office reads the key through `company_induction_answer_key`. Marking is the
+  database's — `answer_induction_section` takes a section's answers, keeps the try (append-only), and says pass or
+  WHICH questions were not right, never which answer was. Every answer right passes the section. Passed sections
+  are kept, so stopping half-way loses only the place inside a section (which the phone remembers).
+- *Passing is a name under a declaration.* When every section of the version in force is passed,
+  `complete_company_induction` takes the person's own name (`app.is_own_name`) and the assignment becomes `passed`,
+  naming the version. Passed is final — the service role included — and so is "done in person", which the office
+  records with when and by whom for someone taken through it face to face. A new version does not ask anyone who has
+  passed again; someone part-way through starts the new one from its first section.
+- *Sent, and held at the door.* `send_company_induction` (the office) assigns it to one person or to everyone with a
+  login who has not been sent it; a person put on their FIRST job in the company is assigned by a trigger on
+  `project_members` while an induction is in force — that is "once they have signed up and approved", since approval
+  is `addPerson`. Each gets an email with one button and a push (`notify.ts`; best effort, `notified_at` says one
+  went). From then `my_induction_lock()` answers with the company for that person, and `requireUser` sends them to
+  `/induction` from every screen; only `/induction` and `/my-details` pass `{ induction: 'open' }`. An ADMIN IS NEVER
+  HELD — somebody has to be able to reach the induction to mend it — and a withdrawn induction holds nobody. The
+  check fails open: a blip must never be the reason a supervisor cannot write up the day.
+- *The lock is the app's door, not a rule in every table.* A held person's phone opens nothing but the two pages;
+  the policies on the record are unchanged. That is deliberate: tying every write policy in the system to an
+  induction would make the induction able to break the diary. What it costs is said to the office before they press
+  Send — a supervisor sent it at seven in the morning cannot write up or sign anyone on until they pass.
+- *The deck itself* (`docs/induction/`). KBS-HSE-TRN-IND-001 was 91 dense landscape slides built around STEMS and
+  Comply One. `deck.mjs` is its content rewritten for a phone — 111 portrait slides in twelve sections, one idea a
+  slide, every rule and number kept, STEMS replaced by what Kooboolong IMS actually does — and
+  `scripts/induction-build.mjs` renders it to the PDF and to a questions file the editor loads ("Load sections and
+  questions from a file"). A rule or a number in it is company policy: Mitchell's to change, not an edit. The 54
+  questions are proposed — the paper questionnaire was not supplied — and are his to read before issuing.
+- *Not built:* the site induction in the app (it stays per job, by hand, with the head contractor's own); a time
+  limit or a cap on tries; shuffled answers; a certificate PDF; reminders to people who have not started (the door
+  is the reminder); sitting it offline — it needs the connection to be marked.
+
 ## Not built, and deliberately so
 
 - **Organisation and project creation.** `projects` can be inserted by an org admin;

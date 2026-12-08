@@ -565,9 +565,24 @@ async function reconcileStorage(): Promise<Record<string, unknown>> {
   const docOrphans = docFiles.filter((f) => !versionPaths.has(f.path)).map((f) => f.path);
   const docMissing = [...versionPaths].filter((p) => !docFiles.some((f) => f.path === p));
 
+  // The company induction's slides (README R198): a file no version names is an upload that never finished — the
+  // office's browser files a hundred slides and then names them on the draft, so one filed within the hour may
+  // simply be an upload still running. A version whose slide is gone is a hole in what people are shown.
+  const inductionFiles = await walk('company-inductions');
+  const { data: inductionRows } = await admin.from('company_inductions').select('deck_path, pages');
+  const inductionPaths = new Set<string>();
+  for (const r of inductionRows ?? []) {
+    if (r.deck_path) inductionPaths.add(r.deck_path as string);
+    for (const page of (r.pages as string[] | null) ?? []) inductionPaths.add(page);
+  }
+  const inductionOrphans = inductionFiles
+    .filter((f) => !inductionPaths.has(f.path) && (!f.createdAt || now - new Date(f.createdAt).getTime() > 60 * 60 * 1000))
+    .map((f) => f.path);
+  const inductionMissing = [...inductionPaths].filter((p) => !inductionFiles.some((f) => f.path === p));
+
   const fresh = unrecoverable.filter((u) => u.recent);
   let emailed = false;
-  if (attached.length > 0 || fresh.length > 0 || audioOrphans.length > 0 || ticketOrphans.length > 0 || subOrphans.length > 0 || subMissing.length > 0 || docOrphans.length > 0 || docMissing.length > 0 || programmeOrphans.length > 0 || programmeMissing.length > 0) {
+  if (attached.length > 0 || fresh.length > 0 || audioOrphans.length > 0 || ticketOrphans.length > 0 || subOrphans.length > 0 || subMissing.length > 0 || docOrphans.length > 0 || docMissing.length > 0 || programmeOrphans.length > 0 || programmeMissing.length > 0 || inductionOrphans.length > 0 || inductionMissing.length > 0) {
     const lines = [
       ...attached.map((p) => `<li>Put back on its day: <code>${p.split('/').pop()}</code> (${entries.get(p.split('/')[1])?.entry_date ?? '?'})</li>`),
       ...fresh.map((u) => `<li><b>Cannot be recovered:</b> ${u.reason} — <code>${u.path.split('/').pop()}</code> (${u.entryDate ?? '?'})</li>`),
@@ -583,6 +598,8 @@ async function reconcileStorage(): Promise<Record<string, unknown>> {
       ...docMissing.map((p) => `<li><b>Document version whose file is gone:</b> <code>${p}</code></li>`),
       ...programmeOrphans.map((p) => `<li><b>Programme file with no upload row:</b> <code>${p}</code></li>`),
       ...programmeMissing.map((p) => `<li><b>Programme upload whose file is gone:</b> <code>${p}</code></li>`),
+      ...inductionOrphans.map((p) => `<li><b>Induction slide no version names:</b> <code>${p}</code></li>`),
+      ...inductionMissing.map((p) => `<li><b>Induction slide whose file is gone:</b> <code>${p}</code></li>`),
     ].join('');
     emailed = await fetch('https://api.resend.com/emails', {
       method: 'POST',
@@ -615,6 +632,8 @@ async function reconcileStorage(): Promise<Record<string, unknown>> {
     document_files_missing: docMissing,
     programme_file_orphans: programmeOrphans,
     programme_files_missing: programmeMissing,
+    induction_file_orphans: inductionOrphans,
+    induction_files_missing: inductionMissing,
     emailed,
   };
 }

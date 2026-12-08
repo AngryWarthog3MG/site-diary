@@ -17,7 +17,9 @@ export const metadata = { title: 'My details · Kooboolong IMS' };
  * A change is a request; the office approves it before the record moves.
  */
 export default async function MyDetailsPage() {
-  const { userId, profile } = await requireUser();
+  // Open to someone held at the company induction (README R198): their own details are theirs to see and correct
+  // before they have passed it.
+  const { userId, profile, inductionLock } = await requireUser({ induction: 'open' });
   const supabase = await createClient();
   const { data: mine } = await supabase.rpc('my_details');
   const me = ((mine ?? []) as Array<{ org_id: string; staff_id: string; name: string; role: string | null; phone: string | null; employer: string | null; emergency_contact: string | null; date_of_birth: string | null; address: string | null; medical: string | null }>)[0] ?? null;
@@ -32,7 +34,7 @@ export default async function MyDetailsPage() {
           there is nothing to show. Ask them to add you on the Staff page — your details and tickets appear here
           once they have.
         </p>
-        <p className="caption" style={{ marginTop: '1rem' }}><Link href="/">Home</Link></p>
+        <p className="caption" style={{ marginTop: '1rem' }}>{inductionLock ? <Link href="/induction">Back to the induction</Link> : <Link href="/">Home</Link>}</p>
       </main>
     );
   }
@@ -73,6 +75,7 @@ export default async function MyDetailsPage() {
       <p className="label"><BrandMark size={18} /> {(org?.name as string | undefined) ?? 'Kooboolong IMS'}</p>
       <h1 className="page-title">My details</h1>
       <p className="page-subtitle">What the company holds about you. If something is wrong or out of date, submit the change — the office checks it before it counts.</p>
+      {inductionLock && <p className="notice">Your induction is waiting — the rest of the app opens once you have passed it. <Link href="/induction">Back to the induction</Link></p>}
       <MyDetailsScreen
         today={perthToday()}
         me={{ name: me.name, role: me.role, employer: me.employer, email: profile?.email ?? null }}

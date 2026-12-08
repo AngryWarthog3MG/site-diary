@@ -26,7 +26,7 @@ export function HomeFoot({ at = 'foot' }: { at?: 'foot' | 'top' } = {}) {
     setRemembered(recallProject());
   }, [project, pathname]);
   // The public sign-up page too (README R197): the person has no login, so Home would only lead to the sign-in.
-  if (pathname === '/' || /^\/(gate|login|signup|auth|verify|offline)/.test(pathname)) return null;
+  if (pathname === '/' || /^\/(gate|login|signup|auth|verify|offline|induction(\/|$))/.test(pathname)) return null;
   return (
     <nav className={`homefoot${at === 'top' ? ' homefoot--top' : ''}`} aria-label="Back to home">
       <Link className="homefoot__button" href={homeHref(project, remembered)}>
