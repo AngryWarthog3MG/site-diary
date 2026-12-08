@@ -4118,7 +4118,7 @@ and the headings run in the order a job is worked.
 | **Quality** | Quality, ITPs & ITRs | Audits moved out |
 | **Compliance** (new) | Action register, What's due, Risk register, Audits and reviews | From Safety and Quality — the management system's own housekeeping, whatever the subject |
 | **Claims** | Claims, Dayworks schedule, Variation tracker, Notices | — |
-| **People** | Who is on this job, Training matrix, Training classes, Messages for you, Your name | What is yours, from Diary and Job setup |
+| **People** | Who is on this job, Training matrix, Training classes, Messages for you, My details | What is yours, from Diary and Job setup. "Your name" came off the menu on 08/12 (Mitchell: "under people, i dont think we need your name") — since R78 it only showed a name the office sets, and My details shows it; `/name` stays for the account that has none yet |
 | **Documents** | Policies & procedures, Job documents, Ask a question | — |
 | **Job setup** | Mobilisation, Settings, Words and names | — |
 | *Company* **Reports** | Weekly report — all jobs, All jobs | — |

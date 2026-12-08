@@ -135,7 +135,9 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    // Who is on the job, what they are trained for — and what is yours: your messages and your name.
+    // Who is on the job, what they are trained for — and what is yours: your messages and your details. No "Your name"
+    // item (Mitchell, 08/12): it only showed a name the office sets, which My details already shows. The /name page stays —
+    // requireUser sends an account with no name there, once.
     label: 'People', scope: 'site',
     items: [
       { href: '/settings/members', name: 'Who is on this job', what: 'Crew, roles, access and inductions — the office manages people on the Staff page', when: 'canRecord' },
@@ -143,7 +145,6 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: '/training/classes', name: 'Training classes', short: 'Classes', what: 'The courses the company runs and sends people to, the classes coming up, who is booked, who came — and the ticket a class earns', screen: 'training' },
       { href: '/inbox', name: 'Messages for you', short: 'Messages', what: 'What the office has sent you', screen: 'inbox' },
       { href: '/my-details', name: 'My details', what: 'What the company holds about you — your contact details, who to call, your tickets — and how to ask for a change' },
-      { href: '/name', name: 'Your name', what: 'How your name prints on the sheets' },
     ],
   },
   {
