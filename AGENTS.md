@@ -148,7 +148,11 @@ improvising; the register once shipped dead because a live smoke test was skippe
   never which answer was right; do not add the answers to any payload a member receives. `complete_company_induction`
   needs every section passed and the person's own name. A pass is ONCE — never re-ask on a new version. Existing staff
   were inducted before the app: "Everyone here has already done it" on the office block records all not-sent people as
-  done in person (pressed before issuing) — never send the induction to people already on the books unasked. Office block
+  done in person (pressed before issuing) — never send the induction to people already on the books unasked. The email's button is a SIGNED SIGN-IN
+  LINK (`link.ts`, pure, node-tested: HMAC keyed off the service-role key, 14 days) to `/auth/induction` (in `PUBLIC_PATHS`),
+  which signs in ONLY the person it names and ONLY while their assignment is pending — a newly approved person has no
+  password. Never log the token, never widen it past a pending induction, never email a Supabase magic link instead (one
+  hour, single use, burnt by mail scanners). Office block
   `src/app/inductions/company-induction-block.tsx` (screen `inductions`; live writes, no outbox), person's page
   `/induction` (every role, no screen key, no rail or top bar), `POST /api/induction/send`. THE LOCK: `requireUser`
   calls `my_induction_lock()` and redirects to `/induction`; only `/induction` and `/my-details` pass

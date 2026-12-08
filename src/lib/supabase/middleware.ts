@@ -5,7 +5,7 @@ import { sees, type Screen } from '@/lib/roles';
 import type { MemberRole } from '@/types/database';
 
 // Reachable without a session. Everything else requires a signed-in user.
-const PUBLIC_PATHS = ['/login', '/auth/confirm', '/auth/signout', '/verify', '/gate', '/api/gate', '/signup', '/api/signup'];
+const PUBLIC_PATHS = ['/login', '/auth/confirm', '/auth/induction', '/auth/signout', '/verify', '/gate', '/api/gate', '/signup', '/api/signup'];
 
 /** Routes that carry their own authentication and must not be session-gated. */
 const SELF_AUTHENTICATING = ['/api/ops'];

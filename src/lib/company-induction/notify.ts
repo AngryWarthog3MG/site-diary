@@ -3,6 +3,7 @@ import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { sendPush } from '@/lib/push/send';
 import { siteUrl } from '@/lib/site-url';
+import { LINK_DAYS, inductionToken, linkExpiry } from './link';
 
 /**
  * Telling a person their induction is waiting (README R198): an email with one button, and a push to any phone
@@ -18,11 +19,14 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 /** Resend takes two a second on the plan the app is on; a pause between sends keeps a whole company under it. */
 const PAUSE_MS = 600;
 
-async function sendInductionEmail(input: { email: string; name: string | null; company: string }): Promise<boolean> {
+async function sendInductionEmail(input: { email: string; name: string | null; company: string; userId: string; orgId: string }): Promise<boolean> {
   const key = process.env.SMTP_PASS?.trim();
-  if (!key) return false;
+  const secret = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!key || !secret) return false;
   const site = siteUrl();
-  const link = `${site}/induction`;
+  // The button signs them in (link.ts): a person just approved has no password to type at the login.
+  const token = inductionToken({ userId: input.userId, orgId: input.orgId, expires: linkExpiry(Math.floor(Date.now() / 1000)) }, secret);
+  const link = `${site}/auth/induction?t=${token}`;
   const send = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     signal: AbortSignal.timeout(15_000),
@@ -37,8 +41,8 @@ async function sendInductionEmail(input: { email: string; name: string | null; c
         `<p>Your <b>${esc(input.company)}</b> induction is ready. It is a set of slides with a few questions after each section, done on your phone.</p>` +
         `<p><a href="${esc(link)}" style="display:inline-block;padding:12px 20px;background:#0e4f52;color:#fff;border-radius:6px;text-decoration:none;font-weight:600">Start the induction</a></p>` +
         `<p>You need every answer right to pass a section — if you miss one, look back through the slides and try again. You can stop and pick it up later; the sections you have passed are kept.</p>` +
-        `<p>The rest of the app opens once you have passed. If the button asks you to sign in, type this email address (<b>${esc(input.email)}</b>) and tap the link that comes back.</p>` +
-        `<p style="color:#666;font-size:14px">${esc(site.replace(/^https?:\/\//, ''))}/induction</p>` +
+        `<p>The button signs you in on the phone you open it on — there is no password to type. It works for ${LINK_DAYS} days, until you have passed. The rest of the app opens once you have.</p>` +
+        `<p style="color:#666;font-size:14px">This link is yours alone — do not forward it. If it has run out, open ${esc(site.replace(/^https?:\/\//, ''))}, type this email address (${esc(input.email)}) and ask for a link by email.</p>` +
         `</div>`,
     }),
   }).catch(() => null);
@@ -76,7 +80,7 @@ export async function notifyInduction(admin: SupabaseClient, orgId: string, user
       let reached = false;
       if (p?.email) {
         if (i > 0) await new Promise((r) => setTimeout(r, PAUSE_MS));
-        if (await sendInductionEmail({ email: p.email, name: p.full_name, company })) { out.emailed += 1; reached = true; }
+        if (await sendInductionEmail({ email: p.email, name: p.full_name, company, userId, orgId })) { out.emailed += 1; reached = true; }
       }
       for (const s of ((subs ?? []) as Array<{ id: string; user_id: string; endpoint: string; p256dh: string; auth: string }>).filter((x) => x.user_id === userId)) {
         const outcome = await sendPush(

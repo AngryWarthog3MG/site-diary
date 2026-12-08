@@ -4423,6 +4423,22 @@ with a login; and a pass is once, for good, even when the induction later change
   on record as done in person through the same `record_induction_in_person` the single button calls, with one reason
   typed once. It needs no induction in force, so it is pressed BEFORE issuing; after it, issuing holds nobody and
   Send to everyone has nobody to send to. It is final, as a pass is.
+- *The email's button signs them in (08/12).* Mitchell's first run through it: signed a man up, approved him, the
+  induction email arrived — and its button took him "straight back to the sign in with email and password, which he
+  doesn't have a password." The button pointed at `/induction`, a signed-in page, and someone just approved has
+  nothing to type at the login. A password by email was never an option (the app never emails one), and a Supabase
+  magic link in the email would last an hour, work once, and be spent by the first mail scanner that follows it. So
+  the email carries the app's own token (`src/lib/company-induction/link.ts`: the person, the company and an expiry,
+  signed with an HMAC keyed off the service-role key — no table, no migration) and `/auth/induction` honours it:
+  only for the person it names, only while their induction is still **pending**, for fourteen days (`LINK_DAYS`). It
+  then mints an ordinary sign-in link for that account through the admin API and spends it on the same request, so
+  the session is set there and nothing single-use travels by email. The link can be opened twice, or after a scanner
+  has; once the induction is passed, recorded in person or taken back it signs nobody in. Every refusal lands on the
+  login with the induction as the place to return to and a sentence saying why; a closed account is refused. It is a
+  bearer link — whoever holds the email can sit that person's induction on that account — which is the same trust
+  the email-a-link sign-in already places in the inbox, bounded to a person who has not yet been let into the app.
+  Opening it on a phone where somebody else is signed in signs that phone in as the person the link names. The
+  token and the key are never logged. No database change; "Send again" on the Inductions page sends the new button.
 - *Not built:* the site induction in the app (it stays per job, by hand, with the head contractor's own); a time
   limit or a cap on tries; shuffled answers; a certificate PDF; reminders to people who have not started (the door
   is the reminder); sitting it offline — it needs the connection to be marked.
