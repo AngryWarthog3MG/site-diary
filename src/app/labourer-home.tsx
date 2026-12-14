@@ -68,6 +68,13 @@ export async function LabourerHome({ current, name, userId, jobs = [] }: { curre
     supabase.from('form_templates').select('id, title').eq('status', 'issued').order('title'),
     supabase.from('form_submissions').select('id, template_title').eq('project_id', current.project_id).eq('status', 'open').eq('started_by', userId),
   ]);
+  // Photographs of the day (README R199): only for a labourer the office has switched on, on this job. Asked of the
+  // database, and never allowed to fail the home — an error, or a database without the function yet, reads as no.
+  const { data: mayAddPhotos, error: photosError } = await supabase.rpc('can_add_day_photos', { p_project: current.project_id });
+  const addsPhotos = !photosError && mayAddPhotos === true;
+  const { count: photosToday } = addsPhotos
+    ? await supabase.from('day_photos').select('id', { count: 'exact', head: true }).eq('project_id', current.project_id).eq('taken_on', today)
+    : { count: 0 };
   const formsToFill = ((myForms ?? []) as Array<{ id: string; title: string }>);
   const openForms = ((myOpenForms ?? []) as Array<{ id: string; template_title: string }>);
 
@@ -155,6 +162,16 @@ export async function LabourerHome({ current, name, userId, jobs = [] }: { curre
                   : <>{machines.length} machine{machines.length === 1 ? '' : 's'} on this job — check the one you operate before you use it</>}
               </span>
               <Link className={checkedToday.size > 0 ? 'labhome__go labhome__go--quiet' : 'labhome__go'} href={`/plant/check${q}`}>{checkedToday.size > 0 ? 'Check another' : 'Do the check'}</Link>
+            </li>
+          )}
+          {addsPhotos && (
+            <li className={`labhome__row${(photosToday ?? 0) > 0 ? ' labhome__row--done' : ''}`}>
+              <span className="labhome__tick" aria-hidden>{(photosToday ?? 0) > 0 ? '✓' : '–'}</span>
+              <span className="labhome__what">
+                <b>Photos</b>
+                {(photosToday ?? 0) > 0 ? <>You added {photosToday} photo{photosToday === 1 ? '' : 's'} to today’s diary</> : <>Take photos of today’s work for the diary</>}
+              </span>
+              <Link className={(photosToday ?? 0) > 0 ? 'labhome__go labhome__go--quiet' : 'labhome__go'} href={`/day-photos${q}`}>{(photosToday ?? 0) > 0 ? 'Add more' : 'Add photos'}</Link>
             </li>
           )}
         </ul>

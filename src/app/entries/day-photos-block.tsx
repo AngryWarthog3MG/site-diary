@@ -18,13 +18,15 @@ const BUCKET = 'entry-photos';
 
 /**
  * Adding photographs to the day's diary from inside the diary (README R172), for someone who runs the site but does not
- * write the draft — the leading hand. Take or pick photographs; each is on the job the moment its upload lands — the row is written right after the
+ * write the draft — the leading hand — and, on `/day-photos`, for a labourer switched on for it (README R199). Take or pick photographs; each is on the job the moment its upload lands — the row is written right after the
  * file, and nothing between the two can throw — or kept on the phone and sent when there is signal (outbox kind
  * `day_photo`). The caption typed goes on every photo of that pick. Nothing here edits or removes: a photograph taken
  * is kept; the supervisor decides what the day's record shows.
  */
-export function DayPhotosBlock({ projectId, date, photos, dayState }: {
+export function DayPhotosBlock({ projectId, date, photos, dayState, own = false }: {
   projectId: string; date: string; photos: DayPhotoView[]; dayState: DayState;
+  /** The list is only this person's own photographs (README R199: a labourer switched on reads back what they added). */
+  own?: boolean;
 }) {
   const router = useRouter();
   const [caption, setCaption] = useState('');
@@ -100,13 +102,13 @@ export function DayPhotosBlock({ projectId, date, photos, dayState }: {
       </section>
 
       <section className="qa-section">
-        <p className="label">Photos added this day · {photos.length}</p>
+        <p className="label">{own ? 'Photos you added this day' : 'Photos added this day'} · {photos.length}</p>
         {photos.length === 0 ? <p className="caption">None yet.</p> : (
           <div className="qa-item__photos">
             {photos.map((p) => (
               <figure key={p.id} style={{ margin: 0 }}>
                 {p.signedUrl ? /* eslint-disable-next-line @next/next/no-img-element */ <img className="qa-photo" src={p.signedUrl} alt={p.caption ?? ''} /> : <span className="qa-photo qa-photo--pending" />}
-                <figcaption className="caption" style={{ margin: '0.15rem 0 0' }}>{p.caption ?? '—'}{p.by ? ` · ${p.by}` : ''}</figcaption>
+                <figcaption className="caption" style={{ margin: '0.15rem 0 0' }}>{p.caption ?? '—'}{p.by && !own ? ` · ${p.by}` : ''}</figcaption>
               </figure>
             ))}
           </div>

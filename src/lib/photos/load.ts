@@ -26,6 +26,13 @@ export async function loadDayPhotos(supabase: SupabaseClient, projectId: string,
     for (const d of signed ?? []) if (d.path && d.signedUrl) urls[d.path] = d.signedUrl;
   }
   const photos = list.map((r) => ({ id: r.id, url: r.url, caption: r.caption, takenAt: r.taken_at, by: names.get(r.added_by) ?? null, createdAt: r.created_at, signedUrl: urls[r.url] ?? null }));
-  const dayState: DayState = (days ?? []).some((d) => d.status !== 'signed') ? 'open' : (days ?? []).length ? 'signed' : 'none';
+  // A labourer switched on for photos (README R199) reads no entry, so the rows above come back empty for them and
+  // would say "not started" about a signed day. The database answers for anyone who may add; a database without the
+  // function yet, or a caller it does not answer, falls back to the entries this caller can read.
+  let dayState: DayState = (days ?? []).some((d) => d.status !== 'signed') ? 'open' : (days ?? []).length ? 'signed' : 'none';
+  if ((days ?? []).length === 0) {
+    const { data: said, error: saidError } = await supabase.rpc('day_photo_day_state', { p_project: projectId, p_date: date });
+    if (!saidError && (said === 'open' || said === 'signed' || said === 'none')) dayState = said;
+  }
   return { photos, dayState };
 }

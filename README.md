@@ -4443,6 +4443,34 @@ with a login; and a pass is once, for good, even when the induction later change
   limit or a cap on tries; shuffled answers; a certificate PDF; reminders to people who have not started (the door
   is the reminder); sitting it offline — it needs the connection to be marked.
 
+**R199. A labourer who adds photographs to the day.** "Allow constant to upload photos too." Constant is a labourer on
+Curtin and Kalgoorlie, and R172 gave the day's photographs to whoever runs the site — `app.can_run_talks`, the leading
+hand and up. The short way was to make him a leading hand, and that hands him the gate, the prestarts, the toolbox
+talks and the read of the whole record to take a photograph. So it is a switch on the person's membership instead,
+the way a PM is marked as managing people (R150): `project_members.adds_photos`, off for everyone, set per job by
+whoever manages people there (an admin, or a PM who manages people), and logged in `member_access_events` as
+`photos_on` / `photos_off` with who did it.
+
+- *What it opens.* Exactly the day's photographs: `app.can_add_day_photos(project)` — runs the site, or switched on —
+  is now the insert rule on `day_photos` and on the `{project}/day/{date}/` folder of `entry-photos`. Nothing about a
+  photograph changes: the job's folder for that day, never the future, frozen once added, offered to the day's draft
+  by the review screen within a minute, and on the record only when the supervisor saves or signs.
+- *What the labourer reads.* Only what they added — the restrictive read on `day_photos` is "reads the record, or
+  added it yourself", and the bucket's read lock asks `app.day_photo_readable` for the day folder, which answers the
+  same. They still read no entry, no other person's photograph, nothing of the diary. Because they read no entry,
+  the block could not tell them whether the day was open or signed; `day_photo_day_state(project, date)` says only
+  that much, only to someone who may add.
+- *Where.* A labourer has no door into the Daily Diary and is not given one. The same block the leading hand has
+  (`DayPhotosBlock`, same rows, same offline queue — outbox kind `day_photo`) is drawn on `/day-photos`, a page with no
+  screen key and no menu item: a "Photos" row on the labourer's home appears when the database says they may add, the
+  page asks again, and the policies ask a third time when the photograph is written. The switch is a tick on the
+  Staff page, under the person's login, beside their title on each job: "Can add photos to the diary on C001".
+- *Why not a screen tick (R57).* Ticks choose among the doors a role already has; a labourer's ceiling is fixed and a
+  tick there would be a door the database does not open. And why not every labourer: he asked for one man, and a
+  photograph from fifteen phones a day is a pile for the supervisor to sort at signing.
+- Deploy order does not matter: the home and the Staff page ask for the switch on its own and read an error as "off".
+  Migration 20261214100000, suite 83 (proven on the hosted database, rolled back, with suite 63 beside it).
+
 ## Not built, and deliberately so
 
 - **Organisation and project creation.** `projects` can be inserted by an org admin;

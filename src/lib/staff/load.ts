@@ -27,6 +27,12 @@ export async function loadStaff(supabase: SupabaseClient, orgId: string, jobs: r
   for (const r of [staff, crew, tickets, inductions, reqs, custom, members]) if (r.error) throw new Error(`Could not read the staff list: ${r.error.message}`);
 
   const memberRows = (members.data ?? []) as Array<{ user_id: string; role: string; project_id: string; finance: boolean | null; screens: string[] | null; manages_people: boolean | null }>;
+  // Who is switched on to add photographs to the day (README R199). Read on its own, and allowed to fail: a database
+  // that does not have the column yet answers with an error, and the Staff page must still open.
+  const { data: photoRows } = ids.length
+    ? await supabase.from('project_members').select('user_id, project_id').in('project_id', ids).eq('adds_photos', true)
+    : { data: [] };
+  const addsPhotos = new Set(((photoRows ?? []) as Array<{ user_id: string; project_id: string }>).map((r) => `${r.project_id}:${r.user_id}`));
   const userIds = [...new Set(memberRows.map((m) => m.user_id))];
   const { data: profiles } = userIds.length ? await supabase.from('profiles').select('id, full_name, email').in('id', userIds) : { data: [] };
   const profileOf = new Map((profiles ?? []).map((p) => [p.id as string, { name: (p.full_name as string | null) ?? '', email: (p.email as string | null) ?? null }]));
@@ -39,6 +45,7 @@ export async function loadStaff(supabase: SupabaseClient, orgId: string, jobs: r
         name: pr?.name ?? '', projectCode: codeOf.get(m.project_id) ?? '', role: ROLE_LABEL[m.role as MemberRole] ?? m.role,
         userId: m.user_id, projectId: m.project_id, email: pr?.email ?? null, roleKey: m.role, finance: m.finance ?? null, screens: m.screens ?? null,
         lastSignIn: f?.lastSignIn ?? null, closed: f?.closed ?? false, managesPeople: Boolean(m.manages_people),
+        addsPhotos: addsPhotos.has(`${m.project_id}:${m.user_id}`),
       };
     })
     .filter((l) => l.name.trim() !== '' && l.projectCode !== '');

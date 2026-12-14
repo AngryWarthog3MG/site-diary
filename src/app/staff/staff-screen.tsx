@@ -588,6 +588,11 @@ export function StaffScreen({ orgId, orgName, projectId, userId, today, people, 
                                   <label className="regs__tick"><input type="checkbox" checked={m.managesPeople} disabled={busy} onChange={(e) => void run('login', () => api('PATCH', `/api/projects/${m.projectId}/members`, { userId: p.login!.userId, managesPeople: e.target.checked }))} /><span>Manages people on {m.code}</span></label>
                                 )}
                                 {m.role === 'pm' && m.managesPeople && !job?.isAdmin && <span className="caption">· manages people</span>}
+                                {/* A labourer who adds photographs to the day (README R199): the one thing it opens, set by whoever manages people on the job. */}
+                                {m.role === 'labourer' && job?.managesPeople && p.login!.userId !== userId && (
+                                  <label className="regs__tick"><input type="checkbox" checked={m.addsPhotos} disabled={busy} onChange={(e) => void run('login', () => api('PATCH', `/api/projects/${m.projectId}/members`, { userId: p.login!.userId, addsPhotos: e.target.checked }))} /><span>Can add photos to the diary on {m.code}</span></label>
+                                )}
+                                {m.role === 'labourer' && m.addsPhotos && !job?.managesPeople && <span className="caption">· adds photos</span>}
                               </div>
                             );
                           })}

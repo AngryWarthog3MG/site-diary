@@ -433,7 +433,7 @@ export interface AccessEvent {
   who: string;
   by: string;
   at: string;
-  kind: 'added' | 'changed' | 'removed' | 'two_factor_reset' | 'account_closed' | 'account_reopened';
+  kind: 'added' | 'changed' | 'removed' | 'two_factor_reset' | 'account_closed' | 'account_reopened' | 'photos_on' | 'photos_off';
   oldRole: string | null;
   newRole: string | null;
   moneyBefore: boolean;
@@ -452,6 +452,8 @@ export function AccessHistory({ events }: { events: AccessEvent[] }) {
     if (e.kind === 'two_factor_reset') return 'two-factor reset';
     if (e.kind === 'account_closed') return 'account closed — no job left';
     if (e.kind === 'account_reopened') return `account reopened, added as ${roleWord(e.newRole)}`;
+    if (e.kind === 'photos_on') return 'allowed to add photos to the diary';
+    if (e.kind === 'photos_off') return 'no longer adds photos to the diary';
     const parts: string[] = [];
     if (e.oldRole !== e.newRole) parts.push(`${roleWord(e.oldRole)} → ${roleWord(e.newRole)}`);
     if (e.moneyBefore !== e.moneyAfter) parts.push(e.moneyAfter ? 'money shown' : 'money hidden');

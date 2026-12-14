@@ -18,6 +18,8 @@ export interface LoginRef {
   /** The account behind it (README R148); absent in older callers and tests. */
   userId?: string; projectId?: string; email?: string | null; roleKey?: string; finance?: boolean | null; screens?: string[] | null;
   lastSignIn?: string | null; closed?: boolean; managesPeople?: boolean;
+  /** Switched on to add photographs to the day on this job (README R199). */
+  addsPhotos?: boolean;
 }
 /** One person's app login as the People page shows it (README R148): the account, and their title on each job. */
 export interface PersonLogin {
@@ -25,7 +27,7 @@ export interface PersonLogin {
   email: string | null;
   lastSignIn: string | null;
   closed: boolean;
-  memberships: Array<{ projectId: string; code: string; role: string; roleLabel: string; finance: boolean | null; screens: string[] | null; managesPeople: boolean }>;
+  memberships: Array<{ projectId: string; code: string; role: string; roleLabel: string; finance: boolean | null; screens: string[] | null; managesPeople: boolean; /** README R199. */ addsPhotos: boolean }>;
 }
 
 export type TicketState = 'current' | 'expiring' | 'expired';
@@ -121,7 +123,7 @@ export function buildStaff(input: StaffInput, today: string): Person[] {
           email: withAccount[0].email ?? null,
           lastSignIn: withAccount[0].lastSignIn ?? null,
           closed: Boolean(withAccount[0].closed),
-          memberships: withAccount.filter((l) => l.projectId).map((l) => ({ projectId: l.projectId as string, code: l.projectCode, role: l.roleKey ?? l.role, roleLabel: l.role, finance: l.finance ?? null, screens: l.screens ?? null, managesPeople: Boolean(l.managesPeople) })),
+          memberships: withAccount.filter((l) => l.projectId).map((l) => ({ projectId: l.projectId as string, code: l.projectCode, role: l.roleKey ?? l.role, roleLabel: l.role, finance: l.finance ?? null, screens: l.screens ?? null, managesPeople: Boolean(l.managesPeople), addsPhotos: Boolean(l.addsPhotos) })),
         }
       : null;
     return {

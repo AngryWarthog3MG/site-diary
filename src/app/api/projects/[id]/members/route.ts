@@ -2,7 +2,7 @@ import { fail, ok, readJson, requireApiUser, isUuid } from '@/lib/api';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { siteUrl } from '@/lib/site-url';
 import type { MemberRole } from '@/types/database';
-import { ROLE_LABEL, SCREENS, grantableScreens, type Screen } from '@/lib/roles';
+import { ROLE_LABEL, SCREENS, canRunTalks, grantableScreens, type Screen } from '@/lib/roles';
 import { sendWelcome } from '@/lib/members/welcome';
 import { closeAccountIfOrphaned, reopenAccount } from '@/lib/members/account';
 import { cleanName } from '@/lib/people/name';
@@ -197,6 +197,21 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     const { error } = await auth.supabase.from('project_members').update({ manages_people: on }).eq('project_id', projectId).eq('user_id', userId);
     if (error) return fail('server_error', error.message, 500);
     return ok({ message: on ? 'They manage people on this job: adding, removing and titles — never the money.' : 'They no longer manage people on this job.' });
+  }
+
+  // Adding photographs to the day (README R199): a person who does not run the site — a labourer — switched on for
+  // it on this job, by whoever manages people here. A role that runs the site adds them anyway; there is nothing to set.
+  if (body && typeof body === 'object' && 'addsPhotos' in body) {
+    const raw = (body as { addsPhotos: unknown }).addsPhotos;
+    if (typeof raw !== 'boolean') return fail('bad_request', 'Adding photos is on or off.', 400);
+    const { data: member, error: mErr } = await auth.supabase.from('project_members').select('role').eq('project_id', projectId).eq('user_id', userId).maybeSingle();
+    if (mErr) return fail('server_error', mErr.message, 500);
+    if (!member) return fail('not_found', 'That person is not on this job.', 404);
+    if (raw && canRunTalks(member.role as MemberRole)) return fail('bad_request', `A ${ROLE_LABEL[member.role as MemberRole].toLowerCase()} already adds photos to the diary.`, 400);
+    const { data: changed, error } = await auth.supabase.from('project_members').update({ adds_photos: raw }).eq('project_id', projectId).eq('user_id', userId).select('user_id');
+    if (error) return fail('server_error', error.message, 500);
+    if (!changed || changed.length === 0) return fail('forbidden', 'That did not save — your access on this job does not include changing it.', 403);
+    return ok({ message: raw ? 'They can add photos to the day’s diary on this job. They see only the photos they add.' : 'They no longer add photos on this job. The ones already added are kept.' });
   }
 
   // Money access (README R105): on, off, or null for the role's default. Only a supervisor's or a PM's can be set:

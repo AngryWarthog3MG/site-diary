@@ -214,6 +214,12 @@ improvising; the register once shipped dead because a live smoke test was skippe
   the draft (`loadDayPhotos`), outbox kind `day_photo`. The review screen FEEDS on it like the gate (`freshDayPhotos`, offered-set, once each,
   a removed one stays off); the day's `photos` rows stay the record. `app.can_author_entries` in SQL is supervisor/admin/pm
   ONLY — a leading hand never writes the draft, whatever `canAuthorEntries` in TS says
+  A LABOURER may be switched on for it (README R199, suite 83): `project_members.adds_photos`, per job, set by whoever
+  manages people (tick on the Staff page; PATCH members `{ userId, addsPhotos }`; logged `photos_on` / `photos_off`).
+  `app.can_add_day_photos` (runs the site, or switched on) is the insert rule on `day_photos` and its storage folder; the
+  labourer reads back ONLY what they added (`added_by`, `app.day_photo_readable`) and nothing of the diary. Their door is
+  `/day-photos` (no screen key, no menu item; the labourer home draws a row when `can_add_day_photos` says yes) — never
+  open `entries` to a labourer, and never widen the switch past the day's photographs
 - `src/lib/photos/library.ts` + `library-load.ts` — the job's photographs in one place, by day (README R173): `/entries/photos`
   (screen `entries`; its own `Photographs` item under Each day since README R183, with a finder — `kindOf`, `photoMatches`,
   `filterMonths`, pure — in `photo-finder.tsx`; incident and QA record photographs listed too since README R184, under the caller's own read rule, each its own kind) lists every photograph the diary and
