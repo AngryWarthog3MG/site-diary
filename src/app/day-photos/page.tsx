@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { requireUser, resolveProject } from '@/lib/auth';
@@ -42,7 +41,6 @@ export default async function DayPhotosPage({ searchParams }: { searchParams: Pr
       <h1 className="page-title">Add photos</h1>
       <p className="caption">Photographs of today’s work on {current.project.name}. They go to the supervisor, who puts them in the day’s diary.</p>
       <DayPhotosBlock projectId={current.project_id} date={today} photos={photos} dayState={dayState} own />
-      <p className="caption" style={{ marginTop: '1rem' }}><Link href="/">Home</Link></p>
     </main>
   );
 }
