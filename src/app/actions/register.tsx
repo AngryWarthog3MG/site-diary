@@ -4,7 +4,6 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { fmtDate, fmtPerthDate } from '@/lib/pdf/dates';
-import { Fold } from '@/components/fold';
 import {
   actionStatus, originHref, ORIGIN_LABEL, PRIORITY_LABEL, STATUS_LABEL, ACTION_PRIORITIES, ACTION_ORIGINS,
   type ActionOrigin, type ActionPriority, type ActionSummary,
@@ -12,7 +11,7 @@ import {
 import type { ActionRegisterData, RegisterPerson } from '@/lib/actions/load';
 
 type Row = ActionRegisterData['rows'][number];
-type View = 'open' | 'mine' | 'overdue';
+type View = 'open' | 'mine' | 'overdue' | 'done';
 
 async function call(method: 'POST' | 'PATCH' | 'DELETE', body: object): Promise<Record<string, unknown>> {
   const res = await fetch('/api/actions', { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -35,23 +34,24 @@ export function Register({ orgId, projectId, userId, today, canRaise, canRaiseCo
 
   const open = rows.filter((r) => r.done_at == null);
   const done = rows.filter((r) => r.done_at != null);
-  const shown = open
+  const shown = (view === 'done' ? done : open)
     .filter((r) => (view === 'mine' ? r.assigned_to === userId : view === 'overdue' ? actionStatus(r, today) === 'overdue' : true))
     .filter((r) => (origin ? r.origin === origin : true));
 
   const after = (msg: string | null) => { setError(null); setNotice(msg); router.refresh(); };
 
   return (
-    <div className="actreg">
-      <div className="chemreg__stats">
-        <span className={summary.overdue > 0 ? 'vr-missing' : undefined}><strong className="mono">{summary.overdue}</strong> overdue</span>
-        <span><strong className="mono">{summary.dueSoon}</strong> due this week</span>
-        <span><strong className="mono">{summary.open}</strong> open</span>
-        <span><strong className="mono">{summary.mine}</strong> on you</span>
+    <div className="actreg ls">
+      <div className="ls__lists ls__lists--4" role="group" aria-label="Which list">
+        {([['open', 'To do', open.length], ['mine', 'On you', summary.mine], ['overdue', 'Overdue', summary.overdue], ['done', 'Done', done.length]] as Array<[View, string, number]>).map(([v, label, n]) => (
+          <button key={v} type="button" aria-pressed={view === v} className={`ls__list${view === v ? ' ls__list--on' : ''}${v === 'overdue' && n > 0 ? ' ls__list--warn' : ''}`} onClick={() => setView(v)}>
+            <b>{n}</b><span>{label}</span>
+          </button>
+        ))}
       </div>
 
       {canRaise && !adding && (
-        <button type="button" className="button" style={{ marginTop: '0.75rem' }} onClick={() => { setAdding(true); setNotice(null); }}>Add an action</button>
+        <div className="ls__bar"><button type="button" className="button" onClick={() => { setAdding(true); setNotice(null); }}>Add an action</button></div>
       )}
       {adding && (
         <AddForm orgId={orgId} projectId={projectId} canRaiseCompany={canRaiseCompany} people={people}
@@ -60,38 +60,25 @@ export function Register({ orgId, projectId, userId, today, canRaise, canRaiseCo
       {error && <p className="alert">{error}</p>}
       {notice && <p className="notice">{notice}</p>}
 
-      <div className="chips chips--compact" style={{ marginTop: '1rem' }}>
-        {(['open', 'mine', 'overdue'] as View[]).map((v) => (
-          <button key={v} type="button" className={`chip${view === v ? ' chip--on' : ''}`} onClick={() => setView(v)}>
-            {v === 'open' ? `All open · ${open.length}` : v === 'mine' ? `On you · ${summary.mine}` : `Overdue · ${summary.overdue}`}
-          </button>
-        ))}
-        <select className="field field--sm" aria-label="From" value={origin} onChange={(e) => setOrigin(e.target.value as ActionOrigin | '')} style={{ width: 'auto' }}>
-          <option value="">Every origin</option>
-          {ACTION_ORIGINS.map((o) => <option key={o} value={o}>{ORIGIN_LABEL[o]}</option>)}
-        </select>
-      </div>
+      {rows.length > 8 && (
+        <div className="ls__find">
+          <select className="field field--sm" aria-label="Where it came from" value={origin} onChange={(e) => setOrigin(e.target.value as ActionOrigin | '')}>
+            <option value="">From anywhere</option>
+            {ACTION_ORIGINS.filter((o) => o === origin || rows.some((r) => r.origin === o)).map((o) => <option key={o} value={o}>From: {ORIGIN_LABEL[o]}</option>)}
+          </select>
+        </div>
+      )}
 
       {shown.length === 0 ? (
-        <p className="nil" style={{ marginTop: '1rem' }}>
-          {open.length === 0 ? 'Nothing open. Every action on this job is done.' : 'Nothing matches that filter.'}
+        <p className="ls__nil">
+          {origin ? 'Nothing from there in this list.' : view === 'done' ? 'Nothing done yet.' : view === 'mine' ? 'Nothing is on you.' : view === 'overdue' ? 'Nothing is overdue.' : 'Nothing to do. Every action on this job is done.'}
         </p>
       ) : (
-        <div className="chemreg__list" style={{ marginTop: '0.75rem' }}>
+        <div className="chemreg__list" style={{ marginTop: 0 }}>
           {shown.map((r) => (
             <ActionRow key={`${r.origin}-${r.id}`} r={r} today={today} userId={userId} people={people} q={q}
               onChanged={after} onError={(m) => { setNotice(null); setError(m); }} />
           ))}
-        </div>
-      )}
-
-      {done.length > 0 && (
-        <div style={{ marginTop: '1.25rem' }}>
-          <Fold label="Done" count={done.length}>
-            <div className="chemreg__list">
-              {done.map((r) => <ActionRow key={`${r.origin}-${r.id}`} r={r} today={today} userId={userId} people={people} q={q} onChanged={after} onError={setError} />)}
-            </div>
-          </Fold>
         </div>
       )}
     </div>

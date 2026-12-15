@@ -100,10 +100,7 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
     <main className="sheet sheet--wide">
       <p className="label"><BrandMark size={18} /> {org.name}</p>
       <h1 className="page-title">Approvals</h1>
-      <p className="page-subtitle">
-        People who have signed up, and changes people have asked for to their own details. Nothing here counts until
-        you approve it — approving a sign-up makes their login and puts them on the jobs you tick.
-      </p>
+      <p className="page-subtitle">People who have signed up, and changes people have asked for. Nothing counts until you approve it.</p>
       <ApprovalsScreen
         orgId={org.id} orgName={org.name} today={perthToday()} requests={requests} decided={decided} jobs={jobs}
         signupOpen={Boolean(orgRow?.signup_open)} isAdmin={isAdmin} signupUrl={`${siteUrl()}/signup`}

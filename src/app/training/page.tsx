@@ -50,24 +50,29 @@ export default async function TrainingPage({ searchParams }: { searchParams: Pro
     <main className="sheet sheet--wide">
       <p className="label"><BrandMark size={18} /> {wholeCompany ? current.project.org.name : current.project.name}</p>
       <h1 className="page-title">Training matrix</h1>
-      <p className="page-subtitle">Every person against every competency: current, expiring within 30 days, expired, or missing. A gap is a competency the person&rsquo;s role requires and they do not hold.</p>
-      <div className="photo-add-pair">
-        <Link className={`button ${wholeCompany ? 'button--quiet' : ''}`} href={`/training${q}`}>This job</Link>
-        <Link className={`button ${wholeCompany ? '' : 'button--quiet'}`} href={`/training${q}&scope=company`}>Whole company</Link>
+      <p className="page-subtitle">Who holds which ticket. Red is missing or expired, amber runs out within 30 days. Press a square to record one.</p>
+      <div className="ls">
+        <nav className="ls__tabs" aria-label="Whose training">
+          <Link className={`ls__tab${wholeCompany ? '' : ' ls__tab--on'}`} href={`/training${q}`}><b>This job</b><span>The crew here</span></Link>
+          <Link className={`ls__tab${wholeCompany ? ' ls__tab--on' : ''}`} href={`/training${q}&scope=company`}><b>Whole company</b><span>Everyone, on any job</span></Link>
+        </nav>
+        <dl className="ls__facts">
+          <div><dt>People</dt><dd>{rows.length}</dd></div>
+          <div><dt>Missing or expired</dt><dd className={gaps > 0 ? 'vr-missing' : undefined}>{gaps}</dd></div>
+          <div><dt>Running out soon</dt><dd>{expiring}</dd></div>
+        </dl>
       </div>
-      <div className="photo-add-pair">
-        {canManage && <Link className="button button--quiet" href={`/training/requirements${q}`}>What each role must hold</Link>}
-        <Link className="button button--quiet" href={`/training/classes${q}`}>Classes</Link>
-        <Link className="button button--quiet" href={`/training/courses${q}`}>Courses</Link>
-        <Link className="button button--quiet" href={`/training/report${q}`}>Training report</Link>
-      </div>
-      <section className="entries-summary" aria-label="Summary" style={{ marginTop: '1rem' }}>
-        <div><p className="label">People</p><p className="entries-summary__value mono">{rows.length}</p></div>
-        <div><p className="label">Gaps</p><p className={`entries-summary__value mono${gaps > 0 ? ' vr-missing' : ''}`}>{gaps}</p></div>
-        <div><p className="label">Expiring</p><p className="entries-summary__value mono">{expiring}</p></div>
-      </section>
       {(reqs ?? []).length === 0 && canManage && <p className="notice">No role requirements set yet, so nothing shows as a gap. Set what each role must hold.</p>}
       <Matrix rows={rows} columns={columns} allCompetencies={comps} orgId={orgId} projectId={current.project_id} userId={userId} canManage={canManage} today={today} />
+      <section className="ls__group">
+        <h2 className="label">More</h2>
+        <div className="ls__types">
+          {canManage && <Link className="ls__type" href={`/training/requirements${q}`}><b>What each role needs</b><span>The tickets a role must hold</span></Link>}
+          <Link className="ls__type" href={`/training/classes${q}`}><b>Training classes</b><span>Book people in, mark who came</span></Link>
+          <Link className="ls__type" href={`/training/courses${q}`}><b>Courses</b><span>What is taught, and the ticket it gives</span></Link>
+          <Link className="ls__type" href={`/training/report${q}`}><b>Training report</b><span>Hours and results, by person</span></Link>
+        </div>
+      </section>
     </main>
   );
 }

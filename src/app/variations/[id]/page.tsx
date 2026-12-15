@@ -13,6 +13,7 @@ import { loadPriceSheet } from '@/lib/variations/sheet-load';
 import { registerNumber } from '@/lib/claims/register';
 import { BuildUp } from './build-up';
 import { PriceSheetBlock } from './price-sheet';
+import { How } from '@/components/how';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Variation build-up · Kooboolong IMS' };
@@ -56,11 +57,12 @@ export default async function BuildUpPage({ params }: { params: Promise<{ id: st
       </Suspense>
       <p className="label"><BrandMark size={18} /> {current.project.name}</p>
       <h1 className="page-title">{registerNumber(data.register.seq)} · {data.register.title}</h1>
-      <p className="page-subtitle">
+      <p className="page-subtitle">The people, machines and materials in this variation, each at its rate. The total is what is claimed.</p>
+      <How>
         What this variation is made of — the labour, the machines and the materials, each at its rate. The total is the
         variation’s claim on the tracker and on the day’s Variations tab. Rates come from the rate card; a line keeps the
         rate it was added at.
-      </p>
+      </How>
       <BuildUp data={data} canManage={canManageRegisters(current.role)} today={perthToday()} marginPercent={sheetData?.sheet?.margin_percent ?? null} />
       {/* The same lines, set out as the price the company sends (README R194). Its lines arrive as props, so a line changed above redraws it without
           losing what is typed here; only a change of status starts it afresh. */}

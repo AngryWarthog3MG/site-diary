@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { requireUser, resolveProject, guardScreen } from '@/lib/auth';
 import { sees } from '@/lib/roles';
+import { Fold } from '@/components/fold';
 import { BrandMark } from '@/components/brand-mark';
 import { fmtPerthDate } from '@/lib/pdf/dates';
 import { loadQaHome } from '@/lib/qa/load';
@@ -37,14 +38,28 @@ export default async function QaHomePage({ searchParams }: { searchParams: Promi
   let loadError: string | null = null;
   try { home = await loadQaHome(supabase, orgId, current.project_id); } catch (e) { loadError = e instanceof Error ? e.message : 'Could not load the QA records.'; }
 
+  const FINISHED = new Set<string>(['complete', 'released', 'voided']);
+  type Form = NonNullable<typeof home>['itps'][number]['forms'][number];
+  const line = (f: Form, { row, state }: Form['records'][number]) => (
+    <li key={row.id} className={`qa-record qa-record--${state}`}>
+      <Link className="qa-record__main" href={`/qa/record/${row.id}${q}`}>
+        <span className="qa-record__lot">{row.lot_or_element ?? 'No lot named'}</span>
+        <span className="caption">
+          {row.header && typeof row.header === 'object' && 'pour_date' in row.header && row.header.pour_date ? `Pour ${String(row.header.pour_date)} · ` : ''}
+          {row.signoffs.length} of {(f.template.spec.signoffs ?? []).filter((s) => s.required).length} signed
+          {row.gap_count ? ` · ${row.gap_count} gap${row.gap_count === 1 ? '' : 's'}` : ''}
+          {' · '}updated {fmtPerthDate(row.updated_at)}
+        </span>
+      </Link>
+      <span className={`pe-badge pe-badge--${state === 'released' || state === 'complete' ? 'ok' : state === 'voided' ? 'mute' : state === 'gaps_open' ? 'bad' : 'warn'}`}>{STATE_LABEL[state]}</span>
+    </li>
+  );
+
   return (
     <main className="sheet sheet--wide">
       <p className="label"><BrandMark size={18} /> {current.project.name}</p>
       <h1 className="page-title">ITPs &amp; ITRs</h1>
-      <p className="page-subtitle">
-        The inspection and test plans for this job, and the records filled in against them — one for every lot, pour or
-        element. A record is saved as you go, with or without signal, and is frozen once every party has signed.
-      </p>
+      <p className="page-subtitle">The test plans for this job and the records filled in against them, one for every lot, pour or element.</p>
       {loadError && <p className="alert">{loadError}</p>}
 
       {home && home.itps.length === 0 && (
@@ -83,22 +98,14 @@ export default async function QaHomePage({ searchParams }: { searchParams: Promi
               {f.records.length === 0 ? (
                 <p className="caption">Nothing recorded yet.</p>
               ) : (
-                <ul className="qa-records">
-                  {f.records.map(({ row, state }) => (
-                    <li key={row.id} className={`qa-record qa-record--${state}`}>
-                      <Link className="qa-record__main" href={`/qa/record/${row.id}${q}`}>
-                        <span className="qa-record__lot">{row.lot_or_element ?? 'No lot named'}</span>
-                        <span className="caption">
-                          {row.header && typeof row.header === 'object' && 'pour_date' in row.header && row.header.pour_date ? `Pour ${String(row.header.pour_date)} · ` : ''}
-                          {row.signoffs.length} of {(f.template.spec.signoffs ?? []).filter((s) => s.required).length} signed
-                          {row.gap_count ? ` · ${row.gap_count} gap${row.gap_count === 1 ? '' : 's'}` : ''}
-                          {' · '}updated {fmtPerthDate(row.updated_at)}
-                        </span>
-                      </Link>
-                      <span className={`pe-badge pe-badge--${state === 'released' || state === 'complete' ? 'ok' : state === 'voided' ? 'mute' : state === 'gaps_open' ? 'bad' : 'warn'}`}>{STATE_LABEL[state]}</span>
-                    </li>
-                  ))}
-                </ul>
+                <>
+                  <ul className="qa-records">{f.records.filter((r) => !FINISHED.has(r.state)).map((r) => line(f, r))}</ul>
+                  {f.records.some((r) => FINISHED.has(r.state)) && (
+                    <Fold label="Signed and finished" count={f.records.filter((r) => FINISHED.has(r.state)).length}>
+                      <ul className="qa-records">{f.records.filter((r) => FINISHED.has(r.state)).map((r) => line(f, r))}</ul>
+                    </Fold>
+                  )}
+                </>
               )}
             </div>
           ))}

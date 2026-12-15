@@ -11,6 +11,7 @@ import { addDays, dmy, fmtHours, readWeek, weekOf } from '@/lib/timesheets/model
 import { loadCompanyWeek } from '@/lib/weekly/company-load';
 import { loadTimesheet } from '@/lib/timesheets/load';
 import { TimesheetTable } from '@/app/timesheets/timesheet-table';
+import { How } from '@/components/how';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Weekly report, all jobs · Kooboolong IMS' };
@@ -56,10 +57,11 @@ export default async function CompanyWeeklyPage({ searchParams }: { searchParams
       </Suspense>
       <p className="label"><BrandMark size={18} /> {current.project.org.name}</p>
       <h1 className="page-title">Weekly report — all jobs</h1>
-      <p className="page-subtitle">
+      <p className="page-subtitle">Every job’s week side by side, then what needs attention.</p>
+      <How>
         Every job’s week side by side: diaries, labour, plant, concrete, delays, variations and dayworks, then what needs
         attention. Each figure is the job’s own weekly report, added up. Days not signed yet are in, and marked.
-      </p>
+      </How>
 
       <nav className="chips" aria-label="Week" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', margin: '1rem 0 0.75rem' }}>
         <Link href={at(addDays(start, -7))} className="chip chip--link">‹ Week before</Link>

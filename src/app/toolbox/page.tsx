@@ -1,9 +1,9 @@
-import { HomeFoot } from '@/components/home-foot';
-import { Suspense } from 'react';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import { requireUser, resolveProject, canRunTalks, guardScreen } from '@/lib/auth';
 import { BrandMark } from '@/components/brand-mark';
+import { Listing } from '@/components/listing';
+import type { ListRow } from '@/lib/listing';
 import { fmtDate } from '@/lib/pdf/dates';
 import { OutboxStatus } from '@/components/outbox-status';
 
@@ -23,9 +23,6 @@ export default async function ToolboxPage({
   if (!current) {
     return (
       <main className="sheet">
-        <Suspense fallback={null}>
-          <HomeFoot at="top" />
-        </Suspense>
         <p className="notice gap">You are not on an active project.</p>
       </main>
     );
@@ -40,61 +37,33 @@ export default async function ToolboxPage({
     .limit(50);
 
   const canRun = canRunTalks(current.role);
+  const list: ListRow[] = (talks ?? []).map((t) => {
+    const n = ((t.toolbox_attendees ?? []) as unknown[]).length;
+    return {
+      id: t.id as string, href: `/toolbox/${t.id}`, title: t.topic as string,
+      sub: [`${fmtDate(t.talk_date as string)} · ${t.presenter_name}`, n === 0 ? 'Nobody has signed on yet' : `${n} signed on`],
+      mark: t.completed_at ? { tone: 'ok', text: 'Done' } : { tone: 'warn', text: 'Not finished' },
+      lists: t.completed_at ? ['all'] : ['all', 'open'],
+    };
+  });
 
   return (
     <main className="sheet">
-      <Suspense fallback={null}>
-        <HomeFoot at="top" />
-      </Suspense>
       <p className="label">
         <BrandMark size={18} /> {current.project.name}
       </p>
       <h1 className="page-title">Toolbox talks</h1>
-      <p className="page-subtitle">
-        One a week, a different topic each time. Read the talk out, get the crew to sign on
-        the phone, and finish it — that turns it into a one-page PDF you can send anyone who
-        asks for your safety records.
-      </p>
-      {canRun && (
-        <Link className="button" href={`/toolbox/new?project=${current.project_id}`}>
-          New toolbox talk
-        </Link>
-      )}
+      <p className="page-subtitle">One a week. Read it out, get everyone to sign on the phone, then finish it.</p>
       <OutboxStatus />
-      <hr className="rule" />
-
-      {(talks ?? []).length === 0 && (
-        <p className="claims-nil">
-          No talks yet. Setting the first one up takes about two minutes — a topic, a few
-          lines on what you will cover, and who is giving it.
-        </p>
-      )}
-
-      <div className="talklist">
-        {(talks ?? []).map((talk) => {
-          const attendees = ((talk.toolbox_attendees ?? []) as unknown[]).length;
-          return (
-            <Link key={talk.id} className="talkcard" href={`/toolbox/${talk.id}`}>
-              <div>
-                <p className="mono talkcard__date">{fmtDate(talk.talk_date)}</p>
-                <p className="talkcard__topic">{talk.topic}</p>
-                <p className="talkcard__meta">
-                  {talk.presenter_name} ·{' '}
-                  {attendees === 0 ? 'nobody signed on yet' : `${attendees} signed on`}
-                </p>
-              </div>
-              <span className={`status-pill ${talk.completed_at ? 'status-pill--signed' : 'status-pill--resume'}`}>
-                {talk.completed_at ? 'Done' : 'To run'}
-              </span>
-            </Link>
-          );
-        })}
-      </div>
-
-      <hr className="rule" />
-      <Link className="button button--quiet" href={`/?project=${current.project_id}`}>
-        Home
-      </Link>
+      {canRun && <div className="ls__bar"><Link className="button" href={`/toolbox/new?project=${current.project_id}`}>New toolbox talk</Link></div>}
+      <Listing
+        rows={list}
+        find="Topic, person or date"
+        tabs={[
+          { key: 'all', label: 'All talks', empty: 'No talks yet. The first one takes about two minutes to set up.' },
+          { key: 'open', label: 'Not finished', warn: true, empty: 'Every talk is finished.' },
+        ]}
+      />
     </main>
   );
 }

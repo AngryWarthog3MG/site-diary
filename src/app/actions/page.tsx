@@ -30,10 +30,7 @@ export default async function ActionsPage({ searchParams }: { searchParams: Prom
     <main className="sheet">
       <p className="label"><BrandMark size={18} /> {current.project.name}</p>
       <h1 className="page-title">Action register</h1>
-      <p className="page-subtitle">
-        Every action on this job in one list — from hazard reports, inspections, audits, reviews and compliance
-        checks, and the ones raised by hand — overdue first. Give one to a person and their phone is told.
-      </p>
+      <p className="page-subtitle">Everything that has to be done on this job, from every part of the app, overdue first. Give one to a person and their phone is told.</p>
       <Register
         orgId={current.project.org.id}
         projectId={current.project_id}

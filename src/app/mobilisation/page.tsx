@@ -8,6 +8,7 @@ import { perthToday } from '@/lib/push/decide';
 import type { SetupItem } from '@/lib/setup/model';
 import type { TemplateModule } from '@/app/templates/templates-screen';
 import { MobilisationScreen } from './mobilisation-screen';
+import { How } from '@/components/how';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Mobilisation · Kooboolong IMS' };
@@ -43,11 +44,12 @@ export default async function MobilisationPage({ searchParams }: { searchParams:
       </Suspense>
       <p className="label"><BrandMark size={18} /> {current.project.name} · {current.project.code}</p>
       <h1 className="page-title">Mobilisation</h1>
-      <p className="page-subtitle">
+      <p className="page-subtitle">What this job needs before and while it runs. Tick things off as they land; mark what does not apply.</p>
+      <How>
         What this job needs to mobilise and run, stamped from the company&rsquo;s templates: the mobilisation items, hold points,
         submittals, method statements to have, consumables and their par levels, risks, the documents expected in
         each folder. Tick things off as they land; mark what does not apply. Nothing here is deleted.
-      </p>
+      </How>
       <MobilisationScreen
         projectId={current.project_id}
         tier={jobRow.tier}

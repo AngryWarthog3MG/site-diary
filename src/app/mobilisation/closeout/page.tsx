@@ -8,6 +8,7 @@ import { BrandMark } from '@/components/brand-mark';
 import type { SetupItem } from '@/lib/setup/model';
 import type { TemplateModule } from '@/app/templates/templates-screen';
 import { CloseoutScreen } from './closeout-screen';
+import { How } from '@/components/how';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Closeout review · Kooboolong IMS' };
@@ -40,12 +41,11 @@ export default async function CloseoutPage({ searchParams }: { searchParams: Pro
       </Suspense>
       <p className="label"><BrandMark size={18} /> {current.project.name} · {current.project.code}</p>
       <h1 className="page-title">Closeout review</h1>
-      <p className="page-subtitle">
-        What this job added itself — by hand, or read from its contract — that the company&rsquo;s templates never had.
+      <p className="page-subtitle">What this job added that the templates never had. Keep each one for every job after this, or leave it here.</p>
+      <How>What this job added itself — by hand, or read from its contract — that the company&rsquo;s templates never had.
         Decide each one: promote it into a module, reworded so it names no client and no site, or leave it as a one-off.
-        A promoted item reaches every job set up after this; it is never stamped back onto this one.
-        {' '}<Link href={`/mobilisation?project=${current.project_id}`}>Back to Mobilisation</Link>
-      </p>
+        A promoted item reaches every job set up after this; it is never stamped back onto this one.</How>
+      <p className="caption"><Link href={`/mobilisation?project=${current.project_id}`}>Back to Mobilisation</Link></p>
       <CloseoutScreen
         projectId={current.project_id}
         names={{ headContractor: (job.data?.principal_contractor as string | null) ?? null, projectName: current.project.name }}

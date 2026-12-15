@@ -12,6 +12,7 @@ import { peopleOnJob } from '@/lib/crew/inductions';
 import { monthLabel, nextMonth, prevMonth, readMonth, monthStart, monthEnd } from '@/lib/deliveries/model';
 import { FormsCalendar, type DoneOnDay } from './forms-calendar';
 import { loadJobPeople } from '@/lib/members/people';
+import { How } from '@/components/how';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Forms calendar · Kooboolong IMS' };
@@ -55,10 +56,11 @@ export default async function FormsCalendarPage({ searchParams }: { searchParams
       <p className="label"><BrandMark size={18} /> {current.project.name}</p>
       <OutboxStatus />
       <h1 className="page-title">Forms calendar</h1>
-      <p className="page-subtitle">
+      <p className="page-subtitle">Forms that are due, and the ones done this month.</p>
+      <How>
         Scheduled forms on the day they fall due, and the forms done this month on the day they were done. The next one is due
         an interval from when the last was done — a weekly inspection done late is next due a week from the doing.
-      </p>
+      </How>
       <nav className="chips" aria-label="Month" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', margin: '1rem 0 0.75rem', alignItems: 'center' }}>
         <Link href={at(prevMonth(month))} className="chip chip--link">‹ {monthLabel(prevMonth(month))}</Link>
         <span className="chip chip--on" aria-current="page">{monthLabel(month)}</span>

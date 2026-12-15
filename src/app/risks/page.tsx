@@ -35,11 +35,7 @@ export default async function RisksPage({ searchParams }: { searchParams: Promis
     <main className="sheet">
       <p className="label"><BrandMark size={18} /> {org.name}</p>
       <h1 className="page-title">Risk register</h1>
-      <p className="page-subtitle">
-        Each profile is one assessment — the company&rsquo;s, this job&rsquo;s, or an asset&rsquo;s. A risk on it is a task, a
-        hazard and what could go wrong, rated before controls, with the controls in place, and with the planned ones too.
-        A planned control is an action until it is in place.
-      </p>
+      <p className="page-subtitle">What could go wrong, how bad it would be, and what stands in the way. Each line is one assessment.</p>
       <RisksScreen
         orgId={org.id}
         projectId={current.project_id}

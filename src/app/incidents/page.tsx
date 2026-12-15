@@ -4,11 +4,13 @@ import { createClient } from '@/lib/supabase/server';
 import { requireUser, resolveProject, canReport } from '@/lib/auth';
 import { sees } from '@/lib/roles';
 import { BrandMark } from '@/components/brand-mark';
+import { Listing } from '@/components/listing';
+import type { ListRow } from '@/lib/listing';
 import { OutboxStatus } from '@/components/outbox-status';
-import { fmtDate, fmtPerthDate } from '@/lib/pdf/dates';
+import { fmtPerthDate } from '@/lib/pdf/dates';
 import { perthToday } from '@/lib/push/decide';
-import { KIND_LABEL, STATUS_LABEL, incidentRef, summarise, actionOverdue, type IncidentKind, type IncidentStatus } from '@/lib/incidents/model';
-import { controlState, summariseHazards, CONTROL_STATE_LABEL, type ControlFacts } from '@/lib/incidents/controls';
+import { KIND_LABEL, STATUS_LABEL, incidentRef, actionOverdue, type IncidentKind, type IncidentStatus } from '@/lib/incidents/model';
+import { controlState, CONTROL_STATE_LABEL, type ControlFacts } from '@/lib/incidents/controls';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Hazards & incidents · Kooboolong IMS' };
@@ -44,33 +46,34 @@ export default async function IncidentsPage({ searchParams }: { searchParams: Pr
   const today = perthToday();
   const open = rows.filter((r) => r.status !== 'closed').sort((a, b) => a.occurred_at.localeCompare(b.occurred_at));
   const closed = rows.filter((r) => r.status === 'closed');
-  const s = summarise(rows);
-  const overdue = rows.reduce((n, r) => n + r.incident_actions.filter((a) => actionOverdue(a, today)).length, 0);
-  const hz = summariseHazards(rows.map((r) => ({ kind: r.kind, status: r.status, critical_risk: r.critical_risk, controls: r.hazard_controls ?? [] })));
   const q = `?project=${current.project_id}`;
 
-  const card = (r: Row) => {
+  const list: ListRow[] = [...open, ...closed].map((r) => {
     const openActions = r.incident_actions.filter((a) => a.done_at == null).length;
     const late = r.incident_actions.filter((a) => actionOverdue(a, today)).length;
     const inv = Array.isArray(r.incident_investigations) ? r.incident_investigations[0] ?? null : r.incident_investigations ?? null;
     const invLate = inv?.status === 'open' && inv.due_on != null && inv.due_on < today;
-    const cs = r.kind === 'hazard' ? controlState(r.hazard_controls ?? []) : null;
+    const cs = r.kind === 'hazard' && r.status !== 'closed' ? controlState(r.hazard_controls ?? []) : null;
     const uncontrolled = cs === 'no_controls' || cs === 'control_pending';
-    return (
-      <Link key={r.id} href={`/incidents/${r.id}`} className={`prestart-row ${r.status === 'closed' ? 'prestart-row--done' : late > 0 || r.notifiable || (uncontrolled && r.critical_risk) ? 'prestart-row--open' : ''}`}>
-        <span>
-          <strong>{incidentRef(r.seq)}</strong> · {KIND_LABEL[r.kind]}{r.notifiable ? ' · NOTIFIABLE' : ''}{r.critical_risk && r.status !== 'closed' ? ' · CRITICAL' : ''}
-          <br />
-          <span className="caption">
-            {fmtPerthDate(r.occurred_at)}{r.location ? ` · ${r.location}` : ''} · {r.description.slice(0, 80)}{r.description.length > 80 ? '…' : ''}
-          </span>
-          <br />
-          <span className="caption">{STATUS_LABEL[r.status]}{cs && r.status !== 'closed' ? <> · <span className={uncontrolled ? 'vr-missing' : undefined}>{CONTROL_STATE_LABEL[cs]}</span></> : ''}{openActions > 0 ? ` · ${openActions} action${openActions === 1 ? '' : 's'} open` : ''}{late > 0 ? ` · ${late} overdue` : ''}{inv ? (inv.status === 'signed_off' ? ' · investigation signed off' : inv.status === 'finished' ? ' · investigation awaiting sign-off' : invLate ? ' · investigation OVERDUE' : ' · under investigation') : ''}</span>
-        </span>
-        <span>Open</span>
-      </Link>
-    );
-  };
+    const isOpen = r.status !== 'closed';
+    const flags = [r.notifiable ? 'NOTIFIABLE' : null, r.critical_risk && isOpen ? 'CRITICAL' : null].filter(Boolean).join(' · ');
+    const todo = isOpen ? [
+      late > 0 ? `${late} action${late === 1 ? '' : 's'} overdue` : openActions > 0 ? `${openActions} action${openActions === 1 ? '' : 's'} to do` : null,
+      invLate ? 'investigation overdue' : inv?.status === 'finished' ? 'investigation waiting on sign-off' : inv?.status === 'open' ? 'under investigation' : null,
+    ].filter(Boolean).join(' · ') : '';
+    return {
+      id: r.id, href: `/incidents/${r.id}`,
+      title: `${KIND_LABEL[r.kind]}${r.location ? ` — ${r.location}` : ''}`,
+      sub: [r.description.length > 90 ? `${r.description.slice(0, 90)}…` : r.description, `${incidentRef(r.seq)} · ${fmtPerthDate(r.occurred_at)}${flags ? ` · ${flags}` : ''}`],
+      alert: todo || null,
+      mark: !isOpen ? { tone: 'ok' as const, text: 'Closed' }
+        : late > 0 || invLate ? { tone: 'bad' as const, text: 'Overdue' }
+          : uncontrolled ? { tone: r.critical_risk ? 'bad' as const : 'warn' as const, text: CONTROL_STATE_LABEL[cs!] }
+            : { tone: r.notifiable ? 'warn' as const : 'none' as const, text: cs ? CONTROL_STATE_LABEL[cs] : STATUS_LABEL[r.status] },
+      lists: [isOpen ? 'open' : 'closed', ...(uncontrolled ? ['uncontrolled'] : []), ...(isOpen && (late > 0 || invLate) ? ['late'] : [])],
+      find: [r.injured_name, r.description].filter(Boolean).join(' '),
+    };
+  });
 
   return (
     <main className="sheet">
@@ -78,22 +81,26 @@ export default async function IncidentsPage({ searchParams }: { searchParams: Pr
       <h1 className="page-title">{ownOnly ? 'Your hazard reports' : <>Hazards &amp; incidents</>}</h1>
       <p className="page-subtitle">
         {ownOnly
-          ? 'See something unsafe or someone gets hurt? Report it here with a photo. Below are the reports you have made and where each one is up to.'
-          : 'Report it in a minute, on the phone, with photos. The report is frozen as the first account; what is learned goes on as updates, and corrective actions stay open until they are done.'}
+          ? 'See something unsafe, or someone hurt? Report it here with a photo. Your reports are below.'
+          : 'Report it in a minute, with photos. It stays open until it is fixed and every action is done.'}
       </p>
-      {canReport(current.role) && <Link className="button" href={`/incidents/new${q}`}>Report a hazard or incident</Link>}
-      {!ownOnly && canReport(current.role) && <p className="caption"><Link href={`/incidents/causes${q}`}>Hazard types, causes and factors</Link> — the company's lists.</p>}
       <OutboxStatus />
-      <section className="entries-summary" aria-label="Register summary" style={{ marginTop: '1rem' }}>
-        <div><p className="label">Open</p><p className="entries-summary__value mono">{s.open + s.investigating}</p></div>
-        {!ownOnly && <div><p className="label">Hazards uncontrolled</p><p className={`entries-summary__value mono${hz.uncontrolled > 0 ? ' vr-missing' : ''}`}>{hz.uncontrolled}{hz.criticalUncontrolled > 0 ? <span className="caption"> · {hz.criticalUncontrolled} critical</span> : null}</p></div>}
-        <div><p className="label">Actions overdue</p><p className={`entries-summary__value mono${overdue > 0 ? ' vr-missing' : ''}`}>{overdue}</p></div>
-        <div><p className="label">Closed</p><p className="entries-summary__value mono">{s.closed}</p></div>
-      </section>
-      <hr className="rule" />
-      <p className="label">Open</p>
-      {ownOnly && rows.length === 0 ? <p className="nil">You have not reported anything yet.</p> : open.length === 0 ? <p className="nil">Nothing open.</p> : open.map(card)}
-      {closed.length > 0 && (<><p className="label" style={{ marginTop: '1rem' }}>Closed</p>{closed.map(card)}</>)}
+      {canReport(current.role) && (
+        <div className="ls__bar">
+          <Link className="button" href={`/incidents/new${q}`}>Report a hazard or incident</Link>
+          {!ownOnly && <Link className="linklike" href={`/incidents/causes${q}`}>Edit the lists of causes</Link>}
+        </div>
+      )}
+      <Listing
+        rows={list}
+        find="Place, words or number"
+        tabs={[
+          { key: 'open', label: 'Open', empty: ownOnly && rows.length === 0 ? 'You have not reported anything yet.' : 'Nothing open.' },
+          ...(ownOnly ? [] : [{ key: 'uncontrolled', label: 'Hazards not controlled', warn: true, empty: 'Every open hazard has a control in place.' }]),
+          { key: 'late', label: 'Overdue', warn: true, empty: 'Nothing is overdue.' },
+          { key: 'closed', label: 'Closed', empty: 'Nothing closed yet.' },
+        ]}
+      />
     </main>
   );
 }

@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { Fold } from '@/components/fold';
 import { createClient } from '@/lib/supabase/client';
 import {
   FOLDERS, KIND_LABEL, OWNERS, PRIORITIES, TEMPLATE_KINDS, TIERS, TIER_LABEL, folderName,
@@ -122,8 +123,15 @@ export function MobilisationScreen({ projectId, tier, startOn, attached, modules
             <strong>{tier === 'light' ? 'Light tier' : 'Full tier'}</strong> · modules: {attached.map(moduleName).join(', ')}
             {startOn ? ` · starts ${fmt(startOn)}` : ' · no start date yet'}
           </p>
+          <div className="setup__progress">
+            <div className="setup__stat"><span className="setup__big mono">{summary.startGate.percent == null ? '—' : `${summary.startGate.percent}%`}</span><span className="caption">mobilisation done</span></div>
+            <div className="setup__stat"><span className={`setup__big mono${summary.priorityAOpen > 0 ? ' setup__big--bad' : ''}`}>{summary.priorityAOpen}</span><span className="caption">must-do items open</span></div>
+            <div className="setup__stat"><span className={`setup__big mono${summary.overdue > 0 ? ' setup__big--bad' : ''}`}>{summary.overdue}</span><span className="caption">overdue</span></div>
+            <div className="setup__stat"><span className={`setup__big mono${summary.documentGaps > 0 ? ' setup__big--bad' : ''}`}>{summary.documentGaps}</span><span className="caption">document gaps</span></div>
+          </div>
+          <Fold label="Start date, modules and closeout">
           <div className="setup__tools">
-            <label className="fieldcell"><span className="label">Start date (due dates count from it)</span>
+            <label className="fieldcell"><span className="label">Start date — due dates count from it</span>
               <span className="setup__inline"><input className="field field--sm" type="date" value={start} onChange={(e) => setStart(e.target.value)} />
                 <button type="button" className="quotebtn" disabled={busy != null || start === (startOn ?? '')} onClick={() => void saveStart()}>Save</button></span></label>
             {unattached.length > 0 && (
@@ -137,19 +145,15 @@ export function MobilisationScreen({ projectId, tier, startOn, attached, modules
                   <Link className="quotebtn" href={`/mobilisation/closeout?project=${projectId}`}>{toDecide > 0 ? `Review ${toDecide} of this job’s own items for the templates` : 'Closeout review — all decided'}</Link>
                 </span></label>
             )}
-            <label className="fieldcell"><span className="label">The library grew?</span>
+            <label className="fieldcell"><span className="label">Anything new in the templates</span>
               <span className="setup__inline">
-                <button type="button" className="quotebtn" disabled={busy != null} onClick={() => void stamp([], null)}>Re-stamp: add what is missing</button>
-                {tier === 'light' && <button type="button" className="quotebtn" disabled={busy != null} onClick={() => void stamp([], 'full')}>Raise to full tier</button>}
+                <button type="button" className="quotebtn" disabled={busy != null} onClick={() => void stamp([], null)}>Bring in what is missing</button>
+                {tier === 'light' && <button type="button" className="quotebtn" disabled={busy != null} onClick={() => void stamp([], 'full')}>Use the full list</button>}
               </span></label>
           </div>
-          <div className="setup__progress">
-            <div className="setup__stat"><span className="setup__big mono">{summary.startGate.percent == null ? '—' : `${summary.startGate.percent}%`}</span><span className="caption">mobilisation done</span></div>
-            <div className="setup__stat"><span className={`setup__big mono${summary.priorityAOpen > 0 ? ' setup__big--bad' : ''}`}>{summary.priorityAOpen}</span><span className="caption">priority A open</span></div>
-            <div className="setup__stat"><span className={`setup__big mono${summary.overdue > 0 ? ' setup__big--bad' : ''}`}>{summary.overdue}</span><span className="caption">overdue</span></div>
-            <div className="setup__stat"><span className={`setup__big mono${summary.documentGaps > 0 ? ' setup__big--bad' : ''}`}>{summary.documentGaps}</span><span className="caption">document gaps</span></div>
-          </div>
+          </Fold>
           {summary.startGate.byCategory.length > 0 && (
+            <Fold label="How far along, by category" count={summary.startGate.byCategory.length}>
             <ul className="plainlist setup__cats">
               {summary.startGate.byCategory.map((c) => (
                 <li key={c.category} className="setup__cat">
@@ -159,6 +163,7 @@ export function MobilisationScreen({ projectId, tier, startOn, attached, modules
                 </li>
               ))}
             </ul>
+            </Fold>
           )}
         </section>
       )}

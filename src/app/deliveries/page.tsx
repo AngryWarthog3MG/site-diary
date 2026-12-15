@@ -43,15 +43,12 @@ export default async function DeliveriesPage({ searchParams }: { searchParams: P
       <p className="label"><BrandMark size={18} /> {wholeCompany ? current.project.org.name : current.project.name}</p>
       <OutboxStatus />
       <h1 className="page-title">Deliveries calendar</h1>
-      <p className="page-subtitle">
-        Deliveries booked to arrive, day by day, and the material orders still waiting for a day. A delivery booked here shows on
-        the job’s home page on the day and on that day’s diary.
-      </p>
+      <p className="page-subtitle">What is booked to arrive, day by day. It shows on the home page and the diary on the day.</p>
       {office && (
-        <div className="photo-add-pair">
-          <Link className={`button ${wholeCompany ? 'button--quiet' : ''}`} href={at(month, false)}>This job</Link>
-          <Link className={`button ${wholeCompany ? '' : 'button--quiet'}`} href={at(month, true)}>Every job</Link>
-        </div>
+        <nav className="ls__tabs" aria-label="Whose deliveries">
+          <Link className={`ls__tab${wholeCompany ? '' : ' ls__tab--on'}`} href={at(month, false)}><b>This job</b><span>{current.project.code}</span></Link>
+          <Link className={`ls__tab${wholeCompany ? ' ls__tab--on' : ''}`} href={at(month, true)}><b>Every job</b><span>The whole company</span></Link>
+        </nav>
       )}
       <nav className="chips" aria-label="Month" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', margin: '1rem 0 0.75rem', alignItems: 'center' }}>
         <Link href={at(prevMonth(month))} className="chip chip--link">‹ {monthLabel(prevMonth(month))}</Link>

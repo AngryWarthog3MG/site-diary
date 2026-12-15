@@ -1,7 +1,9 @@
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { requireUser, resolveProject } from '@/lib/auth';
 import { sees, canAuthorEntries, canRunTalks } from '@/lib/roles';
+import { Sections } from '@/components/sections';
 import { BrandMark } from '@/components/brand-mark';
 import { perthToday } from '@/lib/push/decide';
 import { fmtDate } from '@/lib/pdf/dates';
@@ -59,12 +61,18 @@ export default async function ConstructionPage({ searchParams }: { searchParams:
     <main className="sheet">
       <p className="label"><BrandMark size={18} /> {current.project.name}</p>
       <h1 className="page-title">WHS plan &amp; excavations</h1>
-      <p className="page-subtitle">
-        The head contractor&rsquo;s plans you work to — or your own WHS management plan when you are principal contractor — the
-        services and trench record for every dig, and the white cards on the crew list.
-      </p>
+      <p className="page-subtitle">The plans you work to, the record for every dig, and who has a white card.</p>
 
       <OutboxStatus />
+      <Sections
+        label="Which part"
+        tabs={[
+          { key: 'plans', label: isPC ? 'WHS plan' : 'Plans we work to', note: isPC ? (plan ? `Version ${plan.version}` : 'Not written yet') : (proj?.principal_contractor as string | null) ?? 'Head contractor', warn: isPC && !plan },
+          { key: 'digs', label: 'Excavations', note: excavations.length === 0 ? 'None recorded' : `${excavations.length} recorded` },
+          { key: 'cards', label: 'White cards', note: crew.length === 0 ? 'No crew listed yet' : noCard.length ? `${noCard.length} not recorded` : 'All recorded', warn: noCard.length > 0 },
+        ]}
+      >
+      <div>
       {!isPC && (
         <HeadContractorSection
           projectId={current.project_id}
@@ -111,9 +119,9 @@ export default async function ConstructionPage({ searchParams }: { searchParams:
         )}
         {isPC && canAuthorEntries(current.role) && <WhsPlanForm projectId={current.project_id} current={plan} />}
       </section>
+      </div>
 
-      <section style={{ marginTop: '1.25rem' }}>
-        <hr className="rule" />
+      <section>
         <p className="label">Excavations — underground services and trenches</p>
         <p className="caption">
           Before digging: the services information, where it came from, and who located them (reg. 304). At 1.5 m or deeper:
@@ -151,8 +159,7 @@ export default async function ConstructionPage({ searchParams }: { searchParams:
         {canRunTalks(current.role) && <ExcavationForm projectId={current.project_id} today={today} />}
       </section>
 
-      <section style={{ marginTop: '1.25rem' }}>
-        <hr className="rule" />
+      <section>
         <p className="label">White cards</p>
         {crew.length === 0 ? (
           <p className="caption">No one on this job&rsquo;s crew list yet.</p>
@@ -161,10 +168,11 @@ export default async function ConstructionPage({ searchParams }: { searchParams:
         ) : (
           <p className="vr-missing" style={{ margin: '0.25rem 0 0' }}>
             No white card recorded for {noCard.join(', ')}. A worker may not be directed to carry out construction work without
-            one (reg. 317) — record it in the training matrix.
+            one (reg. 317). <Link href={`/training?project=${current.project_id}`}>Record it in the training matrix</Link>.
           </p>
         )}
       </section>
+      </Sections>
     </main>
   );
 }

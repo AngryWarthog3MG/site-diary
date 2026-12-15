@@ -6,7 +6,9 @@ import { createClient } from '@/lib/supabase/client';
 import { OWNERSHIP_LABEL, PLANT_KINDS, PLANT_KIND_LABEL, type Ownership, type PlantKind } from '@/lib/plant/checklist';
 import { BASIS_LABEL, INSPECTION_BASES, type InspectionBasis } from '@/lib/plant/inspections';
 import { plantRegister, type PlantRecord, type PlantRow } from '@/lib/registers/model';
-import { Field, Messages, PickBox, PrintBar, Verdict, blankToNull, readMonths, usePick, useSave } from './shared';
+import { Fold } from '@/components/fold';
+import { EditList, worstMark } from './edit-list';
+import { Field, Verdict, blankToNull, readMonths, useSave } from './shared';
 
 export interface Machine extends PlantRow { registration_kind: 'item' | 'design' | null }
 export interface Job { id: string; code: string; name: string }
@@ -47,9 +49,6 @@ export function PlantEditor({ orgId, projectId, jobs, today, userId, machines, r
   const jobsOf = (id: string) => new Set(links.filter((l) => l.plant_id === id && l.active).map((l) => l.project_id));
   const jobCodes = new Map(machines.map((m) => [m.id, [...jobsOf(m.id)].map((j) => codeOf.get(j)).filter((c): c is string => Boolean(c))]));
   const sorted = machines.slice().sort((a, b) => Number(b.active) - Number(a.active) || a.name.localeCompare(b.name));
-  const pick = usePick(sorted.map((m) => m.id));
-  const onThisJob = sorted.filter((m) => jobsOf(m.id).has(projectId)).map((m) => m.id);
-  const jobCode = jobs.find((j) => j.id === projectId)?.code;
 
   const edit = (m: Machine | null) => {
     setDraft(draftOf(m, m ? jobsOf(m.id) : new Set([projectId])));
@@ -94,65 +93,39 @@ export function PlantEditor({ orgId, projectId, jobs, today, userId, machines, r
     });
   }
 
+  const rowOf = (m: Machine) => plantRegister([{ ...m, active: true }], records, jobCodes, today).sections[0].rows[0];
+
   const form = (m: Machine | null) => (
-    <div className="regs__form">
+    <>
+      {m && (() => {
+        const row = rowOf(m);
+        return (
+          <div className="regs__facts">
+            <Verdict label="Registration" cell={row[4]} />
+            <Verdict label="Last inspection" cell={row[5]} />
+            <Verdict label="Next inspection" cell={row[6]} />
+          </div>
+        );
+      })()}
+      {m && <p className="regs__links"><Link className="linklike" href={`/plant/machine/${m.id}?project=${projectId}`}>Record an inspection or service</Link></p>}
       <div className="regs__fields">
         <Field label="Machine" wide><input className="field field--sm" value={draft.name} placeholder="1.8t Excavator" onChange={(e) => set('name', e.target.value)} /></Field>
         <Field label="Plant no. / rego"><input className="field field--sm" value={draft.plant_no} placeholder="KBS-01" onChange={(e) => set('plant_no', e.target.value)} /></Field>
-        <Field label="Make and model"><input className="field field--sm" value={draft.make_model} placeholder="Kubota U17" onChange={(e) => set('make_model', e.target.value)} /></Field>
-        <Field label="Kind">
+        <Field label="Type">
           <select className="field field--sm" value={draft.kind} onChange={(e) => set('kind', e.target.value as PlantKind)}>
             {PLANT_KINDS.map((k) => <option key={k} value={k}>{PLANT_KIND_LABEL[k]}</option>)}
           </select>
         </Field>
+        <Field label="Make and model"><input className="field field--sm" value={draft.make_model} placeholder="Kubota U17" onChange={(e) => set('make_model', e.target.value)} /></Field>
         <Field label="Owned or hired">
           <select className="field field--sm" value={draft.ownership} onChange={(e) => set('ownership', e.target.value as Ownership)}>
             {(Object.keys(OWNERSHIP_LABEL) as Ownership[]).map((o) => <option key={o} value={o}>{OWNERSHIP_LABEL[o]}</option>)}
           </select>
         </Field>
-        <Field label="Supplier / hire company"><input className="field field--sm" value={draft.supplier} onChange={(e) => set('supplier', e.target.value)} /></Field>
-        <Field label="In service">
-          <select className="field field--sm" value={draft.active ? 'yes' : 'no'} onChange={(e) => set('active', e.target.value === 'yes')}>
-            <option value="yes">In service</option>
-            <option value="no">Retired — kept for the record</option>
-          </select>
-        </Field>
+        <Field label={draft.ownership === 'own' ? 'Bought from' : 'Hired from'}><input className="field field--sm" value={draft.supplier} onChange={(e) => set('supplier', e.target.value)} /></Field>
       </div>
 
-      <p className="label regs__sub">Inspections</p>
-      <div className="regs__fields">
-        <Field label="Inspected on what basis">
-          <select className="field field--sm" value={draft.basis} onChange={(e) => set('basis', e.target.value as InspectionBasis | '')}>
-            <option value="">No schedule set</option>
-            {INSPECTION_BASES.map((b) => <option key={b} value={b}>{BASIS_LABEL[b]}</option>)}
-          </select>
-        </Field>
-        <Field label="Every (months)"><input className="field field--sm" inputMode="numeric" value={draft.interval} placeholder="12" onChange={(e) => set('interval', e.target.value)} /></Field>
-      </div>
-
-      <p className="label regs__sub">Registration</p>
-      <div className="regs__fields">
-        <Field label="Must this machine be registered?">
-          <select className="field field--sm" value={draft.regRequired ? 'yes' : 'no'} onChange={(e) => set('regRequired', e.target.value === 'yes')}>
-            <option value="no">No — most civil plant is not</option>
-            <option value="yes">Yes</option>
-          </select>
-        </Field>
-        {draft.regRequired && (
-          <>
-            <Field label="Registered as">
-              <select className="field field--sm" value={draft.regKind} onChange={(e) => set('regKind', e.target.value as 'item' | 'design')}>
-                <option value="item">An item of plant</option>
-                <option value="design">A plant design</option>
-              </select>
-            </Field>
-            <Field label="Registration no."><input className="field field--sm" value={draft.regNo} onChange={(e) => set('regNo', e.target.value)} /></Field>
-            <Field label="Expires"><input className="field field--sm" type="date" value={draft.regExpires} onChange={(e) => set('regExpires', e.target.value)} /></Field>
-          </>
-        )}
-      </div>
-
-      <p className="label regs__sub">On which jobs</p>
+      <p className="label regs__sub">Which jobs is it on?</p>
       <div className="regs__ticks">
         {jobs.map((j) => (
           <label key={j.id} className="regs__tick">
@@ -162,44 +135,60 @@ export function PlantEditor({ orgId, projectId, jobs, today, userId, machines, r
         ))}
       </div>
 
+      <Fold label="Inspections and registration">
+        <div className="regs__fields">
+          <Field label="Inspected how often">
+            <select className="field field--sm" value={draft.basis} onChange={(e) => set('basis', e.target.value as InspectionBasis | '')}>
+              <option value="">Not set</option>
+              {INSPECTION_BASES.map((b) => <option key={b} value={b}>{BASIS_LABEL[b]}</option>)}
+            </select>
+          </Field>
+          <Field label="Every how many months"><input className="field field--sm" inputMode="numeric" value={draft.interval} placeholder="12" onChange={(e) => set('interval', e.target.value)} /></Field>
+          <Field label="Must it be registered?">
+            <select className="field field--sm" value={draft.regRequired ? 'yes' : 'no'} onChange={(e) => set('regRequired', e.target.value === 'yes')}>
+              <option value="no">No — most civil plant is not</option>
+              <option value="yes">Yes</option>
+            </select>
+          </Field>
+          {draft.regRequired && (
+            <>
+              <Field label="Registered as">
+                <select className="field field--sm" value={draft.regKind} onChange={(e) => set('regKind', e.target.value as 'item' | 'design')}>
+                  <option value="item">An item of plant</option>
+                  <option value="design">A plant design</option>
+                </select>
+              </Field>
+              <Field label="Registration no."><input className="field field--sm" value={draft.regNo} onChange={(e) => set('regNo', e.target.value)} /></Field>
+              <Field label="Expires"><input className="field field--sm" type="date" value={draft.regExpires} onChange={(e) => set('regExpires', e.target.value)} /></Field>
+            </>
+          )}
+        </div>
+      </Fold>
+
+      {m && <label className="regs__tick regs__tick--out"><input type="checkbox" checked={!draft.active} onChange={(e) => set('active', !e.target.checked)} /><span>No longer in use — kept for the record</span></label>}
+
       <div className="regs__actions">
-        <button type="button" className="button" disabled={save.busy !== null} onClick={() => void commit(m)}>{save.busy ? 'Saving…' : m ? 'Save' : 'Add to the register'}</button>
+        <button type="button" className="button" disabled={save.busy !== null} onClick={() => void commit(m)}>{save.busy ? 'Saving…' : m ? 'Save' : 'Add it'}</button>
         <button type="button" className="linklike" onClick={() => setOpen(null)}>Cancel</button>
-        {m && <Link className="linklike" href={`/plant/machine/${m.id}?project=${projectId}`}>Record an inspection or maintenance</Link>}
       </div>
-    </div>
+    </>
   );
 
   return (
-    <div className="regs__list">
-      <Messages error={save.error} notice={save.notice} />
-      {sorted.length > 0 && <PrintBar pdf="/api/plant/register/pdf" projectId={projectId} pick={pick} all={sorted.map((m) => m.id)} onJob={onThisJob} jobCode={jobCode} />}
-      {sorted.length === 0 && <p className="nil">No plant on the register yet.</p>}
-      {sorted.map((m) => {
-        const row = plantRegister([{ ...m, active: true }], records, jobCodes, today).sections[0].rows[0];
-        return (
-          <div key={m.id} className={`item regs__row${m.active ? '' : ' regs__row--retired'}`}>
-            <div className="regs__head">
-              <PickBox id={m.id} pick={pick} label={m.name} />
-              <div className="regs__title">
-                <p className="regs__name">{m.name}{m.active ? '' : ' · retired'}</p>
-                <p className="caption regs__meta">{[m.plant_no ? `No. ${m.plant_no}` : 'No plant number', m.make_model, row[2].text, row[3].text, m.supplier].filter(Boolean).join(' · ')}</p>
-              </div>
-              {open !== m.id && <button type="button" className="button button--quiet regs__edit" onClick={() => edit(m)}>Edit</button>}
-            </div>
-            <div className="regs__facts">
-              <Verdict label="Registration" cell={row[4]} />
-              <Verdict label="Last inspection" cell={row[5]} />
-              <Verdict label="Next inspection" cell={row[6]} />
-              <Verdict label="On jobs" cell={row[7]} />
-            </div>
-            {open === m.id && form(m)}
-          </div>
-        );
+    <EditList
+      save={save} projectId={projectId} pdf="/api/plant/register/pdf" jobCode={jobs.find((j) => j.id === projectId)?.code}
+      addLabel="Add a machine" newLabel="A new machine" empty="No plant on the register yet."
+      openId={open} onOpen={(id) => (id == null ? setOpen(null) : edit(machines.find((m) => m.id === id) ?? null))}
+      panel={(id) => form(machines.find((m) => m.id === id) ?? null)}
+      rows={sorted.map((m) => {
+        const row = rowOf(m);
+        const mark = worstMark([{ label: 'Registration', cell: row[4] }, { label: 'Inspection', cell: row[6] }], 'No inspections set');
+        return {
+          id: m.id, title: m.name, active: m.active, here: jobsOf(m.id).has(projectId), attention: mark.tone === 'bad' || mark.tone === 'warn',
+          sub: [[m.plant_no, row[2].text, m.make_model, m.ownership === 'own' ? null : `${row[3].text}${m.supplier ? ` from ${m.supplier}` : ''}`].filter(Boolean).join(' · '), jobCodes.get(m.id)?.length ? `On ${jobCodes.get(m.id)!.slice().sort().join(', ')}` : 'Not on a job'],
+          mark: m.active ? mark : null,
+        };
       })}
-      {open === 'new'
-        ? <div className="item regs__row"><p className="regs__name">A new machine</p>{form(null)}</div>
-        : <button type="button" className="button button--quiet" onClick={() => edit(null)}>Add a machine</button>}
-    </div>
+    />
   );
 }

@@ -7,6 +7,7 @@ import { BrandMark } from '@/components/brand-mark';
 import { competencies } from '@/lib/training/model';
 import { loadTraining } from '@/lib/training/load';
 import { CoursesScreen } from './courses-screen';
+import { How } from '@/components/how';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Training courses · Kooboolong IMS' };
@@ -33,7 +34,10 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
     <main className="sheet sheet--wide">
       <p className="label"><BrandMark size={18} /> {org.name}</p>
       <h1 className="page-title">Training courses</h1>
-      <p className="page-subtitle">The company&rsquo;s catalogue: each course with its unit of competency, how long it runs, how long it stays current, who provides it, and the ticket it earns. A class is a session of one of these.</p>
+      <p className="page-subtitle">What the company teaches or sends people to, and the ticket each one gives.</p>
+      <How>
+        The company&rsquo;s catalogue: each course with its unit of competency, how long it runs, how long it stays current, who provides it, and the ticket it earns. A class is a session of one of these.
+      </How>
       <div className="photo-add-pair">
         <Link className="button button--quiet" href={`/training/classes${q}`}>Classes</Link>
         <Link className="button button--quiet" href={`/training${q}`}>Training matrix</Link>

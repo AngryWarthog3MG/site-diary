@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { Sections } from '@/components/sections';
 import { createClient } from '@/lib/supabase/client';
 import { fmtDate } from '@/lib/pdf/dates';
 import { draftFromEvent, draftGaps, hoursSince, noticeRef, sinceText, type NoticeForm } from '@/lib/notices/model';
@@ -85,8 +86,16 @@ export function NoticesScreen({ projectId, userId, events, notices, dismissed, n
     <div className="notices">
       {error && <p className="alert">{error}</p>}
 
+      <Sections
+        label="Which notices"
+        tabs={[
+          { key: 'inbox', label: 'To decide', note: inbox.length ? `${inbox.length} waiting` : 'Nothing waiting', warn: inbox.length > 0 },
+          { key: 'drafts', label: 'Drafts', note: drafts.length ? `${drafts.length} to send` : 'None', warn: drafts.length > 0 },
+          { key: 'sent', label: 'Sent', note: `${sent.length}` },
+        ]}
+      >
       <section>
-        <p className="label">Inbox · {inbox.length}</p>
+        <p className="label">Recorded on site, waiting for your decision</p>
         {inbox.length === 0 ? (
           <p className="claims-nil">Nothing waiting. Every instruction or event on a signed day has a notice or a decision.</p>
         ) : inbox.map((e) => {
@@ -117,7 +126,6 @@ export function NoticesScreen({ projectId, userId, events, notices, dismissed, n
         })}
       </section>
 
-      <hr className="rule" />
       <section>
         <p className="label">Drafts · {drafts.length}</p>
         {drafts.length === 0 ? <p className="caption">No notice is waiting to be sent.</p> : drafts.map((n) => (
@@ -125,9 +133,8 @@ export function NoticesScreen({ projectId, userId, events, notices, dismissed, n
         ))}
       </section>
 
-      {sent.length > 0 && (
-        <>
-          <hr className="rule" />
+      <div>
+        {sent.length === 0 ? <p className="caption">No notice has been sent yet.</p> : (
           <section>
             <p className="label">Sent and voided · {sent.length}</p>
             {sent.map((n) => (
@@ -138,8 +145,9 @@ export function NoticesScreen({ projectId, userId, events, notices, dismissed, n
               </article>
             ))}
           </section>
-        </>
-      )}
+        )}
+      </div>
+      </Sections>
     </div>
   );
 }

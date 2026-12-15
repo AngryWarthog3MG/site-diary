@@ -55,10 +55,7 @@ export default async function VariationsPage({
         <BrandMark size={18} /> {current.project.name}
       </p>
       <h1 className="page-title">Variation tracker</h1>
-      <p className="page-subtitle">
-        Every variation the diary has recorded, walked from raised to paid. Tap a stage to see what sits there;
-        tap a variation for the days behind it, its history, and to move it along.
-      </p>
+      <p className="page-subtitle">Every variation, from raised to paid. Press a stage to see what is there, or a variation to move it along.</p>
       <hr className="rule" />
       <MoneyLock state={money} next={`/variations?project=${current.project_id}`} />
       {loadError && <p className="notice gap">{loadError}</p>}

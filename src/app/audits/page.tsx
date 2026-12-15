@@ -1,9 +1,10 @@
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { requireUser, resolveProject } from '@/lib/auth';
 import { sees, canAuthorEntries } from '@/lib/roles';
 import { BrandMark } from '@/components/brand-mark';
+import { Listing } from '@/components/listing';
+import type { ListRow } from '@/lib/listing';
 import { perthToday } from '@/lib/push/decide';
 import { fmtDate } from '@/lib/pdf/dates';
 import { NewAuditForm, NewReviewForm } from './audit-forms';
@@ -37,58 +38,52 @@ export default async function AuditsPage({ searchParams }: { searchParams: Promi
   const isAdmin = current.role === 'admin';
   const sched = (schedules ?? []) as Array<{ id: string; project_id: string | null; kind: string; title: string }>;
 
+  const auditRows = (audits ?? []) as Array<{ id: string; project_id: string | null; audit_date: string; scope: string; auditor_name: string; status: string; issued_on: string | null; audit_findings: Array<{ id: string; kind: string; done_at: string | null; action: string | null }> }>;
+  const reviewRows = (reviews ?? []) as Array<{ id: string; project_id: string | null; held_on: string; attendees: string; status: string; issued_on: string | null; review_actions: Array<{ id: string; done_at: string | null }> }>;
+  const state = (draft: boolean, open: number): ListRow['mark'] => draft ? { tone: 'warn', text: 'Draft' } : open > 0 ? { tone: 'warn', text: `${open} action${open === 1 ? '' : 's'} to do` } : { tone: 'ok', text: 'Done' };
+  const list: ListRow[] = [
+    ...auditRows.map((a): ListRow => {
+      const open = a.audit_findings.filter((f) => f.action && !f.done_at).length;
+      const n = a.audit_findings.length;
+      return {
+        id: a.id, href: `/audits/audit/${a.id}${q}`, title: a.scope,
+        sub: [`${fmtDate(a.audit_date)} · ${a.auditor_name}${a.project_id ? '' : ' · whole company'}`, `${n} finding${n === 1 ? '' : 's'}`],
+        mark: state(a.status === 'draft', open), lists: ['audits', ...(a.status === 'draft' || open ? ['todo'] : [])], group: 'Internal audits',
+      };
+    }),
+    ...reviewRows.map((r): ListRow => {
+      const open = r.review_actions.filter((x) => !x.done_at).length;
+      const n = r.review_actions.length;
+      return {
+        id: r.id, href: `/audits/review/${r.id}${q}`, title: `Management review, ${fmtDate(r.held_on)}`,
+        sub: [`${r.attendees}${r.project_id ? '' : ' · whole company'}`, `${n} action${n === 1 ? '' : 's'}`],
+        mark: state(r.status === 'draft', open), lists: ['reviews', ...(r.status === 'draft' || open ? ['todo'] : [])], group: 'Management reviews',
+      };
+    }),
+  ];
+
   return (
     <main className="sheet">
       <p className="label"><BrandMark size={18} /> {current.project.name}</p>
       <h1 className="page-title">Audits and reviews</h1>
-      <p className="page-subtitle">
-        Each internal audit and management review, with what was found, what was decided, and every action until it is done.
-        Issuing one marks its schedule done on What&rsquo;s due.
-      </p>
-
-      <section style={{ marginTop: '1rem' }}>
-        <hr className="rule" />
-        <p className="label">Internal audits</p>
-        {(audits ?? []).length === 0 ? <p className="nil">No audits recorded.</p> : (
-          <div className="chemreg__list">
-            {((audits ?? []) as Array<{ id: string; project_id: string | null; audit_date: string; scope: string; auditor_name: string; status: string; issued_on: string | null; audit_findings: Array<{ id: string; kind: string; done_at: string | null; action: string | null }> }>).map((a) => {
-              const open = a.audit_findings.filter((f) => f.action && !f.done_at).length;
-              return (
-                <Link key={a.id} href={`/audits/audit/${a.id}${q}`} className={`prestart-row ${a.status === 'draft' || open > 0 ? '' : 'prestart-row--done'}`}>
-                  <span>
-                    <strong>{fmtDate(a.audit_date)}</strong> · {a.scope}{a.project_id ? '' : ' · whole company'}
-                    <br /><span className="caption">{a.status === 'draft' ? 'Draft report' : `Issued ${a.issued_on ? fmtDate(a.issued_on) : ''}`} · {a.auditor_name} · {a.audit_findings.length} finding{a.audit_findings.length === 1 ? '' : 's'}{open ? ` · ${open} action${open === 1 ? '' : 's'} open` : ''}</span>
-                  </span>
-                  <span className="chemreg__open">Open</span>
-                </Link>
-              );
-            })}
-          </div>
-        )}
-        {canWrite && <NewAuditForm orgId={org} projectId={current.project_id} today={perthToday()} isAdmin={isAdmin} schedules={sched.filter((s) => s.kind === 'internal_audit')} />}
-      </section>
-
-      <section style={{ marginTop: '1.25rem' }}>
-        <hr className="rule" />
-        <p className="label">Management reviews</p>
-        {(reviews ?? []).length === 0 ? <p className="nil">No reviews recorded.</p> : (
-          <div className="chemreg__list">
-            {((reviews ?? []) as Array<{ id: string; project_id: string | null; held_on: string; attendees: string; status: string; issued_on: string | null; review_actions: Array<{ id: string; done_at: string | null }> }>).map((r) => {
-              const open = r.review_actions.filter((x) => !x.done_at).length;
-              return (
-                <Link key={r.id} href={`/audits/review/${r.id}${q}`} className={`prestart-row ${r.status === 'draft' || open > 0 ? '' : 'prestart-row--done'}`}>
-                  <span>
-                    <strong>{fmtDate(r.held_on)}</strong> · {r.attendees}{r.project_id ? '' : ' · whole company'}
-                    <br /><span className="caption">{r.status === 'draft' ? 'Draft' : `Issued ${r.issued_on ? fmtDate(r.issued_on) : ''}`} · {r.review_actions.length} action{r.review_actions.length === 1 ? '' : 's'}{open ? `, ${open} open` : ''}</span>
-                  </span>
-                  <span className="chemreg__open">Open</span>
-                </Link>
-              );
-            })}
-          </div>
-        )}
-        {canWrite && <NewReviewForm orgId={org} projectId={current.project_id} today={perthToday()} isAdmin={isAdmin} schedules={sched.filter((s) => s.kind === 'management_review')} />}
-      </section>
+      <p className="page-subtitle">What was checked, what was found, and what still has to be done about it.</p>
+      <Listing
+        rows={list}
+        firstFilled
+        find="Subject, person or date"
+        tabs={[
+          { key: 'audits', label: 'Internal audits', empty: 'No audits recorded.' },
+          { key: 'reviews', label: 'Management reviews', empty: 'No reviews recorded.' },
+          { key: 'todo', label: 'Still to finish', empty: 'Every one is issued and its actions are done.' },
+        ]}
+      />
+      {canWrite && (
+        <section className="ls__group ls__adds">
+          <h2 className="label">Add one</h2>
+          <NewAuditForm orgId={org} projectId={current.project_id} today={perthToday()} isAdmin={isAdmin} schedules={sched.filter((s) => s.kind === 'internal_audit')} />
+          <NewReviewForm orgId={org} projectId={current.project_id} today={perthToday()} isAdmin={isAdmin} schedules={sched.filter((s) => s.kind === 'management_review')} />
+        </section>
+      )}
     </main>
   );
 }

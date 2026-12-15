@@ -37,10 +37,7 @@ export default async function AsbestosPage({ searchParams }: { searchParams: Pro
     <main className="sheet">
       <p className="label"><BrandMark size={18} /> {current.project.name}</p>
       <h1 className="page-title">Asbestos</h1>
-      <p className="page-subtitle">
-        The register for this workplace — usually the principal contractor&rsquo;s or the owner&rsquo;s, received and kept here —
-        its management plan, the crew briefed on it, and any removal.
-      </p>
+      <p className="page-subtitle">Where asbestos is or could be on this site, who has been told, and any removal.</p>
       <AsbestosScreen
         projectId={current.project_id}
         registers={registers}

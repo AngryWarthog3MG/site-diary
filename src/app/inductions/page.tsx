@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { requireUser, resolveProject, guardScreen, canRunTalks } from '@/lib/auth';
+import { Sections } from '@/components/sections';
 import { BrandMark } from '@/components/brand-mark';
 import { Fold } from '@/components/fold';
 import { perthToday } from '@/lib/push/decide';
@@ -62,7 +63,6 @@ export default async function InductionsPage({ searchParams }: { searchParams: P
     inducted: perJob.reduce((n, j) => n + j.inductions.length, 0),
     waiting: perJob.reduce((n, j) => n + j.waiting.length, 0),
   };
-  const q = `?project=${current.project_id}`;
 
   return (
     <main className="sheet sheet--wide">
@@ -72,17 +72,14 @@ export default async function InductionsPage({ searchParams }: { searchParams: P
         Two things: the company induction everyone does once, in the app, and the site induction each person has
         on each job.
       </p>
+      <Sections label="Which induction" tabs={[{ key: 'company', label: 'Company induction', note: 'Once each, in the app' }, { key: 'site', label: 'Site inductions', note: totals.waiting ? `${totals.waiting} not inducted` : 'Everyone inducted', warn: totals.waiting > 0 }]}>
       <CompanyInductionBlock orgId={org.id} orgName={org.name} data={company} />
+      <div>
       <h2 className="cind__title cind__title--site">Site inductions</h2>
       <p className="caption">
         Who has had the site induction on each job, and who has not. An induction is per job and by name — the
         crew prestart and the gate mark a sign-on from anyone not on a job’s list. Record one here or on the day.
       </p>
-      <div className="regs__facts docs__tiles">
-        <span className="regs__fact"><span className="regs__fact-label">Jobs</span><span className="regs__fact-text docs__big">{jobs.length}</span><span className="regs__fact-sub">{totals.people} people across them</span></span>
-        <span className="regs__fact"><span className="regs__fact-label">Inducted</span><span className="regs__fact-text docs__big">{totals.inducted}</span><span className="regs__fact-sub">inductions recorded</span></span>
-        <span className={`regs__fact${totals.waiting ? ' regs__fact--bad' : ''}`}><span className="regs__fact-label">Not inducted</span><span className="regs__fact-text docs__big">{totals.waiting}</span><span className="regs__fact-sub">on a job with none recorded · <Link href={`/staff${q}`}>All staff</Link></span></span>
-      </div>
       {perJob.length === 0 && <p className="nil">You are on no active job in {org.name}.</p>}
       {perJob.map(({ job, people, inductions, waiting }) => (
         <section key={job.id} className="indjob" aria-label={`${job.code} ${job.name}`}>
@@ -99,6 +96,8 @@ export default async function InductionsPage({ searchParams }: { searchParams: P
           </Fold>
         </section>
       ))}
+      </div>
+      </Sections>
     </main>
   );
 }

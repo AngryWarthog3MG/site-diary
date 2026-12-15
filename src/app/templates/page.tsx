@@ -6,6 +6,7 @@ import { requireUser, resolveProject, guardScreen } from '@/lib/auth';
 import { BrandMark } from '@/components/brand-mark';
 import type { TemplateItem } from '@/lib/templates/model';
 import { TemplatesScreen, type TemplateModule } from './templates-screen';
+import { How } from '@/components/how';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Templates · Kooboolong IMS' };
@@ -42,11 +43,12 @@ export default async function TemplatesPage({ searchParams }: { searchParams: Pr
       </Suspense>
       <p className="label"><BrandMark size={18} /> {current.project.org.name}</p>
       <h1 className="page-title">Templates</h1>
-      <p className="page-subtitle">
+      <p className="page-subtitle">What every new job starts with. Change it here and the next job set up gets it.</p>
+      <How>
         What every job of this company starts with: mobilisation items, hold points, submittals, method statements,
         consumables and their par levels, risks, expected documents and the twelve folders — by module. Core is every
         job; the rest are attached per job. Fill it here; a job set up from it inherits the lot.
-      </p>
+      </How>
       <TemplatesScreen orgId={orgId} projectId={current.project_id} modules={mods} items={rows} chosen={chosen} />
     </main>
   );

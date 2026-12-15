@@ -1,10 +1,11 @@
 import { HomeFoot } from '@/components/home-foot';
-import { Fold } from '@/components/fold';
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import { requireUser, resolveProject, canRunTalks, guardScreen } from '@/lib/auth';
 import { BrandMark } from '@/components/brand-mark';
+import { Listing } from '@/components/listing';
+import type { ListRow } from '@/lib/listing';
 import { fmtDate } from '@/lib/pdf/dates';
 import { perthToday } from '@/lib/push/decide';
 import { OutboxStatus } from '@/components/outbox-status';
@@ -45,6 +46,21 @@ export default async function PrestartListPage({
 
   const canRun = canRunTalks(current.role);
   const today = perthToday();
+  const list: ListRow[] = (rows ?? []).map((row) => {
+    const attendees = (row.prestart_attendees ?? []) as Array<{ fit_for_work: boolean }>;
+    const notFit = attendees.filter((a) => !a.fit_for_work).length;
+    const date = row.prestart_date as string;
+    const future = date > today;
+    const ready = !row.completed_at && attendees.length === 0 && date >= today;
+    return {
+      id: row.id as string, href: `/prestart/${row.id}`, title: date === today ? `Today, ${fmtDate(date)}` : fmtDate(date),
+      sub: [`Run by ${row.supervisor_name}`, attendees.length === 0 ? (future ? 'Prepared ahead' : 'Nobody has signed on yet') : `${attendees.length} signed on`],
+      alert: notFit > 0 ? `${notFit} not fit for work` : undefined,
+      mark: row.completed_at ? { tone: 'ok', text: 'Done' } : ready ? { tone: 'none', text: future ? `Ready for ${fmtDate(date).slice(0, 5)}` : 'Ready' } : { tone: 'warn', text: 'Not finished' },
+      // One made ready for today or later is waiting, not left undone.
+      lists: row.completed_at || ready ? ['all'] : ['all', 'open'],
+    };
+  });
 
   return (
     <main className="sheet">
@@ -55,17 +71,10 @@ export default async function PrestartListPage({
         <BrandMark size={18} /> {current.project.name}
       </p>
       <h1 className="page-title">Prestarts</h1>
-      <p className="page-subtitle">
-        Every morning before work starts: what is on, what could hurt someone, and who is
-        here and fit to work. The crew sign on the phone, and finishing it makes a one-page
-        PDF with everyone&rsquo;s signature.
-      </p>
+      <p className="page-subtitle">Every morning before work starts: what is on, what could hurt someone, and who is here. The crew sign on the phone.</p>
       {canRun && (
-        <Link className="button" href={`/prestart/new?project=${current.project_id}`}>
-          Start a prestart
-        </Link>
+        <div className="ls__bar"><Link className="button" href={`/prestart/new?project=${current.project_id}`}>Start a prestart</Link></div>
       )}
-      <hr className="rule" />
       {kept && /^\d{4}-\d{2}-\d{2}$/.test(kept) && (
         <p className="notice" style={{ marginBottom: '0.75rem' }}>
           Kept on this phone for {fmtDate(kept)} — no signal. It sends on its own when you are back in range.
@@ -80,72 +89,14 @@ export default async function PrestartListPage({
         </p>
       )}
 
-      {(rows ?? []).length === 0 && (
-        <p className="claims-nil">
-          No prestarts yet. The first one takes a couple of minutes — what is on today, the
-          hazards, tick the checks, then hand the phone around.
-        </p>
-      )}
-
-      <div className="talklist">
-        {(rows ?? []).slice(0, 5).map((row) => {
-          const attendees = (row.prestart_attendees ?? []) as Array<{ fit_for_work: boolean }>;
-          const notFit = attendees.filter((a) => !a.fit_for_work).length;
-          const isToday = row.prestart_date === today;
-          const isFuture = row.prestart_date > today;
-          const state = row.completed_at
-            ? { label: 'Done', cls: 'status-pill--signed' }
-            : attendees.length === 0 && (isFuture || isToday)
-              ? { label: isFuture ? `Ready for ${fmtDate(row.prestart_date).slice(0, 5)}` : 'Ready', cls: 'status-pill--ready' }
-              : { label: 'Not finished', cls: 'status-pill--resume' };
-          return (
-            <Link key={row.id} className="talkcard" href={`/prestart/${row.id}`}>
-              <div>
-                <p className="mono talkcard__date">{fmtDate(row.prestart_date)}</p>
-                <p className="talkcard__topic">Run by {row.supervisor_name}</p>
-                <p className="talkcard__meta">
-                  {attendees.length === 0 ? (isFuture ? 'prepared the night before' : 'nobody signed on yet') : `${attendees.length} signed on`}
-                  {notFit > 0 ? ` · ${notFit} not fit for work` : ''}
-                </p>
-              </div>
-              <span className={`status-pill ${state.cls}`}>{state.label}</span>
-            </Link>
-          );
-        })}
-        {(rows ?? []).length > 5 && (
-          <Fold label="Earlier prestarts" count={(rows ?? []).length - 5}>
-            {(rows ?? []).slice(5).map((row) => {
-          const attendees = (row.prestart_attendees ?? []) as Array<{ fit_for_work: boolean }>;
-          const notFit = attendees.filter((a) => !a.fit_for_work).length;
-          const isToday = row.prestart_date === today;
-          const isFuture = row.prestart_date > today;
-          const state = row.completed_at
-            ? { label: 'Done', cls: 'status-pill--signed' }
-            : attendees.length === 0 && (isFuture || isToday)
-              ? { label: isFuture ? `Ready for ${fmtDate(row.prestart_date).slice(0, 5)}` : 'Ready', cls: 'status-pill--ready' }
-              : { label: 'Not finished', cls: 'status-pill--resume' };
-          return (
-            <Link key={row.id} className="talkcard" href={`/prestart/${row.id}`}>
-              <div>
-                <p className="mono talkcard__date">{fmtDate(row.prestart_date)}</p>
-                <p className="talkcard__topic">Run by {row.supervisor_name}</p>
-                <p className="talkcard__meta">
-                  {attendees.length === 0 ? (isFuture ? 'prepared the night before' : 'nobody signed on yet') : `${attendees.length} signed on`}
-                  {notFit > 0 ? ` · ${notFit} not fit for work` : ''}
-                </p>
-              </div>
-              <span className={`status-pill ${state.cls}`}>{state.label}</span>
-            </Link>
-          );
-        })}
-          </Fold>
-        )}
-      </div>
-
-      <hr className="rule" />
-      <Link className="button button--quiet" href={`/?project=${current.project_id}`}>
-        Home
-      </Link>
+      <Listing
+        rows={list}
+        find="Date or name"
+        tabs={[
+          { key: 'all', label: 'All prestarts', empty: 'No prestarts yet. The first one takes a couple of minutes: what is on today, the hazards, the checks, then hand the phone around.' },
+          { key: 'open', label: 'Not finished', warn: true, empty: 'Every prestart is finished.' },
+        ]}
+      />
     </main>
   );
 }

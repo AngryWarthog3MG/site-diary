@@ -8,6 +8,7 @@ import { loadStaff, type LoginFacts } from '@/lib/staff/load';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { buildStaff, summarise, loginsOffTheList } from '@/lib/staff/model';
 import { StaffScreen } from './staff-screen';
+import { How } from '@/components/how';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Staff · Kooboolong IMS' };
@@ -53,17 +54,19 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
     <main className="sheet sheet--wide">
       <p className="label"><BrandMark size={18} /> {org.name}</p>
       <h1 className="page-title">Staff</h1>
-      <p className="page-subtitle">
+      <p className="page-subtitle">Everyone who works for {org.name}. Press a person for their jobs, tickets and login.</p>
+      <How>
         Everyone who works for {org.name}, in one place: their login and title, the jobs they are on, where they are
         inducted, their tickets, and who to call. Tick a job and they are on it — the crew list the diary, the prestart and
         the gate offer, and their login too.
-      </p>
-      <div className="regs__facts docs__tiles">
-        <span className="regs__fact"><span className="regs__fact-label">People</span><span className="regs__fact-text docs__big">{sum.people}</span><span className="regs__fact-sub">{sum.onAJob} on a job · {sum.noJob} on none</span></span>
-        <span className={`regs__fact${sum.expired ? ' regs__fact--bad' : ''}`}><span className="regs__fact-label">Tickets expired</span><span className="regs__fact-text docs__big">{sum.expired}</span><span className="regs__fact-sub">{sum.expiring} expiring within 30 days</span></span>
-        <span className={`regs__fact${sum.notInducted ? ' regs__fact--bad' : ''}`}><span className="regs__fact-label">Not inducted</span><span className="regs__fact-text docs__big">{sum.notInducted}</span><span className="regs__fact-sub">on a job with no induction recorded</span></span>
-        <span className={`regs__fact${sum.gaps ? ' regs__fact--bad' : ''}`}><span className="regs__fact-label">Missing for their role</span><span className="regs__fact-text docs__big">{sum.gaps}</span><span className="regs__fact-sub"><Link href={`/training/requirements${q}`}>What each role must hold</Link></span></span>
-      </div>
+      </How>
+      <dl className="ls__facts">
+        <div><dt>People</dt><dd>{sum.people}</dd></div>
+        <div><dt>On a job</dt><dd>{sum.onAJob}</dd></div>
+        <div><dt>Tickets expired</dt><dd className={sum.expired ? 'vr-missing' : undefined}>{sum.expired}</dd></div>
+        <div><dt>Not inducted</dt><dd className={sum.notInducted ? 'vr-missing' : undefined}>{sum.notInducted}</dd></div>
+        <div><dt><Link href={`/training/requirements${q}`}>Missing for their role</Link></dt><dd className={sum.gaps ? 'vr-missing' : undefined}>{sum.gaps}</dd></div>
+      </dl>
       <StaffScreen
         orgId={org.id} orgName={org.name} projectId={current.project_id} userId={userId} today={today}
         people={people} jobs={jobs} crewCounts={crewCounts} roles={roles}

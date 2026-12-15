@@ -41,11 +41,7 @@ export default async function DocumentsPage({
         <BrandMark size={18} /> {current.project.name}
       </p>
       <h1 className="page-title">Job documents</h1>
-      <p className="page-subtitle">
-        The spec, scope, contract, drawings register and safety plan. Upload them here once and
-        Ask can answer from them — &ldquo;what depth is the topsoil at the bus port&rdquo; comes back
-        with the clause and page. They are reference only; nothing here goes into a diary.
-      </p>
+      <p className="page-subtitle">The spec, scope, contract and drawings register. Upload them once and Ask answers from them, with the clause and page.</p>
       <hr className="rule" />
       <DocumentsManager projectId={current.project_id} userId={userId} initial={(data ?? []) as DocumentRow[]} />
     </main>

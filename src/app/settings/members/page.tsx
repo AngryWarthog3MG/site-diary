@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Sections } from '@/components/sections';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { requireUser, resolveProject, guardScreen, canRunTalks } from '@/lib/auth';
@@ -113,15 +114,12 @@ export default async function MembersPage({
           <div>
             <p className="label">{current.project.name}</p>
             <h1 className="page-title">Who is on this job</h1>
-            <p className="page-subtitle">
-              Who is on this job. Add someone with their email and a title; they sign in with that email. The title
-              says what they can do; the tick boxes under Access say which screens they see.
-            </p>
+            <p className="page-subtitle">Who is on this job, what they do, and which screens they see.</p>
           </div>
         </header>
 
-      <hr className="rule" />
-
+      <Sections label="Which part" tabs={[{ key: 'people', label: 'People', note: `${rows.length} on this job` }, { key: 'inductions', label: 'Site inductions', note: `${inductions.length} recorded` }]}>
+      <div>
       <MembersForm
         projectId={current.project_id}
         projectRef={projectRef}
@@ -130,8 +128,7 @@ export default async function MembersPage({
         codeEntered={aal.current === 'aal2'}
       />
       {canEdit && <AccessHistory events={history} />}
-
-      <hr className="rule" />
+      </div>
 
       <InductionsBlock
         projectId={current.project_id}
@@ -141,6 +138,7 @@ export default async function MembersPage({
         canRecord={canRunTalks(current.role)}
         today={perthToday()}
       />
+      </Sections>
 
       <hr className="rule" />
       <Link className="button button--quiet" href={`/settings?project=${current.project_id}`}>

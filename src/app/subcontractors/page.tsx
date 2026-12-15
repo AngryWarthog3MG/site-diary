@@ -1,9 +1,11 @@
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { requireUser, resolveProject } from '@/lib/auth';
 import { sees, canAuthorEntries } from '@/lib/roles';
 import { BrandMark } from '@/components/brand-mark';
+import { Listing } from '@/components/listing';
+import type { ListRow } from '@/lib/listing';
+import { fmtDate } from '@/lib/pdf/dates';
 import { perthToday } from '@/lib/push/decide';
 import { compliance, VERDICT_LABEL, DOC_LABEL, type DocFacts } from '@/lib/subcontractors/model';
 import { AddSubcontractor } from './add-subcontractor';
@@ -29,29 +31,36 @@ export default async function SubcontractorsPage({ searchParams }: { searchParam
   const today = perthToday();
   const canManage = canAuthorEntries(current.role);
   const q = `?project=${current.project_id}`;
-  const onJob = rows.filter((r) => r.active && r.project_subcontractors.some((p) => p.project_id === current.project_id));
-  const others = rows.filter((r) => !onJob.includes(r));
-  const card = (r: Row) => {
+  const list: ListRow[] = rows.map((r) => {
     const c = compliance(r.subcontractor_documents ?? [], today);
-    const tone = c.verdict === 'compliant' ? 'prestart-row--done' : c.verdict === 'expiring' ? '' : 'prestart-row--open';
-    const detail = [...c.lapsed.map((k) => `${DOC_LABEL[k]} lapsed`), ...c.missing.map((k) => `${DOC_LABEL[k]} missing`), ...c.expiring.map((e) => `${DOC_LABEL[e.kind]} expires ${e.expires_on.slice(8, 10)}/${e.expires_on.slice(5, 7)}`)].join(' · ');
-    return (
-      <Link key={r.id} href={`/subcontractors/${r.id}${q}`} className={`prestart-row ${r.active ? tone : 'prestart-row--done'}`}>
-        <span><strong>{r.name}</strong>{r.trade ? ` · ${r.trade}` : ''}{r.active ? '' : ' · retired'}<br /><span className={`caption${c.verdict === 'lapsed' || c.verdict === 'missing' || c.verdict === 'none_recorded' ? ' vr-missing' : ''}`}>{VERDICT_LABEL[c.verdict]}{detail ? ` — ${detail}` : ''}</span></span>
-        <span>Open</span>
-      </Link>
-    );
-  };
+    const here = r.active && r.project_subcontractors.some((p) => p.project_id === current.project_id);
+    const bad = c.verdict === 'lapsed' || c.verdict === 'missing' || c.verdict === 'none_recorded';
+    const detail = [...c.lapsed.map((k) => `${DOC_LABEL[k]} lapsed`), ...c.missing.map((k) => `${DOC_LABEL[k]} missing`), ...c.expiring.map((e) => `${DOC_LABEL[e.kind]} expires ${fmtDate(e.expires_on)}`)].join(' · ');
+    return {
+      id: r.id, href: `/subcontractors/${r.id}${q}`, title: r.name,
+      sub: [[r.trade, here ? 'on this job' : 'not on this job'].filter(Boolean).join(' · ')],
+      alert: r.active ? detail || null : null,
+      mark: !r.active ? { tone: 'none', text: 'Retired' } : { tone: bad ? 'bad' : c.verdict === 'expiring' ? 'warn' : 'ok', text: VERDICT_LABEL[c.verdict] },
+      lists: !r.active ? ['old'] : ['all', ...(here ? ['here'] : []), ...(c.verdict === 'compliant' ? [] : ['check'])],
+    };
+  });
   return (
     <main className="sheet">
       <p className="label"><BrandMark size={18} /> {current.project.org.name}</p>
       <h1 className="page-title">Subcontractors</h1>
-      <p className="page-subtitle">Each company once, with its insurances, SWMS and licences and their expiry dates. The register flags a company whose paperwork has lapsed when one of its people signs in, and the office is emailed before anything expires.</p>
+      <p className="page-subtitle">Each company once, with its insurances, SWMS and licences. The office is emailed before anything expires.</p>
       {canManage && <AddSubcontractor orgId={current.project.org.id} projectId={current.project_id} userId={userId} />}
-      <hr className="rule" />
-      <p className="label">On this job</p>
-      {onJob.length === 0 ? <p className="nil">No subcontractors engaged on this job yet — open one and engage it.</p> : onJob.map(card)}
-      {others.length > 0 && (<><p className="label" style={{ marginTop: '1rem' }}>Elsewhere in the company</p>{others.map(card)}</>)}
+      <Listing
+        rows={list}
+        firstFilled
+        find="Company or trade"
+        tabs={[
+          { key: 'here', label: 'On this job', empty: 'None on this job yet. Open one and put it on.' },
+          { key: 'check', label: 'Needs attention', warn: true, empty: 'Every company is up to date.' },
+          { key: 'all', label: 'All companies', empty: 'None recorded yet.' },
+          ...(rows.some((r) => !r.active) ? [{ key: 'old', label: 'Retired' }] : []),
+        ]}
+      />
     </main>
   );
 }

@@ -39,10 +39,7 @@ export default async function WateringPage({ searchParams }: { searchParams: Pro
       <p className="label"><BrandMark size={18} /> {current.project.name}</p>
       <OutboxStatus />
       <h1 className="page-title">Watering register</h1>
-      <p className="page-subtitle">
-        Each area, each day: how it was watered and for how many hours, any supplementary watering beside it, and the day’s
-        maximum temperature. Record a day from the phone; print the week.
-      </p>
+      <p className="page-subtitle">How each area was watered, for how long, and how hot it got. Record the day on the phone; print the week.</p>
       {week.areas.length === 0 && !office ? (
         <p className="notice">This job has no watering register. The office starts one by adding the areas that are watered.</p>
       ) : (

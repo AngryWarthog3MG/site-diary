@@ -7,6 +7,7 @@ import { requireUser, resolveProject, guardScreen, moneyState } from '@/lib/auth
 import { MoneyLock } from '@/components/money-lock';
 import type { CostKind, RateItem } from '@/lib/variations/costs';
 import { RatesScreen } from './rates-screen';
+import { How } from '@/components/how';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Rates · Kooboolong IMS' };
@@ -64,12 +65,13 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
       </Suspense>
       <p className="label"><BrandMark size={18} /> {current.project.org.name} · {current.project.name}</p>
       <h1 className="page-title">Rates</h1>
-      <p className="page-subtitle">
+      <p className="page-subtitle">What we charge, ex GST, for people, machines and materials. Variations are priced from here.</p>
+      <How>
         What we charge, ex GST: labour by the role worked, plant by the machine, and materials. A company rate applies on
         every job; a rate for this job replaces the company one of the same name here only — use it where the head
         contract’s schedule of rates differs. Variation build-ups price from this card, and a line keeps the rate it was
         added at, so changing a rate here never moves a variation already priced.
-      </p>
+      </How>
       <RatesScreen
         orgId={orgId}
         projectId={current.project_id}

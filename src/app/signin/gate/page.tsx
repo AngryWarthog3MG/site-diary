@@ -28,7 +28,7 @@ export default async function GatePage({ searchParams }: { searchParams: Promise
     <main className="sheet">
       <p className="label"><BrandMark size={18} /> {current.project.name}</p>
       <h1 className="page-title">Gate code</h1>
-      <p className="page-subtitle">A visitor scans the code on the gate sign and signs themselves in on their own phone — name, company, why they are here, a mobile, the site rules accepted, a signature. They land in the same register as your taps.</p>
+      <p className="page-subtitle">Print this sign for the gate. A visitor scans it and signs in on their own phone, into the same list as your crew.</p>
       <GateAdmin
         projectId={current.project_id} userId={userId}
         gate={gate ? { id: gate.id as string, token: gate.token as string, rules: (gate.rules as string | null) ?? DEFAULT_RULES, since: gate.created_at as string, svg: svg ?? '' } : null}

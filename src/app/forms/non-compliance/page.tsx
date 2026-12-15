@@ -10,6 +10,7 @@ import { perthToday } from '@/lib/push/decide';
 import { loadNonCompliances, namesFor } from '@/lib/forms/load';
 import { NcList } from '../nc-list';
 import { toNcView } from '../nc-view';
+import { How } from '@/components/how';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Non-compliance register · Kooboolong IMS' };
@@ -33,10 +34,10 @@ export default async function NonCompliancePage({ searchParams }: { searchParams
     <main className="sheet">
       <p className="label"><BrandMark size={18} /> {current.project.name}</p>
       <h1 className="page-title">Non-compliance register</h1>
-      <p className="page-subtitle">
-        Every failing answer on every completed form, as the form recorded it. The site resolves one with a note or raises it as an
-        action; the office removes one that was not a finding, with a reason. Nothing here is deleted. <Link href={`/forms${q}`}>Back to forms</Link>
-      </p>
+      <p className="page-subtitle">Everything that failed on a form, and what was done about it.</p>
+      <How>Every failing answer on every completed form, as the form recorded it. The site resolves one with a note or raises it as an
+        action; the office removes one that was not a finding, with a reason. Nothing here is deleted.</How>
+      <p className="caption"><Link href={`/forms${q}`}>Back to forms</Link></p>
       <OutboxStatus />
       <section className="item">
         <p className="label">Open · {open.length}</p>

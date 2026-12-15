@@ -7,6 +7,7 @@ import { createClient } from '@/lib/supabase/client';
 import * as outbox from '@/lib/outbox/store';
 import { runOrQueue } from '@/lib/outbox/sync';
 import { usePending } from '@/lib/outbox/use-pending';
+import { Sections } from '@/components/sections';
 import { fmtDate, fmtPerthDate } from '@/lib/pdf/dates';
 import {
   CONDITIONS, CONDITION_LABEL, SOURCE_TYPES, SOURCE_LABEL, MONITORING_KINDS, MONITORING_LABEL, OUTCOME_LABEL,
@@ -74,35 +75,19 @@ export function EnvironmentScreen(props: Props) {
       {error && <p className="alert" role="alert">{error}</p>}
       {notice && <p className="notice">{notice}</p>}
 
-      <nav className="chips" aria-label="Sections" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', margin: '1rem 0' }}>
-        <a className="chip chip--link" href="#rain">After rain</a>
-        <a className="chip chip--link" href="#aspects">Aspects</a>
-        <a className="chip chip--link" href="#legal">Legal register</a>
-        <a className="chip chip--link" href="#evaluations">Compliance</a>
-        <a className="chip chip--link" href="#monitoring">Monitoring</a>
-        <a className="chip chip--link" href="#job">Deadlines</a>
-      </nav>
-
-      <div className="claims-summary" aria-label="At a glance">
-        <div className={`claims-tile${applying.length === 0 ? ' claims-tile--amber' : ''}`}>
-          <span className="label">Aspects on this job</span>
-          <strong>{applying.length}</strong>
-          <span>{applying.length === 0 ? 'none identified yet' : `${significantHere.length} significant`}</span>
-        </div>
-        <div className="claims-tile">
-          <span className="label">Legal register</span>
-          <strong>{legal.filter((o) => o.active).length}</strong>
-          <span>obligations in force</span>
-        </div>
-        <div className={`claims-tile${rainPrompts.length ? ' claims-tile--amber' : ''}`}>
-          <span className="label">After-rain checks</span>
-          <strong>{rainPrompts.length}</strong>
-          <span>{rainPrompts.length ? 'waiting' : 'none waiting'}</span>
-        </div>
-      </div>
-
+      <Sections
+        label="Which part"
+        tabs={[
+          { key: 'rain', label: 'After rain', note: rainPrompts.length ? `${rainPrompts.length} check${rainPrompts.length === 1 ? '' : 's'} waiting` : 'None waiting', warn: rainPrompts.length > 0 },
+          { key: 'aspects', label: 'What we could harm', note: applying.length === 0 ? 'None named yet' : `${applying.length} here, ${significantHere.length} significant`, warn: applying.length === 0 },
+          { key: 'legal', label: 'Rules that apply', note: `${legal.filter((o) => o.active).length} in force` },
+          { key: 'evaluations', label: 'Are we complying', note: `${evaluations.length} check${evaluations.length === 1 ? '' : 's'}` },
+          { key: 'monitoring', label: 'Readings', note: 'Dust, noise, water' },
+          { key: 'job', label: 'Deadlines', note: 'For an incident' },
+        ]}
+      >
       {/* ------------------------------------------------------------ rain */}
-      <section id="rain" style={{ marginTop: '1.5rem' }}>
+      <section id="env-rain">
         <p className="label">After heavy rain</p>
         {settings.env_rain_inspection_mm == null ? (
           <p className="caption">No rain trigger is set for this job.</p>
@@ -120,8 +105,7 @@ export function EnvironmentScreen(props: Props) {
       </section>
 
       {/* ------------------------------------------------------------ aspects */}
-      <hr className="rule" />
-      <section id="aspects">
+      <section id="env-aspects">
         <p className="label">Environmental aspects and impacts — ISO 14001 cl. 6.1.2</p>
         <div className="item" style={{ marginBottom: '0.75rem' }}>
           <p className="label">Significance criteria{criteria ? ` · version ${criteria.version}` : ''}</p>
@@ -213,8 +197,7 @@ export function EnvironmentScreen(props: Props) {
       </section>
 
       {/* ------------------------------------------------------------ legal */}
-      <hr className="rule" />
-      <section id="legal">
+      <section id="env-legal">
         <p className="label">Legal register — ISO 14001 cl. 6.1.3</p>
         {legal.length === 0 ? <p className="nil">No compliance obligations recorded yet.</p> : (
           <div className="itp__points">
@@ -282,8 +265,7 @@ export function EnvironmentScreen(props: Props) {
       </section>
 
       {/* ------------------------------------------------------------ evaluations */}
-      <hr className="rule" />
-      <section id="evaluations">
+      <section id="env-evaluations">
         <p className="label">Evaluations of compliance — ISO 14001 cl. 9.1.2</p>
         {evaluations.length === 0 ? <p className="nil">None yet.</p> : (
           <ul className="gaplist">
@@ -324,8 +306,7 @@ export function EnvironmentScreen(props: Props) {
       </section>
 
       {/* ------------------------------------------------------------ monitoring */}
-      <hr className="rule" />
-      <section id="monitoring">
+      <section id="env-monitoring">
         <p className="label">Monitoring — ISO 14001 cl. 9.1.1</p>
         {pendingMon.length > 0 && (
           <ul className="gaplist">
@@ -413,8 +394,7 @@ export function EnvironmentScreen(props: Props) {
       </section>
 
       {/* ------------------------------------------------------------ job settings */}
-      <hr className="rule" />
-      <section id="job">
+      <section id="env-job">
         <p className="label">Environmental incident deadlines on this job</p>
         <p className="caption">
           As a subcontractor these come from the head contractor &mdash; their environmental management plan or the subcontract.
@@ -439,6 +419,7 @@ export function EnvironmentScreen(props: Props) {
           </>
         )}
       </section>
+      </Sections>
     </>
   );
 }

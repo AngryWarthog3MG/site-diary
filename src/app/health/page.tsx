@@ -5,6 +5,7 @@ import { sees, canAuthorEntries } from '@/lib/roles';
 import { BrandMark } from '@/components/brand-mark';
 import { perthToday } from '@/lib/push/decide';
 import { HealthScreen, type Program, type HealthRecord, type Keeper, type LeadNotice } from './health-screen';
+import { How } from '@/components/how';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Health monitoring · Kooboolong IMS' };
@@ -45,11 +46,12 @@ export default async function HealthPage({ searchParams }: { searchParams: Promi
     <main className="sheet">
       <p className="label"><BrandMark size={18} /> {current.project.org.name}</p>
       <h1 className="page-title">Health monitoring</h1>
-      <p className="page-subtitle">
+      <p className="page-subtitle">Confidential. Only the named record keepers can read a monitoring report.</p>
+      <How>
         Confidential. Only the named health record keepers can read a monitoring report. It applies where a worker handles a
         Schedule 14 chemical, where a risk assessment shows a significant risk to health, for lead risk work, and for asbestos
         — not to all chemical work.
-      </p>
+      </How>
       <HealthScreen
         orgId={org}
         projectId={current.project_id}

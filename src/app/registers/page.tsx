@@ -4,7 +4,7 @@ import { requireUser, resolveProject, guardScreen } from '@/lib/auth';
 import { BrandMark } from '@/components/brand-mark';
 import { perthToday } from '@/lib/push/decide';
 import { readKind } from '@/lib/registers/kinds';
-import { calibrationRegister, chemicalsRegister, plantRegister, type CalibrationRow, type ChemLine, type EquipmentRow, type PlantRecord } from '@/lib/registers/model';
+import type { CalibrationRow, EquipmentRow, PlantRecord } from '@/lib/registers/model';
 import type { SdsFacts } from '@/lib/chemicals/model';
 import { RegistersScreen } from './registers-screen';
 import { PlantEditor, type Job, type Machine, type PlantLink } from './plant-editor';
@@ -37,7 +37,6 @@ export default async function RegistersPage({ searchParams }: { searchParams: Pr
     .map((m) => ({ id: m.project.id, code: m.project.code, name: m.project.name }))
     .sort((a, b) => a.code.localeCompare(b.code));
 
-  let summary: string[] = [];
   let body: React.ReactNode = null;
 
   if (kind === 'plant') {
@@ -54,10 +53,6 @@ export default async function RegistersPage({ searchParams }: { searchParams: Pr
     const machines = (plant ?? []) as Machine[];
     const recs = ((records ?? []) as unknown) as PlantRecord[];
     const lk = (links ?? []) as PlantLink[];
-    const codeOf = new Map(jobs.map((j) => [j.id, j.code]));
-    const jobsByPlant = new Map<string, string[]>();
-    for (const l of lk) if (l.active && codeOf.has(l.project_id)) jobsByPlant.set(l.plant_id, [...(jobsByPlant.get(l.plant_id) ?? []), codeOf.get(l.project_id)!]);
-    summary = plantRegister(machines, recs, jobsByPlant, today).summary;
     body = <PlantEditor orgId={org.id} projectId={current.project_id} jobs={jobs} today={today} userId={userId} machines={machines} records={recs} links={lk} />;
   } else if (kind === 'chemicals') {
     const [{ data: products, error }, { data: links }] = await Promise.all([
@@ -70,12 +65,6 @@ export default async function RegistersPage({ searchParams }: { searchParams: Pr
     const list: Product[] = ((products ?? []) as Array<Omit<Product, 'sheets' | 'hazard_classes'> & { hazard_classes: string[] | null; chemical_sds: SdsFacts[] | null }>)
       .map(({ chemical_sds, hazard_classes, ...p }) => ({ ...p, hazard_classes: hazard_classes ?? [], sheets: chemical_sds ?? [] }));
     const onSite = (links ?? []) as OnSite[];
-    const here = new Map(onSite.filter((l) => l.active).map((l) => [l.product_id, l]));
-    const line = (p: Product): ChemLine => ({
-      name: p.name, manufacturer: p.manufacturer, product_code: p.product_code, hazardClasses: p.hazard_classes, dgClass: p.dg_class, usedFor: p.used_for,
-      location: here.get(p.id)?.location ?? null, quantity: here.get(p.id)?.quantity ?? null, sheets: p.sheets,
-    });
-    summary = chemicalsRegister(list.filter((p) => here.has(p.id)).map(line), list.filter((p) => !here.has(p.id) && p.active).map(line), today).summary;
     body = <ChemicalsEditor orgId={org.id} projectId={current.project_id} jobLabel={`${current.project.code} · ${current.project.name}`} today={today} userId={userId} products={list} onSite={onSite} />;
   } else {
     const { data, error } = await supabase.from('measuring_equipment')
@@ -84,7 +73,6 @@ export default async function RegistersPage({ searchParams }: { searchParams: Pr
     if (error) throw new Error(`Could not read the calibration register: ${error.message}`);
     const equipment: EquipmentRow[] = ((data ?? []) as Array<Omit<EquipmentRow, 'calibrations'> & { equipment_calibrations: CalibrationRow[] | null }>)
       .map(({ equipment_calibrations, ...e }) => ({ ...e, calibrations: equipment_calibrations ?? [] }));
-    summary = calibrationRegister(equipment, today).summary;
     body = <CalibrationEditor orgId={org.id} projectId={current.project_id} today={today} userId={userId} equipment={equipment} />;
   }
 
@@ -93,10 +81,9 @@ export default async function RegistersPage({ searchParams }: { searchParams: Pr
       <p className="label"><BrandMark size={18} /> {org.name}</p>
       <h1 className="page-title">All registers</h1>
       <p className="page-subtitle">
-        The company&rsquo;s registers on one page. Pick one, tap Edit on a line, save. What you change here is the record
-        itself, so Plant, Chemicals, Quality, the diary and the printed registers all read it at once.
+        Press a line to see it or change it. A change here shows everywhere in the app.
       </p>
-      <RegistersScreen kind={kind} projectId={current.project_id} summary={summary}>
+      <RegistersScreen kind={kind} projectId={current.project_id}>
         {body}
       </RegistersScreen>
     </main>

@@ -524,6 +524,12 @@ improvising; the register once shipped dead because a live smoke test was skippe
   voiding; NEVER sent by the app) and `site_event_triage` (a decision that no notice is needed, with its reason).
   `model.ts`: `hoursSince` from the time said or knock-off, `draftFromEvent` (the words verbatim, nothing invented).
   `/notices` is screen `notices`, pm/admin only. The prompt must never tidy `said_text`. Suite 37
+- The shared shape of a screen (README R203): a list is `Listing` (`src/components/listing.tsx`, rows built by the page, pure
+  half `src/lib/listing.ts`, node-tested) — lists with counts, finder, one pressable line, ONE mark (red wrong or late, amber
+  soon or unfinished, green right, grey says nothing: never green for "nothing recorded"); `whole` where the screen is itself
+  the print (chemicals). A page of several jobs is `Sections` (`src/components/sections.tsx`): one child per tab, ALWAYS
+  there (a missing child shifts every tab after it), all kept mounted, all printed. The rules behind a page go in `How`
+  (`src/components/how.tsx`), the introduction is a sentence or two. A new screen uses these; classes are `.ls__*`
 - Less on the screen (README R101): one big action per screen; summary first, fields on Edit (review cards fold);
   long lists behind `<Fold label count [phoneOnly]>` (`src/components/fold.tsx`) — named and counted, open on a desk
   when phone-only; subtitles clamp to two lines on a phone with "more" (`src/components/read-more.tsx`); one Home at

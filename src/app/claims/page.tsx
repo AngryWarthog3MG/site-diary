@@ -6,6 +6,7 @@ import { requireUser, resolveProject, moneyState } from '@/lib/auth';
 import { MoneyLock } from '@/components/money-lock';
 import { sees, canManageRegisters } from '@/lib/roles';
 import { loadClaimsData, type ClaimsData } from '@/lib/claims/load';
+import { Sections } from '@/components/sections';
 import { BrandMark } from '@/components/brand-mark';
 import { fmtDate } from '@/lib/pdf/dates';
 import { RegisterSection } from './register-section';
@@ -94,26 +95,6 @@ export default async function ClaimsPage({
         Every delay, variation and daywork across the whole job, each line traced to the day it came from.
       </p>
 
-      {data && (
-        <div className="claims-summary" aria-label="At a glance">
-          <div className="claims-tile">
-            <span className="label">Time lost</span>
-            <strong>{data.delays.totalHours}h</strong>
-            <span>{data.delays.rows.length} event{data.delays.rows.length === 1 ? '' : 's'}{data.delays.manHoursLost ? ` · ${data.delays.manHoursLost} man-hours` : ''}</span>
-          </div>
-          <div className={`claims-tile${data.variations.summary.notSubmitted.count > 0 ? ' claims-tile--amber' : ''}`}>
-            <span className="label">Variations</span>
-            <strong>{data.variations.register.length}</strong>
-            <span>{data.variations.summary.notSubmitted.count === 0 ? 'all submitted' : `${data.variations.summary.notSubmitted.count} not yet submitted${data.seesMoney ? ` · ${money(data.variations.summary.notSubmitted.value)}` : ''}`}</span>
-          </div>
-          <div className={`claims-tile${data.dayworks.missingDockets > 0 ? ' claims-tile--amber' : ''}`}>
-            <span className="label">Dayworks</span>
-            <strong>{dwCosting ? (dwCosting.totals.costed ? fmtMoney(dwCosting.totals.amount) : '—') : `${data.dayworks.totalHours}h`}</strong>
-            <span>{dwCosting ? `${data.dayworks.totalHours}h · ${dwCosting.totals.costed} of ${data.dayworks.rows.length} costed${dwCosting.totals.excluded ? ` · ${dwCosting.totals.excluded} left out` : ''}${dwCosting.totals.plantNotCosted ? ` · ${dwCosting.totals.plantNotCosted} with plant not costed` : ''}` : `${data.dayworks.rows.length} item${data.dayworks.rows.length === 1 ? '' : 's'}`}{data.dayworks.missingDockets > 0 ? ` · ${data.dayworks.missingDockets} without a docket` : ' · all docketed'}</span>
-          </div>
-        </div>
-      )}
-
       <div className="claims-actions">
         <DraftClaimButton projectId={current.project_id} />
         <a className="button button--quiet" href={`/api/reports/claims?project=${current.project_id}`} download>
@@ -126,7 +107,14 @@ export default async function ClaimsPage({
       {loadError && <p className="notice gap">{loadError}</p>}
 
       {data && (
-        <>
+        <Sections
+          label="Which claims"
+          tabs={[
+            { key: 'time', label: 'Time lost', note: `${data.delays.totalHours} h over ${data.delays.rows.length} event${data.delays.rows.length === 1 ? '' : 's'}` },
+            { key: 'variations', label: 'Variations', note: data.variations.summary.notSubmitted.count === 0 ? `${data.variations.register.length}, all submitted` : `${data.variations.register.length}, ${data.variations.summary.notSubmitted.count} not submitted${data.seesMoney ? ` · ${money(data.variations.summary.notSubmitted.value)}` : ''}`, warn: data.variations.summary.notSubmitted.count > 0 },
+            { key: 'dayworks', label: 'Dayworks', note: [dwCosting?.totals.costed ? fmtMoney(dwCosting.totals.amount) : `${data.dayworks.totalHours} h`, data.dayworks.missingDockets > 0 ? `${data.dayworks.missingDockets} without a docket` : null].filter(Boolean).join(' · '), warn: data.dayworks.missingDockets > 0 },
+          ]}
+        >
           <section>
             <div className="claims-head">
               <div>
@@ -180,11 +168,7 @@ export default async function ClaimsPage({
             )}
           </section>
 
-          <hr className="rule" />
-
-          <RegisterSection data={data} userId={userId} canManage={canManageRegisters(current.role)} />
-
-          <hr className="rule" />
+          <div><RegisterSection data={data} userId={userId} canManage={canManageRegisters(current.role)} /></div>
 
           <section>
             <div className="claims-head">
@@ -251,13 +235,9 @@ export default async function ClaimsPage({
               </>
             )}
           </section>
-        </>
+        </Sections>
       )}
 
-      <hr className="rule" />
-      <Link className="button button--quiet" href={`/?project=${current.project_id}`}>
-        Home
-      </Link>
     </main>
   );
 }

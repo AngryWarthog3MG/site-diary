@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { requireUser, resolveProject } from '@/lib/auth';
 import { sees } from '@/lib/roles';
+import { Sections } from '@/components/sections';
 import { BrandMark } from '@/components/brand-mark';
 import { fmtDate } from '@/lib/pdf/dates';
 import { perthToday } from '@/lib/push/decide';
@@ -24,21 +25,32 @@ export default async function SafetyPage({ searchParams }: { searchParams: Promi
   const supabase = await createClient();
   const d = await loadSafety(supabase, current.project_id, current.project.org.id, perthToday());
   const q = `?project=${current.project_id}`;
-  const tile = (label: string, value: string | number, tone?: 'bad' | 'ok', href?: string) => (
-    <div className={`safety__tile${tone === 'bad' ? ' safety__tile--bad' : tone === 'ok' ? ' safety__tile--ok' : ''}`}>
-      <p className="label">{label}</p>
-      <p className="entries-summary__value mono">{value}</p>
-      {href && <Link className="caption" href={`${href}${q}`}>Open</Link>}
-    </div>
-  );
+  const tile = (label: string, value: string | number, tone?: 'bad' | 'ok', href?: string) => {
+    const cls = `safety__tile${tone === 'bad' ? ' safety__tile--bad' : tone === 'ok' ? ' safety__tile--ok' : ''}`;
+    const body = <><p className="label">{label}</p><p className="entries-summary__value mono">{value}</p></>;
+    return href ? <Link className={cls} href={`${href}${q}`}>{body}</Link> : <div className={cls}>{body}</div>;
+  };
+  // An overdue risk control is already in the action register, so it is not added again.
+  const late = d.actions.overdue + d.risks.reviewsOverdue + d.forms.overdue;
+  const papers = d.tickets.expired.length + d.subcontractors.length + d.swms.length + d.documents.length;
   const maxMonth = Math.max(1, ...d.incidents.months.map((m) => m.total));
   return (
     <main className="sheet sheet--wide">
       <p className="label"><BrandMark size={18} /> {current.project.name}</p>
       <h1 className="page-title">Safety dashboard</h1>
-      <p className="page-subtitle">Every number here is read from the record, today. Nothing is typed in. <a href={`/api/safety/pdf?project=${current.project_id}`} target="_blank" rel="noopener">Monthly safety report (PDF)</a></p>
+      <p className="page-subtitle">How the job is going on safety, read from the record today. Press a number to open what is behind it.</p>
+      <div className="ls__bar"><a className="button button--quiet" href={`/api/safety/pdf?project=${current.project_id}`} target="_blank" rel="noopener">Monthly safety report (PDF)</a></div>
 
-      <p className="label">Today</p>
+      <Sections
+        label="Which part"
+        tabs={[
+          { key: 'today', label: 'Today', note: `${d.onSiteNow} on site` },
+          { key: 'todo', label: 'To do', note: late > 0 ? `${late} overdue` : 'Nothing overdue', warn: late > 0 },
+          { key: 'injuries', label: 'Injuries', note: 'Last 12 months' },
+          { key: 'paperwork', label: 'Paperwork', note: papers > 0 ? `${papers} to chase` : 'Nothing to chase', warn: papers > 0 },
+        ]}
+      >
+      <div>
       <div className="safety__tiles">
         {tile('On site now', d.onSiteNow, undefined, '/signin')}
         {tile('Prestart', d.prestartToday === 'done' ? 'Done' : d.prestartToday === 'open' ? 'Open' : 'None', d.prestartToday === 'done' ? 'ok' : d.prestartToday === 'none' ? 'bad' : undefined, '/prestart')}
@@ -49,7 +61,8 @@ export default async function SafetyPage({ searchParams }: { searchParams: Promi
       </div>
       {d.taggedOut.length > 0 && <p className="caption">Tagged out: {d.taggedOut.join(', ')}</p>}
 
-      <p className="label" style={{ marginTop: '1.25rem' }}>Actions</p>
+      </div>
+      <div>
       <div className="safety__tiles">
         {tile('Open', d.actions.open, undefined, '/actions')}
         {tile('Overdue', d.actions.overdue, d.actions.overdue > 0 ? 'bad' : 'ok', '/actions')}
@@ -85,15 +98,16 @@ export default async function SafetyPage({ searchParams }: { searchParams: Promi
         <p className="caption">Showing the {d.actions.list.length} due soonest; {d.actions.open - d.actions.list.length} more open on the <Link href={`/actions${q}`}>Action register</Link>.</p>
       )}
 
-      <p className="label" style={{ marginTop: '1.25rem' }}>Injuries and reports, last 12 months</p>
+      </div>
+      <div>
       <div className="safety__tiles">
-        {tile('Days since last injury (ever)', d.incidents.daysSinceInjury == null ? 'No injury recorded' : d.incidents.daysSinceInjury, d.incidents.daysSinceInjury == null ? 'ok' : undefined)}
-        {tile('Medical treatment or worse', d.incidents.year.mti, d.incidents.year.mti > 0 ? 'bad' : 'ok')}
-        {tile('First aid', d.incidents.year.fai)}
-        {tile('Injuries, no treatment or not stated', d.incidents.year.untreated)}
-        {tile('Near misses', d.incidents.year.nearMiss)}
-        {tile('Hazards reported', d.incidents.year.hazards)}
-        {tile('Notifiable', d.incidents.year.notifiable, d.incidents.year.notifiable > 0 ? 'bad' : undefined)}
+        {tile('Days since last injury (ever)', d.incidents.daysSinceInjury == null ? 'No injury recorded' : d.incidents.daysSinceInjury, d.incidents.daysSinceInjury == null ? 'ok' : undefined, '/incidents')}
+        {tile('Medical treatment or worse', d.incidents.year.mti, d.incidents.year.mti > 0 ? 'bad' : 'ok', '/incidents')}
+        {tile('First aid', d.incidents.year.fai, undefined, '/incidents')}
+        {tile('Injuries, no treatment or not stated', d.incidents.year.untreated, undefined, '/incidents')}
+        {tile('Near misses', d.incidents.year.nearMiss, undefined, '/incidents')}
+        {tile('Hazards reported', d.incidents.year.hazards, undefined, '/incidents')}
+        {tile('Notifiable', d.incidents.year.notifiable, d.incidents.year.notifiable > 0 ? 'bad' : undefined, '/incidents')}
         {tile('Hours worked (signed diaries)', d.incidents.year.hoursWorked.toLocaleString('en-AU'))}
         {tile('Injury rate / million hours', d.incidents.year.ratePerMillionHours == null ? '—' : d.incidents.year.ratePerMillionHours)}
       </div>
@@ -108,7 +122,8 @@ export default async function SafetyPage({ searchParams }: { searchParams: Promi
         ))}
       </div>
 
-      <p className="label" style={{ marginTop: '1.25rem' }}>Expiring and outstanding</p>
+      </div>
+      <div>
       <div className="item">
         <p className="label">Tickets</p>
         {d.tickets.expired.length === 0 && d.tickets.soon.length === 0 ? <p className="nil">Nothing expired or expiring within 30 days for this job&rsquo;s crew.</p> : (
@@ -134,6 +149,8 @@ export default async function SafetyPage({ searchParams }: { searchParams: Promi
         {d.documents.length === 0 ? <p className="nil">Everyone on the crew list has read every current document.</p> : d.documents.map((x) => <p key={x.title}>{x.title} v{x.version} — {x.unread.join(', ')}</p>)}
         <Link className="caption" href={`/procedures${q}`}>Policies &amp; procedures</Link>
       </div>
+      </div>
+      </Sections>
     </main>
   );
 }

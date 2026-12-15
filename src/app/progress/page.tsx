@@ -1,5 +1,4 @@
 import { redirect } from 'next/navigation';
-import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import { requireUser, resolveProject } from '@/lib/auth';
 import { sees } from '@/lib/roles';
@@ -95,10 +94,6 @@ export default async function ProgressPage({
         </div>
       )}
 
-      <hr className="rule" />
-      <Link className="button button--quiet" href={`/?project=${current.project_id}`}>
-        Home
-      </Link>
     </main>
   );
 }

@@ -8,6 +8,7 @@ import { perthToday } from '@/lib/push/decide';
 import { loadTraining } from '@/lib/training/load';
 import { summariseClasses } from '@/lib/training/courses';
 import { ClassesScreen } from './classes-screen';
+import { How } from '@/components/how';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Training classes · Kooboolong IMS' };
@@ -30,7 +31,10 @@ export default async function ClassesPage({ searchParams }: { searchParams: Prom
     <main className="sheet sheet--wide">
       <p className="label"><BrandMark size={18} /> {org.name}</p>
       <h1 className="page-title">Training classes</h1>
-      <p className="page-subtitle">Each class is a session of a course on a day: a trainer, a venue, seats. Book people on, then mark who came, the hours and the result. A ticket is recorded from the class by a tap, never by the class itself.</p>
+      <p className="page-subtitle">Book people on to a class, then mark who came and how they went.</p>
+      <How>
+        Each class is a session of a course on a day: a trainer, a venue, seats. Book people on, then mark who came, the hours and the result. A ticket is recorded from the class by a tap, never by the class itself.
+      </How>
       <div className="photo-add-pair">
         <Link className="button button--quiet" href={`/training/courses${q}`}>Courses</Link>
         <Link className="button button--quiet" href={`/training/report${q}`}>Training report</Link>

@@ -61,10 +61,7 @@ export default async function NoticesPage({ searchParams }: { searchParams: Prom
     <main className="sheet sheet--wide">
       <p className="label"><BrandMark size={18} /> {current.project.name}</p>
       <h1 className="page-title">Notices</h1>
-      <p className="page-subtitle">
-        What the diary recorded as instructed, or outside our scope, on signed days — and the notices drafted from it. A
-        notice is written and sent by you; this screen keeps the clock, because the contract wants prompt notice.
-      </p>
+      <p className="page-subtitle">What the diary recorded as instructed or outside our scope, and the notices drafted from it. You send a notice; this keeps the clock.</p>
       <NoticesScreen
         projectId={current.project_id}
         userId={userId}

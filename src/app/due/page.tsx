@@ -1,9 +1,10 @@
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { requireUser, resolveProject } from '@/lib/auth';
 import { sees, canAuthorEntries } from '@/lib/roles';
 import { BrandMark } from '@/components/brand-mark';
+import { Listing } from '@/components/listing';
+import type { ListRow } from '@/lib/listing';
 import { perthToday } from '@/lib/push/decide';
 import { fmtDate } from '@/lib/pdf/dates';
 import { loadObligations } from '@/lib/obligations/load';
@@ -49,74 +50,37 @@ export default async function DuePage({ searchParams }: { searchParams: Promise<
   const supabase = await createClient();
   const today = perthToday();
   const data = await loadObligations(supabase, current.project_id, current.project.org.id, today);
-  const q = `?project=${current.project_id}`;
-  const groups: Array<{ label: string; items: ObligationItem[] }> = [
-    { label: 'Overdue', items: data.items.filter((i) => i.status === 'overdue') },
-    { label: 'Due in the next 30 days', items: data.items.filter((i) => i.status === 'due_soon') },
-    { label: 'Later', items: data.items.filter((i) => i.status === 'upcoming') },
-  ];
+  const GROUP: Record<string, string> = { overdue: 'Overdue', due_soon: 'In the next 30 days', upcoming: 'Later' };
+  const list: ListRow[] = ['overdue', 'due_soon', 'upcoming'].flatMap((st) => data.items.filter((i) => i.status === st)).map((item) => ({
+    id: item.key, href: item.href ?? null, title: item.title,
+    sub: [SOURCE_LABEL[item.source], item.basis],
+    alert: item.lateCount ? `${item.lateCount} of ${item.completed} done late` : null,
+    mark: { tone: item.status === 'overdue' ? 'bad' : item.status === 'due_soon' ? 'warn' : 'ok', label: item.dueOn ? (item.status === 'overdue' ? 'Was due' : 'Due') : null, text: item.dueOn ? fmtDate(item.dueOn) : STATUS_LABEL[item.status] },
+    lists: ['all', item.status], group: GROUP[item.status],
+  }));
 
   return (
     <main className="sheet">
       <p className="label"><BrandMark size={18} /> {current.project.name}</p>
       <h1 className="page-title">What&rsquo;s due</h1>
-      <p className="page-subtitle">
-        Audits, reviews, drills, safety data sheets and tickets, in the order they need doing. Each schedule
-        keeps the day every occurrence was done, so it shows whether it happened on time.
-      </p>
-
-      <div className="chemreg__stats">
-        <span className={data.summary.overdue > 0 ? 'vr-missing' : undefined}><strong className="mono">{data.summary.overdue}</strong> overdue</span>
-        <span><strong className="mono">{data.summary.dueSoon}</strong> due in 30 days</span>
-        <span><strong className="mono">{data.summary.upcoming}</strong> later</span>
-      </div>
-
-      {data.items.length === 0 ? (
-        <p className="nil" style={{ marginTop: '1rem' }}>
-          Nothing scheduled and nothing coming due. Start with the internal audit and the emergency drill below —
-          they are the two a certification auditor asks for first.
-        </p>
-      ) : (
-        groups.filter((g) => g.items.length > 0).map((g) => (
-          <section key={g.label} style={{ marginTop: '1.1rem' }}>
-            <p className="label">{g.label}</p>
-            <div className="chemreg__list">
-              {g.items.map((item) => {
-                const row = (
-                  <>
-                    <span>
-                      <strong>{item.title}</strong>
-                      <br />
-                      <span className={`caption${item.status === 'overdue' ? ' vr-missing' : ''}`}>
-                        {STATUS_LABEL[item.status]}{item.dueOn ? ` · ${item.status === 'overdue' ? 'was due' : 'due'} ${fmtDate(item.dueOn)}` : ''}
-                        {' · '}{SOURCE_LABEL[item.source]}
-                        {item.lateCount ? ` · ${item.lateCount} of ${item.completed} done late` : ''}
-                      </span>
-                      {item.basis && <><br /><span className="caption">{item.basis}</span></>}
-                    </span>
-                    <span className="chemreg__open">Open</span>
-                  </>
-                );
-                const cls = `prestart-row ${item.status === 'overdue' ? 'prestart-row--open' : item.status === 'due_soon' ? '' : 'prestart-row--done'}`;
-                return item.href
-                  ? <Link key={item.key} href={item.href} className={cls}>{row}</Link>
-                  : <div key={item.key} className={cls}>{row}</div>;
-              })}
-            </div>
-          </section>
-        ))
-      )}
+      <p className="page-subtitle">Everything with a date on it, in the order it needs doing. Press one to open it.</p>
+      <Listing
+        rows={list}
+        find="What, or which section"
+        tabs={[
+          { key: 'all', label: 'Everything', empty: 'Nothing scheduled and nothing coming due. Start with the internal audit and the emergency drill below — they are the two a certification auditor asks for first.' },
+          { key: 'overdue', label: 'Overdue', warn: true, empty: 'Nothing is overdue.' },
+          { key: 'due_soon', label: 'In 30 days', empty: 'Nothing is due in the next 30 days.' },
+          { key: 'upcoming', label: 'Later', empty: 'Nothing later.' },
+        ]}
+      />
 
       {canAuthorEntries(current.role) && (
         <AddSchedule orgId={current.project.org.id} projectId={current.project_id} userId={userId} today={today} isAdmin={current.role === 'admin'} />
       )}
-
-      <hr className="rule" />
-      <p className="caption">
-        Tickets appear here once they are within 30 days of expiring. Safety data sheets appear for every chemical on
-        this site. Schedules without a job — the company&rsquo;s own management review, say — show on every job.
+      <p className="caption" style={{ marginTop: '1.25rem' }}>
+        Tickets appear once they are within 30 days of expiring. The company&rsquo;s own schedules show on every job.
       </p>
-      <Link className="button button--quiet" href={`/safety${q}`}>Safety dashboard</Link>
     </main>
   );
 }

@@ -6,6 +6,7 @@ import { canAuthorEntries } from '@/lib/roles';
 import { BrandMark } from '@/components/brand-mark';
 import { CausesEditor } from './causes-editor';
 import type { CauseKind } from '@/lib/incidents/investigation';
+import { How } from '@/components/how';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Hazard types, causes and factors · Kooboolong IMS' };
@@ -24,10 +25,10 @@ export default async function CausesPage({ searchParams }: { searchParams: Promi
     <main className="sheet">
       <p className="label"><BrandMark size={18} /> {current.project.org.name}</p>
       <h1 className="page-title">Hazard types, causes and factors</h1>
-      <p className="page-subtitle">
-        The lists a report and an investigation pick from. The built-in ones are always there; add the company&rsquo;s own here. A record
-        keeps the words as they read when chosen, so retiring one changes nothing already written. <Link href={`/incidents?project=${current.project_id}`}>Back to the register</Link>
-      </p>
+      <p className="page-subtitle">The lists a report picks from. Add the company’s own words here.</p>
+      <How>The lists a report and an investigation pick from. The built-in ones are always there; add the company&rsquo;s own here. A record
+        keeps the words as they read when chosen, so retiring one changes nothing already written.</How>
+      <p className="caption"><Link href={`/incidents?project=${current.project_id}`}>Back to the register</Link></p>
       <CausesEditor orgId={current.project.org.id} userId={userId} rows={(data ?? []) as Array<{ id: string; kind: CauseKind | 'hazard_type'; key: string; label: string; active: boolean }>} />
     </main>
   );

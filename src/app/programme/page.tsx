@@ -35,10 +35,7 @@ export default async function ProgrammePage({ searchParams }: { searchParams: Pr
       </Suspense>
       <p className="label"><BrandMark size={18} /> {current.project.name} · {current.project.code}</p>
       <h1 className="page-title">Programme</h1>
-      <p className="page-subtitle">
-        The construction programme as issued — every revision kept, the newest in force — and the two-week look-aheads
-        the crew works to. Files open as they were uploaded; nothing here is rewritten.
-      </p>
+      <p className="page-subtitle">The construction programme, newest in force, and the two-week look-aheads the crew works to.</p>
       <ProgrammeScreen projectId={current.project_id} rows={rows} canKeep={canKeep} today={perthToday()} />
     </main>
   );

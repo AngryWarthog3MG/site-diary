@@ -4,6 +4,8 @@ import { createClient } from '@/lib/supabase/server';
 import { requireUser, resolveProject, canRunTalks } from '@/lib/auth';
 import { sees, canAuthorEntries } from '@/lib/roles';
 import { BrandMark } from '@/components/brand-mark';
+import { Listing } from '@/components/listing';
+import type { ListRow } from '@/lib/listing';
 import { OutboxStatus } from '@/components/outbox-status';
 import { fmtDate } from '@/lib/pdf/dates';
 import { perthToday } from '@/lib/push/decide';
@@ -35,46 +37,41 @@ export default async function InspectionsPage({ searchParams }: { searchParams: 
   const rows = (data ?? []) as Row[];
   const today = perthToday();
   const q = `?project=${current.project_id}`;
-  const openActions = rows.reduce((n, r) => n + r.inspection_actions.filter((a) => a.done_at == null).length, 0);
-  const overdue = rows.reduce((n, r) => n + r.inspection_actions.filter((a) => actionOverdue(a, today)).length, 0);
+  const list: ListRow[] = rows.map((r) => {
+    const issues = findings(readItems(r.items)).length;
+    const late = r.inspection_actions.filter((a) => actionOverdue(a, today)).length;
+    const todo = r.inspection_actions.filter((a) => a.done_at == null).length;
+    return {
+      id: r.id, href: `/inspections/${r.id}`, title: r.template_name,
+      sub: [`${fmtDate(r.inspection_date)} · ${r.inspector_name}${r.area ? ` · ${r.area}` : ''}`, r.completed_at ? (issues === 0 ? 'No issues found' : `${issues} issue${issues === 1 ? '' : 's'} found`) : null],
+      alert: late > 0 ? `${late} action${late === 1 ? '' : 's'} overdue` : todo > 0 ? `${todo} action${todo === 1 ? '' : 's'} to do` : null,
+      mark: !r.completed_at ? { tone: 'warn', text: 'Not signed' } : late > 0 ? { tone: 'bad', text: 'Overdue' } : todo > 0 ? { tone: 'warn', text: 'Actions to do' } : { tone: 'ok', text: 'Done' },
+      lists: ['all', ...(todo > 0 || !r.completed_at ? ['todo'] : []), ...(late > 0 ? ['late'] : [])],
+      find: KIND_LABEL[r.kind],
+    };
+  });
 
   return (
     <main className="sheet">
       <p className="label"><BrandMark size={18} /> {current.project.name}</p>
       <h1 className="page-title">Inspections</h1>
-      <p className="page-subtitle">
-        A checklist walked on the phone: each item OK, an issue, or not applicable, with a note and photos on
-        an issue. The signature freezes it; issues become corrective actions.
-      </p>
+      <p className="page-subtitle">Walk the checklist on the phone, photograph anything wrong, and sign it. Anything wrong becomes an action.</p>
+      <OutboxStatus />
       {canRunTalks(current.role) && (
-        <div className="photo-add-pair">
+        <div className="ls__bar">
           <Link className="button" href={`/inspections/new${q}`}>Start an inspection</Link>
-          {canAuthorEntries(current.role) && <Link className="button button--quiet" href={`/inspections/templates${q}`}>Templates</Link>}
+          {canAuthorEntries(current.role) && <Link className="button button--quiet" href={`/inspections/templates${q}`}>Edit the checklists</Link>}
         </div>
       )}
-      <OutboxStatus />
-      <section className="entries-summary" aria-label="Summary" style={{ marginTop: '1rem' }}>
-        <div><p className="label">Done</p><p className="entries-summary__value mono">{rows.filter((r) => r.completed_at).length}</p></div>
-        <div><p className="label">Actions open</p><p className="entries-summary__value mono">{openActions}</p></div>
-        <div><p className="label">Overdue</p><p className={`entries-summary__value mono${overdue > 0 ? ' vr-missing' : ''}`}>{overdue}</p></div>
-      </section>
-      <hr className="rule" />
-      {rows.length === 0 ? <p className="nil">No inspections yet.</p> : rows.map((r) => {
-        const issues = findings(readItems(r.items)).length;
-        const late = r.inspection_actions.filter((a) => actionOverdue(a, today)).length;
-        return (
-          <Link key={r.id} href={`/inspections/${r.id}`} className={`prestart-row ${!r.completed_at ? 'prestart-row--open' : late > 0 ? 'prestart-row--open' : issues === 0 ? 'prestart-row--done' : ''}`}>
-            <span>
-              <strong>{r.template_name}</strong> · {KIND_LABEL[r.kind]}
-              <br />
-              <span className="caption">{fmtDate(r.inspection_date)}{r.area ? ` · ${r.area}` : ''} · {r.inspector_name}</span>
-              <br />
-              <span className="caption">{!r.completed_at ? 'Not signed' : issues === 0 ? 'No issues' : `${issues} issue${issues === 1 ? '' : 's'}`}{late > 0 ? ` · ${late} action${late === 1 ? '' : 's'} overdue` : ''}</span>
-            </span>
-            <span>Open</span>
-          </Link>
-        );
-      })}
+      <Listing
+        rows={list}
+        find="Checklist, area or person"
+        tabs={[
+          { key: 'all', label: 'All', empty: 'No inspections yet.' },
+          { key: 'todo', label: 'Still to do', empty: 'Every inspection is signed and its actions are done.' },
+          { key: 'late', label: 'Overdue', warn: true, empty: 'Nothing is overdue.' },
+        ]}
+      />
     </main>
   );
 }

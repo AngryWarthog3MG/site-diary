@@ -1,10 +1,10 @@
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import { requireUser, resolveProject, guardScreen } from '@/lib/auth';
-import { canRunTalks } from '@/lib/roles';
 import { BrandMark } from '@/components/brand-mark';
+import { Listing } from '@/components/listing';
+import type { ListRow } from '@/lib/listing';
 import { OutboxStatus } from '@/components/outbox-status';
-import { Fold } from '@/components/fold';
 import { fmtPerthDate } from '@/lib/pdf/dates';
 import { perthToday } from '@/lib/push/decide';
 import { loadTemplates, loadSubmissions, loadNonCompliances, namesFor, loadSchedules, fillHref } from '@/lib/forms/load';
@@ -44,96 +44,60 @@ export default async function FormsPage({ searchParams }: { searchParams: Promis
   const isOffice = current.role === 'pm' || current.role === 'admin';
   const labourer = current.role === 'labourer';
 
+  const list: ListRow[] = [
+    ...due.map((sc): ListRow => ({
+      id: `due-${sc.id}`, href: fillHref(sc, current.project_id) ?? `/forms/calendar${q}`, title: sc.template!.title,
+      sub: [[sc.about, sc.assignee].filter(Boolean).join(' · '), `${describeEvery(sc.every, sc.unit)} · ${sc.lastDoneOn ? `last done ${fmtDate(sc.lastDoneOn)}` : 'not done yet'}`],
+      mark: { tone: sc.state === 'overdue' ? 'bad' : 'warn', label: sc.state === 'overdue' ? 'Overdue' : 'Due', text: fmtDate(sc.nextDue) }, lists: ['todo'], group: 'Due',
+    })),
+    ...mine.map((s): ListRow => ({
+      id: s.id, href: `/forms/fill/${s.id}${q}`, title: s.template_title, sub: [s.subject_person, `Started ${fmtPerthDate(s.started_at)}`],
+      mark: { tone: 'warn', text: 'Finish it' }, lists: ['todo'], group: 'You started',
+    })),
+    ...fillable.map((t): ListRow => ({
+      id: `form-${t.id}`, href: `/forms/fill/new${q}&template=${t.id}`, title: t.title, sub: [CATEGORY_LABEL[t.category]], find: [t.code, t.basis].filter(Boolean).join(' '),
+      mark: { tone: 'none', text: 'Start' }, lists: ['fill'],
+    })),
+    ...completed.map((s): ListRow => ({
+      id: s.id, href: `/forms/${s.id}${q}`, title: s.template_title,
+      sub: [`${fmtPerthDate(s.completed_at)} · ${nameOf.get(s.completed_by ?? s.started_by) ?? 'someone'}`, s.subject_person], find: s.template_code,
+      mark: s.status === 'voided' ? { tone: 'none', text: 'Voided' } : { tone: s.outcome === 'fail' ? 'bad' : 'ok', text: `${s.outcome === 'fail' ? 'Fail' : 'Pass'}${s.score != null ? ` · ${s.score}%` : ''}` },
+      lists: ['done'],
+    })),
+  ];
+
   return (
     <main className="sheet">
       <p className="label"><BrandMark size={18} /> {current.project.name}</p>
       <h1 className="page-title">Forms &amp; checklists</h1>
-      <p className="page-subtitle">
-        The company&rsquo;s checklists, filled on the phone and saved as you go. A failing answer goes on the non-compliance register;
-        the ones the form says to raise become actions. Nothing is on the record until the form is completed.
-      </p>
+      <p className="page-subtitle">Pick one and fill it on the phone. It saves as you go, and counts once you complete it.</p>
       <OutboxStatus />
-
-      {due.length > 0 && (
-        <section className="item">
-          <p className="label">Due · {due.length}</p>
-          <div className="inspection-pick">
-            {due.map((sc) => (
-              <Link key={sc.id} href={fillHref(sc, current.project_id) ?? `/forms/calendar${q}`} className={`prestart-row inspection-pick__row${sc.state === 'overdue' ? ' prestart-row--open' : ''}`}>
-                <span><strong>{sc.template!.title}</strong>{sc.about ? ` · ${sc.about}` : ''}<br /><span className={`caption${sc.state === 'overdue' ? ' vr-missing' : ''}`}>{sc.state === 'overdue' ? 'Overdue — was due' : 'Due'} {fmtDate(sc.nextDue)} · {describeEvery(sc.every, sc.unit)}{sc.assignee ? ` · ${sc.assignee}` : ''}{sc.lastDoneOn ? ` · last done ${fmtDate(sc.lastDoneOn)}` : ' · not yet done'}</span></span>
-                <span>Fill it</span>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
-
-      <section className="item">
-        <p className="label">Fill a form</p>
-        {fillable.length === 0 ? <p className="nil">No forms issued for you yet{isOffice ? <> — <Link href={`/forms/design${q}`}>design one</Link></> : ''}.</p> : (
-          <div className="inspection-pick">
-            {fillable.map((t) => (
-              <Link key={t.id} href={`/forms/fill/new${q}&template=${t.id}`} className="prestart-row inspection-pick__row">
-                <span><strong>{t.title}</strong><br /><span className="caption">{t.code} rev {t.revision} · {CATEGORY_LABEL[t.category]}{t.basis ? ` · ${t.basis}` : ''}</span></span>
-                <span>Start</span>
-              </Link>
-            ))}
-          </div>
-        )}
-        <p className="caption">{!labourer && <><Link href={`/forms/calendar${q}`}>Forms calendar</Link>{isOffice ? ' · ' : ''}</>}{isOffice && <Link href={`/forms/design${q}`}>Form designer</Link>}</p>
-      </section>
-
-      {mine.length > 0 && (
-        <section className="item">
-          <p className="label">Your open forms · {mine.length}</p>
-          {mine.map((s) => (
-            <Link key={s.id} href={`/forms/fill/${s.id}${q}`} className="prestart-row prestart-row--open">
-              <span><strong>{s.template_title}</strong><br /><span className="caption">started {fmtPerthDate(s.started_at)}{s.subject_person ? ` · ${s.subject_person}` : ''}</span></span>
-              <span>Continue</span>
-            </Link>
-          ))}
-        </section>
-      )}
-
+      <Listing
+        rows={list}
+        find="Form, person or date"
+        tabs={[
+          { key: 'fill', label: 'Fill a form', empty: 'No forms issued for you yet.' },
+          { key: 'todo', label: 'Due or unfinished', warn: due.some((sc) => sc.state === 'overdue'), empty: 'Nothing due in the next three days and nothing half done.' },
+          { key: 'done', label: labourer ? 'Your completed' : 'Completed', empty: month ? 'None that month.' : 'None yet.' },
+        ]}
+      />
       {!labourer && (
-        <>
-          <section className="entries-summary" aria-label="Summary" style={{ marginTop: '1rem' }}>
-            <div><p className="label">Completed</p><p className="entries-summary__value mono">{sum.completed}</p></div>
-            <div><p className="label">Failed</p><p className={`entries-summary__value mono${sum.failed > 0 ? ' vr-missing' : ''}`}>{sum.failed}</p></div>
-            <div><p className="label">Non-compliances open</p><p className={`entries-summary__value mono${sum.ncOpen > 0 ? ' vr-missing' : ''}`}>{sum.ncOpen}</p></div>
-          </section>
-          <p className="caption"><Link href={`/forms/non-compliance${q}`}>Non-compliance register</Link></p>
-          <hr className="rule" />
-        </>
-      )}
-
-      <section className="item">
-        <p className="label">{labourer ? 'Your completed forms' : 'Completed forms'}{month ? ` · ${month}` : ''}</p>
-        {!labourer && (
-          <form method="get" className="signin__grid" style={{ marginBottom: '0.5rem' }}>
+        <section className="ls__group ls__doors">
+          <h2 className="label">More</h2>
+          <div className="ls__types">
+            <Link className="ls__type" href={`/forms/non-compliance${q}`}><b>Non-compliance register</b><span>{sum.ncOpen > 0 ? `${sum.ncOpen} open` : 'Nothing open'} — what failed on a form</span></Link>
+            <Link className="ls__type" href={`/forms/calendar${q}`}><b>Forms calendar</b><span>What is due, and how often</span></Link>
+            {isOffice && <Link className="ls__type" href={`/forms/design${q}`}><b>Form designer</b><span>Write and issue forms</span></Link>}
+          </div>
+          <form method="get" className="ls__bar">
             <input type="hidden" name="project" value={current.project_id} />
-            <label className="fieldcell fieldcell--narrow"><span className="label">Month</span><input className="field field--sm" type="month" name="month" defaultValue={month ?? ''} /></label>
-            <button type="submit" className="button button--quiet" style={{ marginTop: 0, alignSelf: 'end' }}>Show</button>
+            <input type="hidden" name="show" value="done" />
+            <label className="fieldcell fieldcell--narrow" style={{ margin: 0 }}><span className="label">Completed in</span><input className="field field--sm" type="month" name="month" defaultValue={month ?? ''} /></label>
+            <button type="submit" className="button button--quiet" style={{ flex: '0 0 auto' }}>Show that month</button>
+            {month && <Link className="linklike" href={`/forms${q}&show=done`}>All months</Link>}
           </form>
-        )}
-        {completed.length === 0 ? <p className="nil">None{month ? ' that month' : ' yet'}.</p> : (
-          <Fold label="Completed forms" count={completed.length} phoneOnly>
-            {completed.map((s) => (
-              <Link key={s.id} href={`/forms/${s.id}${q}`} className={`prestart-row${s.status === 'voided' ? ' prestart-row--done' : s.outcome === 'fail' ? ' prestart-row--open' : ' prestart-row--done'}`}>
-                <span>
-                  <strong>{s.template_title}</strong> · {s.template_code}
-                  <br />
-                  <span className="caption">{fmtPerthDate(s.completed_at)} · {nameOf.get(s.completed_by ?? s.started_by) ?? 'someone'}{s.subject_person ? ` · ${s.subject_person}` : ''}</span>
-                  <br />
-                  <span className="caption">{s.status === 'voided' ? 'VOIDED' : s.outcome === 'fail' ? 'Fail' : 'Pass'}{s.score != null ? ` · ${s.score}%` : ''}</span>
-                </span>
-                <span>Open</span>
-              </Link>
-            ))}
-          </Fold>
-        )}
-      </section>
-      {canRunTalks(current.role) ? null : null}
+        </section>
+      )}
     </main>
   );
 }

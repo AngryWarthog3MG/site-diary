@@ -4575,6 +4575,30 @@ record underneath is unchanged — no table, rule or address moved — and the s
   it is not a pass.
 - No database change. `board.ts` is node-tested; the forms were driven in a browser with sample data.
 
+**R203. Every section, the same few moves.** "Do the same for registers tab, then run through the rest and do the same,
+tidy up and make it more user friendly and easier to navigate." R202's treatment of Assets, across the app. Screens and
+words only: no table, rule, address, permission, saved row or print changed.
+
+- **A list is one shape** (`src/lib/listing.ts`, `src/components/listing.tsx`). Pressable lists with their counts across
+  the top, one main button, a finder once there are more than eight, then one line per thing — what it is, the two facts
+  that matter, a red line only when something is wrong, and one mark. The whole line opens it. Thirty at a time. The
+  pressed list is in the address, so going back lands where you were. Hazards, toolbox talks, prestarts, inspections,
+  SWMS, permits, orders, chemicals, audits, quality, forms, plant, What's due, actions, procedures, subcontractors, risks
+  and training read this way now. Chemicals is drawn whole (`whole`): its screen is the printed backup (R60).
+- **A page that holds several jobs shows one at a time** (`src/components/sections.tsx`): environment, WHS plan &
+  excavations, claims, dayworks, safety, notices, timesheets, inductions, who is on this job. Each tab says what is in
+  it and turns red when something there is waiting. Every part stays on the page, so a half-typed form survives a look at
+  another tab and paper prints the lot; `#legal` in an address opens that part.
+- **Registers** has three big buttons (machines, chemicals, measuring gear) and the other registers as tiles. A line
+  opens in place to be read or changed, and saves the same row as before. Printing and its tick boxes wait for Print.
+- **Introductions are one or two sentences.** Where the old one carried a rule worth keeping it is under How this works
+  (`src/components/how.tsx`), word for word.
+- **Safety's numbers are doors**: pressing one opens what is behind it. **The diary** lists a fortnight, then more on
+  request; its calendar still reaches every day and the finder still searches them all. Signed QA records fold under the
+  open ones. Forms ask the essentials, with the rest under More.
+- The day's review, the prestart and the gate keep their own screens as they were: they are where the record is made, and
+  were not rearranged to match a list.
+
 ## Not built, and deliberately so
 
 - **Organisation and project creation.** `projects` can be inserted by an org admin;

@@ -5,6 +5,7 @@ import { requireUser, resolveProject, guardScreen } from '@/lib/auth';
 import { canAuthorEntries } from '@/lib/roles';
 import { BrandMark } from '@/components/brand-mark';
 import { ImportForm } from './import-form';
+import { How } from '@/components/how';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Import documents · Kooboolong IMS' };
@@ -23,11 +24,12 @@ export default async function ImportPage({ searchParams }: { searchParams: Promi
     <main className="sheet">
       <p className="label"><BrandMark size={18} /> {current.project.org.name}</p>
       <h1 className="page-title">Import documents</h1>
-      <p className="page-subtitle">
+      <p className="page-subtitle">Choose the PDFs you already have, check the table, then bring them in.</p>
+      <How>
         Drop in the PDFs you already have — up to 40 at a time, 25 MB each. The title, code and kind are read off each file name
         (<span className="mono">POL-002 Code of Conduct v4.pdf</span> becomes POL-002, Code of Conduct, a policy). Check the table, then bring
         them in as drafts to issue one by one, or issue them all now.
-      </p>
+      </How>
       <ImportForm orgId={current.project.org.id} projectId={current.project_id} userId={userId} existing={(data ?? []).map((d) => ({ id: d.id as string, title: d.title as string, doc_number: (d.doc_number as string | null) ?? null }))} />
       <hr className="rule" />
       <Link className="button button--quiet" href={`/procedures?project=${current.project_id}`}>Back to Policies &amp; procedures</Link>

@@ -6,6 +6,8 @@ import { MoneyLock } from '@/components/money-lock';
 import { fmtMoney } from '@/lib/money';
 import { sees, canManageRegisters } from '@/lib/roles';
 import { loadPlantOnJob } from '@/lib/plant/on-job';
+import { Sections } from '@/components/sections';
+import { Fold } from '@/components/fold';
 import { BrandMark } from '@/components/brand-mark';
 import { fmtDate } from '@/lib/pdf/dates';
 import { perthToday } from '@/lib/push/decide';
@@ -111,13 +113,15 @@ export default async function DayworksPage({ searchParams }: { searchParams: Pro
           <Link key={key} href={href(key)} className={`chip chip--link${range.key === key ? ' chip--on' : ''}`} aria-current={range.key === key ? 'page' : undefined}>{label}</Link>
         ))}
       </nav>
-      <form method="get" action="/dayworks" className="signin__grid" style={{ alignItems: 'end', marginBottom: '1rem' }}>
-        <input type="hidden" name="project" value={p} />
-        <input type="hidden" name="range" value="custom" />
-        <label className="fieldcell"><span className="label">From</span><input id="dw-from" className="field field--sm" type="date" name="from" defaultValue={range.key === 'custom' ? range.from ?? '' : ''} /></label>
-        <label className="fieldcell"><span className="label">To</span><input id="dw-to" className="field field--sm" type="date" name="to" defaultValue={range.key === 'custom' ? range.to ?? '' : ''} /></label>
-        <button type="submit" className="button button--quiet">Show these dates</button>
-      </form>
+      <Fold label="Other dates">
+        <form method="get" action="/dayworks" className="signin__grid" style={{ alignItems: 'end', marginBottom: '1rem' }}>
+          <input type="hidden" name="project" value={p} />
+          <input type="hidden" name="range" value="custom" />
+          <label className="fieldcell"><span className="label">From</span><input id="dw-from" className="field field--sm" type="date" name="from" defaultValue={range.key === 'custom' ? range.from ?? '' : ''} /></label>
+          <label className="fieldcell"><span className="label">To</span><input id="dw-to" className="field field--sm" type="date" name="to" defaultValue={range.key === 'custom' ? range.to ?? '' : ''} /></label>
+          <button type="submit" className="button button--quiet">Show these dates</button>
+        </form>
+      </Fold>
 
       {loadError && <p className="alert">{loadError}</p>}
 
@@ -161,31 +165,13 @@ export default async function DayworksPage({ searchParams }: { searchParams: Pro
             {showMoney && <a className="button button--quiet" href={`${pdfHref}&costed=1`} target="_blank" rel="noopener">Costed schedule (PDF)</a>}
             <Link className="button button--quiet" href={`/claims?project=${p}`}>Claims register</Link>
           </div>
-          <SignoffBlock
-            projectId={p}
-            period={{ from: range.from ?? null, to: range.to ?? null }}
-            periodLabel={range.label}
-            summary={{ state: approval.state, approved: approval.approved, approvedHours: approval.approvedHours, awaiting: approval.awaiting, awaitingHours: approval.awaitingHours, awaitingNoHours: approval.awaitingNoHours }}
-            awaiting={snapshotLines(lines.filter((_, i) => !approval.by[i]))}
-            allLines={snapshotLines(lines)}
-            hoursNotRecorded={data.totals.hoursNotRecorded}
-            signoffs={signoffs}
-            canRecord={canManageRegisters(current.role) && !data.truncated}
-            clientName={clientName}
-            pendingCorrectionDays={data.pendingCorrectionDays}
-          />
-
-          <p className="caption">A daywork is approved once {clientName} has signed for it, here on the screen or on the sign-off sheet. The sheet itemises every daywork with its labour, plant, materials, docket and photographs. A signature acknowledges what was expended, not rates or value.</p>
-
           <MoneyLock state={money} next={`/dayworks?project=${p}${range.key === 'all' ? '' : `&range=${range.key}`}`} compact />
           {costingError && <p className="alert">{costingError}</p>}
           {costing && showMoney && (
             <>
               <div className="dw-money">
                 <span className="dw-money__fact"><span className="label">Amount, ex GST</span><strong className="mono">{costing.totals.costed ? fmtMoney(costing.totals.amount) : '—'}</strong><span className="caption">{costing.totals.costed} of {data.totals.items} item{data.totals.items === 1 ? '' : 's'} costed{costing.totals.materials ? ` · incl. ${fmtMoney(costing.totals.materials)} materials` : ''}{costing.totals.notCosted ? ` · ${costing.totals.notCosted} without an amount` : ''}{costing.totals.plantNotCosted ? ` · ${costing.totals.plantNotCosted} with plant not costed` : ''}</span></span>
-                <span className="caption dw-money__how">Each person's hours on the item at the company's rate for their name, and each machine's hours at the rate card's rate, added up. An item is costed only when every person and machine on it has hours and a rate; the rest are flagged, never guessed. Where the day named nobody, "Pick people" on the item names them; "Pick plant" names the machines. Materials have no rate card: "Materials $" on the item takes the figure you type, ex GST, and adds it to the item's amount.</span>
               </div>
-              <RatesBlock orgId={current.project.org.id} people={costing.people} rates={costing.rates} machines={costing.machines} plantRates={costing.plantRates} canWrite={current.role === 'admin'} />
             </>
           )}
           {costing && !showMoney && (
@@ -199,6 +185,15 @@ export default async function DayworksPage({ searchParams }: { searchParams: Pro
             <p className="notice">{data.unsignedItems} more daywork{data.unsignedItems === 1 ? ' is' : 's are'} on {data.unsignedDays} day{data.unsignedDays === 1 ? '' : 's'} not yet signed. They join the schedule once the day is signed.</p>
           )}
 
+          <Sections
+            label="Which part"
+            tabs={[
+              { key: 'schedule', label: 'The schedule', note: `${data.totals.items} item${data.totals.items === 1 ? '' : 's'}` },
+              { key: 'approval', label: 'Client approval', note: approval.awaiting > 0 ? `${approval.awaiting} waiting` : approval.state === 'nothing' ? 'Nothing to approve' : 'All signed for', warn: approval.awaiting > 0 },
+              ...(costing && showMoney ? [{ key: 'rates', label: 'Rates', note: 'People and machines' }] : []),
+            ]}
+          >
+            <div>
           {data.weeks.length === 0 ? (
             <p className="claims-nil">No dayworks on signed days in this period.</p>
           ) : (
@@ -249,6 +244,34 @@ export default async function DayworksPage({ searchParams }: { searchParams: Pro
               </table>
             </div>
           )}
+            </div>
+            <div>
+          <SignoffBlock
+            projectId={p}
+            period={{ from: range.from ?? null, to: range.to ?? null }}
+            periodLabel={range.label}
+            summary={{ state: approval.state, approved: approval.approved, approvedHours: approval.approvedHours, awaiting: approval.awaiting, awaitingHours: approval.awaitingHours, awaitingNoHours: approval.awaitingNoHours }}
+            awaiting={snapshotLines(lines.filter((_, i) => !approval.by[i]))}
+            allLines={snapshotLines(lines)}
+            hoursNotRecorded={data.totals.hoursNotRecorded}
+            signoffs={signoffs}
+            canRecord={canManageRegisters(current.role) && !data.truncated}
+            clientName={clientName}
+            pendingCorrectionDays={data.pendingCorrectionDays}
+          />
+
+          <p className="caption">A daywork is approved once {clientName} has signed for it, here on the screen or on the sign-off sheet. The sheet itemises every daywork with its labour, plant, materials, docket and photographs. A signature acknowledges what was expended, not rates or value.</p>
+
+            </div>
+            <div>
+              {costing && showMoney && (
+                <>
+                  <p className="caption">Each person's hours on the item at the company's rate for their name, and each machine's hours at the rate card's rate, added up. An item is costed only when every person and machine on it has hours and a rate; the rest are flagged, never guessed. Where the day named nobody, "Pick people" on the item names them; "Pick plant" names the machines. Materials have no rate card: "Materials $" on the item takes the figure you type, ex GST, and adds it to the item's amount.</p>
+              <RatesBlock orgId={current.project.org.id} people={costing.people} rates={costing.rates} machines={costing.machines} plantRates={costing.plantRates} canWrite={current.role === 'admin'} />
+                </>
+              )}
+            </div>
+          </Sections>
         </>
       )}
     </main>

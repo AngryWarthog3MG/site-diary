@@ -20,6 +20,9 @@ export interface RegisterRow {
   ready?: boolean;
 }
 
+/** Days drawn before "Show earlier days" (README R203). The calendar above still reaches every one. */
+const DAYS_AT_FIRST = 14;
+
 /**
  * The register, with its conscience.
  *
@@ -33,6 +36,7 @@ export interface RegisterRow {
 export function RegisterList({ rows, projectId }: { rows: RegisterRow[]; projectId: string }) {
   const [today, setToday] = useState<string | null>(null);
   const [query, setQuery] = useState('');
+  const [shown, setShown] = useState(DAYS_AT_FIRST);
   const [showEarlier, setShowEarlier] = useState<Set<string>>(new Set());
 
   // One document per day. A signed entry that a later *signed* entry has
@@ -111,7 +115,7 @@ export function RegisterList({ rows, projectId }: { rows: RegisterRow[]; project
           </p>
         )}
       </div>
-      {visibleDays.map((day) => {
+      {(needle ? visibleDays : visibleDays.slice(0, shown)).map((day) => {
         const entries = day.kind === 'entries' ? byDate.get(day.date) ?? [] : [];
         return (
           <section key={day.date} className="entries-day">
@@ -185,6 +189,11 @@ export function RegisterList({ rows, projectId }: { rows: RegisterRow[]; project
           </section>
         );
       })}
+      {!needle && visibleDays.length > shown && (
+        <button type="button" className="button button--quiet" onClick={() => setShown(shown + 28)}>
+          Show earlier days ({visibleDays.length - shown} more)
+        </button>
+      )}
     </section>
   );
 

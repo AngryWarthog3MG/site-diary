@@ -9,6 +9,7 @@ import { loadTraining } from '@/lib/training/load';
 import { COURSE_KIND_LABEL, RESULT_LABEL, trainingReport } from '@/lib/training/courses';
 import { defaultPeriod } from '@/lib/training/period';
 import { fmtDay } from '@/lib/registers/model';
+import { How } from '@/components/how';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Training report · Kooboolong IMS' };
@@ -34,7 +35,10 @@ export default async function TrainingReportPage({ searchParams }: { searchParam
     <main className="sheet sheet--wide">
       <p className="label"><BrandMark size={18} /> {org.name}</p>
       <h1 className="page-title">Training report</h1>
-      <p className="page-subtitle">Every attendance on a class in the period, by person, with the hours and the result. Hours come from the attendance — given, else the class&rsquo;s clocks, else the course&rsquo;s duration; an attendance without them is listed as not recorded, never counted as nought.</p>
+      <p className="page-subtitle">Who was trained in this period, with the hours and the result.</p>
+      <How>
+        Every attendance on a class in the period, by person, with the hours and the result. Hours come from the attendance — given, else the class&rsquo;s clocks, else the course&rsquo;s duration; an attendance without them is listed as not recorded, never counted as nought.
+      </How>
       <form method="get" action="/training/report" className="regs__pick">
         <input type="hidden" name="project" value={current.project_id} />
         <label className="fieldcell"><span className="label">From</span><input className="field field--sm" type="date" name="from" defaultValue={from} /></label>

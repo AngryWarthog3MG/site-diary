@@ -1,7 +1,6 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import {
   CONSEQUENCE, CONSEQUENCE_LABEL, DEFAULT_MATRIX, LIKELIHOOD, LIKELIHOOD_LABEL, PROFILE_STATUS_LABEL, RISK_LABEL, RISK_LEVELS, SCOPE_LABEL,
@@ -10,6 +9,8 @@ import {
 import type { RiskRegisterData } from '@/lib/risks/load';
 import { fmtDay } from '@/lib/registers/model';
 import { Fold } from '@/components/fold';
+import { Listing } from '@/components/listing';
+import type { ListRow } from '@/lib/listing';
 import { Field, Messages, PickBox, PrintBar, blankToNull, readMonths, usePick, useSave } from '../registers/shared';
 
 interface Props {
@@ -26,61 +27,62 @@ const LEVEL_COLOUR: Record<RiskLevel, string> = { low: '#2e6b4f', medium: '#8a5a
  * their review dates, one way to start a profile, and — for the office — the company's matrix.
  */
 export function RisksScreen({ orgId, projectId, jobCode, today, data, assets, canAssessJob, isOffice }: Props) {
-  const [showArchived, setShowArchived] = useState(false);
+  const [printing, setPrinting] = useState(false);
   const [adding, setAdding] = useState(false);
   const live = useMemo(() => data.verdicts.filter((v) => v.profile.status !== 'archived'), [data.verdicts]);
-  const shown = showArchived ? data.verdicts : live;
   const liveIds = useMemo(() => new Set(live.map((v) => v.profile.id)), [live]);
   const summary = useMemo(() => summariseRisks(data.risks.filter((r) => liveIds.has(r.profile_id)), data.controls, today), [data.risks, data.controls, liveIds, today]);
   const all = useMemo(() => live.map((v) => v.profile.id), [live]);
   const onJob = useMemo(() => live.filter((v) => v.profile.scope !== 'project' || v.profile.project_id === projectId).map((v) => v.profile.id), [live, projectId]);
   const pick = usePick(all);
   const q = `?project=${projectId}`;
+  const list: ListRow[] = data.verdicts.map((v) => {
+    const p = v.profile; const s = v.summary; const old = p.status === 'archived';
+    const here = p.scope !== 'project' || p.project_id === projectId;
+    const worry = s.uncontrolled > 0 || s.controlsOverdue > 0 || v.reviewStatus === 'overdue';
+    return {
+      id: p.id, href: `/risks/${p.id}${q}`, title: p.name,
+      sub: [
+        [p.scope === 'project' ? `Job ${v.projectCode ?? ''}` : p.scope === 'asset' ? v.assetName : SCOPE_LABEL.company, p.owner_name].filter(Boolean).join(' · '),
+        `${s.open} open ${s.open === 1 ? 'risk' : 'risks'}${s.critical ? `, ${s.critical} critical` : ''}${v.reviewDue && !old ? ` · review ${fmtDay(v.reviewDue)}` : ''}`,
+      ],
+      alert: old ? null : [s.uncontrolled > 0 ? `${s.uncontrolled} with no control in place` : null, s.controlsOverdue > 0 ? `${s.controlsOverdue} planned ${s.controlsOverdue === 1 ? 'control' : 'controls'} overdue` : null, v.reviewStatus === 'overdue' ? 'review overdue' : null].filter(Boolean).join(' · ') || null,
+      mark: old || p.status === 'draft' ? { tone: old ? 'none' : 'warn', text: PROFILE_STATUS_LABEL[p.status] } : worry ? { tone: 'bad', text: 'Needs attention' } : v.reviewStatus === 'due_soon' ? { tone: 'warn', text: 'Review soon' } : s.open === 0 ? { tone: 'none', text: 'No open risks' } : { tone: 'ok', text: 'Controlled' },
+      lists: old ? ['old'] : ['all', ...(here ? ['here'] : []), ...(worry ? ['check'] : [])],
+    };
+  });
   const archived = data.verdicts.length - live.length;
 
   return (
-    <div className="regs">
-      <Gauges summary={summary} />
-
-      <PrintBar pdf="/api/risks/pdf" projectId={projectId} pick={pick} all={all} onJob={onJob} jobCode={jobCode} />
-
-      {(canAssessJob || isOffice) && (adding
-        ? <AddProfile orgId={orgId} projectId={projectId} jobCode={jobCode} assets={assets} canAssessJob={canAssessJob} isOffice={isOffice} onDone={() => setAdding(false)} />
-        : <button type="button" className="button" style={{ marginTop: '1rem' }} onClick={() => setAdding(true)}>Start a profile</button>)}
-
-      {archived > 0 && (
-        <label className="regs__tick" style={{ marginTop: '0.75rem' }}>
-          <input type="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} /> Show the {archived} archived
-        </label>
+    <div className="ls">
+      {!adding && (
+        <div className="ls__bar">
+          {(canAssessJob || isOffice) && <button type="button" className="button" onClick={() => setAdding(true)}>Start an assessment</button>}
+          {live.length > 0 && <button type="button" className="button button--quiet" aria-expanded={printing} onClick={() => { setPrinting(!printing); pick.clear(); }}>{printing ? 'Done printing' : 'Print'}</button>}
+        </div>
+      )}
+      {adding && <AddProfile orgId={orgId} projectId={projectId} jobCode={jobCode} assets={assets} canAssessJob={canAssessJob} isOffice={isOffice} onDone={() => setAdding(false)} />}
+      {printing ? (
+        <>
+          <PrintBar pdf="/api/risks/pdf" projectId={projectId} pick={pick} all={all} onJob={onJob} jobCode={jobCode} />
+          <ul className="ls__rows">
+            {live.map((v) => <li key={v.profile.id} className="ls__row"><PickBox id={v.profile.id} pick={pick} label={v.profile.name} /><span className="ls__open ls__open--flat"><span className="ls__main"><b>{v.profile.name}</b></span></span></li>)}
+          </ul>
+        </>
+      ) : (
+        <Listing
+          rows={list}
+          find="Assessment, asset or owner"
+          tabs={[
+            { key: 'all', label: 'All', empty: 'No risk assessments yet. Start one for this job, and bring its SWMS steps in.' },
+            { key: 'here', label: `For ${jobCode}`, empty: 'None for this job.' },
+            { key: 'check', label: 'Needs attention', warn: true, empty: 'Every open risk has a control in place and no review is overdue.' },
+            ...(archived > 0 ? [{ key: 'old', label: 'Archived' }] : []),
+          ]}
+        />
       )}
 
-      <div className="regs__list" style={{ marginTop: '1rem' }}>
-        {shown.length === 0 && <p className="caption">No risk profiles yet. Start one for this job, and bring its SWMS steps in.</p>}
-        {shown.map((v) => {
-          const p = v.profile; const s = v.summary;
-          const where = p.scope === 'project' ? `Job ${v.projectCode ?? ''}` : p.scope === 'asset' ? `Asset · ${v.assetName ?? ''}` : SCOPE_LABEL.company;
-          const tone = v.reviewStatus === 'overdue' ? ' regs__fact--bad' : v.reviewStatus === 'due_soon' ? ' regs__fact--warn' : '';
-          return (
-            <article key={p.id} className={`card regs__row${p.status === 'archived' ? ' regs__row--retired' : ''}`}>
-              <div className="regs__head">
-                <PickBox id={p.id} pick={pick} label={p.name} />
-                <div className="regs__title">
-                  <p className="regs__name"><Link href={`/risks/${p.id}${q}`}>{p.name}</Link></p>
-                  <p className="caption regs__meta">{where} · {PROFILE_STATUS_LABEL[p.status]}{p.owner_name ? ` · owner ${p.owner_name}` : ''}</p>
-                </div>
-                <Link className="button button--quiet regs__edit" href={`/risks/${p.id}${q}`}>Open</Link>
-              </div>
-              <div className="regs__facts">
-                <span className="regs__fact"><span className="regs__fact-label">Open risks</span><span className="regs__fact-text">{s.open}{s.critical ? ` · ${s.critical} critical` : ''}</span></span>
-                <span className={`regs__fact${s.uncontrolled > 0 ? ' regs__fact--bad' : s.open > 0 ? ' regs__fact--ok' : ''}`}><span className="regs__fact-label">No control in place</span><span className="regs__fact-text">{s.uncontrolled}</span></span>
-                <span className={`regs__fact${s.controlsOverdue > 0 ? ' regs__fact--bad' : ''}`}><span className="regs__fact-label">Controls planned</span><span className="regs__fact-text">{s.controlsPlanned}{s.controlsOverdue ? ` · ${s.controlsOverdue} overdue` : ''}</span></span>
-                <span className={`regs__fact${tone}`}><span className="regs__fact-label">Review</span><span className="regs__fact-text">{v.reviewDue ? fmtDay(v.reviewDue) : '—'}</span>{v.lastReviewedOn && <span className="regs__fact-sub">last {fmtDay(v.lastReviewedOn)}</span>}</span>
-              </div>
-            </article>
-          );
-        })}
-      </div>
-
+      <Fold label="How the risks rate overall"><Gauges summary={summary} /></Fold>
       {isOffice && (
         <Fold label={data.matrixOwn ? 'The company’s risk matrix' : 'The risk matrix — the built-in, until the company sets its own'}>
           <MatrixEditor orgId={orgId} matrix={data.matrix} own={data.matrixOwn} note={data.matrixNote} />
@@ -149,7 +151,7 @@ function AddProfile({ orgId, projectId, jobCode, assets, canAssessJob, isOffice,
   const [months, setMonths] = useState('12');
 
   async function add() {
-    if (!name.trim()) { save.setError('Name the profile — what it assesses.'); return; }
+    if (!name.trim()) { save.setError('Give it a name — the work or the thing it covers.'); return; }
     if (scope === 'asset' && !assetId) { save.setError('Pick the asset.'); return; }
     let interval: number | null;
     try { interval = readMonths(months); } catch (e) { save.setError((e as Error).message); return; }
@@ -161,14 +163,14 @@ function AddProfile({ orgId, projectId, jobCode, assets, canAssessJob, isOffice,
         review_interval_months: interval,
       });
       if (error) throw new Error(error.message);
-      return 'Profile started — open it to add its risks.';
+      return 'Started — open it to add its risks.';
     });
     if (ok) onDone();
   }
 
   return (
-    <div className="regs__form">
-      <p className="label">Start a profile</p>
+    <div className="ls__card ls__edit">
+      <p className="label">Start an assessment</p>
       <div className="regs__fields">
         <Field label="What it covers">
           <select className="field field--sm" value={scope} onChange={(e) => setScope(e.target.value as ProfileScope)}>
@@ -186,12 +188,16 @@ function AddProfile({ orgId, projectId, jobCode, assets, canAssessJob, isOffice,
           </Field>
         )}
         <Field label="Name" wide><input className="field field--sm" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Trenching and backfill, Stage 2" /></Field>
-        <Field label="Description" wide><input className="field field--sm" value={description} onChange={(e) => setDescription(e.target.value)} /></Field>
-        <Field label="Originator"><input className="field field--sm" value={originator} onChange={(e) => setOriginator(e.target.value)} placeholder="Who raised it" /></Field>
-        <Field label="Assessor"><input className="field field--sm" value={assessor} onChange={(e) => setAssessor(e.target.value)} placeholder="Who rated it" /></Field>
-        <Field label="Owner"><input className="field field--sm" value={owner} onChange={(e) => setOwner(e.target.value)} placeholder="Who answers for it" /></Field>
         <Field label="Reviewed every (months)"><input className="field field--sm" inputMode="numeric" value={months} onChange={(e) => setMonths(e.target.value)} /></Field>
       </div>
+      <Fold label="More (optional)">
+        <div className="regs__fields">
+          <Field label="Description" wide><input className="field field--sm" value={description} onChange={(e) => setDescription(e.target.value)} /></Field>
+          <Field label="Originator"><input className="field field--sm" value={originator} onChange={(e) => setOriginator(e.target.value)} placeholder="Who raised it" /></Field>
+          <Field label="Assessor"><input className="field field--sm" value={assessor} onChange={(e) => setAssessor(e.target.value)} placeholder="Who rated it" /></Field>
+          <Field label="Owner"><input className="field field--sm" value={owner} onChange={(e) => setOwner(e.target.value)} placeholder="Who answers for it" /></Field>
+        </div>
+      </Fold>
       <Messages error={save.error} notice={save.notice} />
       <div className="regs__actions">
         <button type="button" className="button" disabled={Boolean(save.busy)} onClick={add}>Start it</button>

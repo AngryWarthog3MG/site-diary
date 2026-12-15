@@ -4,7 +4,7 @@ import type { CheckLine } from '@/lib/assets/board';
 export function CheckPill({ check }: { check: CheckLine }) {
   const tone = check.status === 'overdue' ? 'bad' : check.status === 'due_soon' ? 'warn' : check.status === 'upcoming' ? 'ok' : 'none';
   return (
-    <span className={`eq__pill eq__pill--${tone}`}>
+    <span className={`ls__pill ls__pill--${tone}`}>
       {check.label && <span>{check.label}</span>}
       <b>{check.text}</b>
     </span>

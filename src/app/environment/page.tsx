@@ -68,10 +68,7 @@ export default async function EnvironmentPage({ searchParams }: { searchParams: 
     <main className="sheet sheet--wide">
       <p className="label"><BrandMark size={18} /> {current.project.name}</p>
       <h1 className="page-title">Environment</h1>
-      <p className="page-subtitle">
-        How the work affects the environment and which effects matter, the laws and contract clauses that apply and how, whether
-        the job complies, what was measured, and the checks heavy rain calls for.
-      </p>
+      <p className="page-subtitle">What the work could harm, the rules that apply, and the checks and readings that show the job is keeping to them.</p>
       <OutboxStatus />
       <EnvironmentScreen
         orgId={org}

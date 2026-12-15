@@ -80,15 +80,15 @@ export function AssetScreen({ orgId, projectId, today, verdict, profiles, done, 
   ].filter(Boolean).join(' · ');
 
   return (
-    <div className="eq">
-      <section className="eq__card eq__top" ref={top}>
+    <div className="ls">
+      <section className="ls__card ls__top" ref={top}>
         {!a.active && <p className="alert">No longer in use{a.retired_reason ? ` — ${a.retired_reason}` : ''}. Kept for the record.</p>}
-        <dl className="eq__facts">
+        <dl className="ls__facts">
           {a.active && <div><dt>Next check</dt><dd><CheckPill check={check} /></dd></div>}
           {a.active && (
             <div>
               <dt>{isPlant && !verdict.custody ? 'Where it is' : 'Who has it'}</dt>
-              <dd className={who.tone === 'bad' ? 'eq__late' : undefined}>
+              <dd className={who.tone === 'bad' ? 'ls__late' : undefined}>
                 {verdict.custody ? <>{who.text}{who.tone === 'bad' ? ' — late' : ''}</> : pendingOut.length > 0 ? 'Handed over — waiting on signal' : machine?.jobs.length ? `On ${machine.jobs.join(', ')}` : isPlant ? 'Not on any of your jobs' : 'Nobody'}
                 {verdict.custody && <small>Since {fmtPerthDate(verdict.custody.out_at)}</small>}
               </dd>
@@ -108,7 +108,7 @@ export function AssetScreen({ orgId, projectId, today, verdict, profiles, done, 
         </dl>
 
         {canManage && a.active && (
-          <div className="eq__do">
+          <div className="ls__do">
             {isPlant
               ? <Link className="button" href={machineHref}>Record a check</Link>
               : <button type="button" className="button" aria-expanded={panel === 'check'} onClick={() => open('check')}>Record a check</button>}
@@ -126,31 +126,31 @@ export function AssetScreen({ orgId, projectId, today, verdict, profiles, done, 
         {panel === 'hours' && <EnterHours assetId={a.id} projectId={projectId} today={today} latest={verdict.meter} onDone={finished} onCancel={() => setPanel(null)} />}
       </section>
 
-      <section className="eq__group">
+      <section className="ls__group">
         <h2 className="label">Regular checks</h2>
         {states.length === 0 && own.length === 0 && <p className="caption">{a.active ? 'Nothing is set, so nothing will remind you about it.' : 'None.'}</p>}
-        <ul className="eq__rows">
+        <ul className="ls__rows">
           {own.map((c) => (
-            <li key={c.label} className="eq__row">
-              <Link className="eq__open" href={machineHref}>
-                <span className="eq__main"><b>{c.label}</b><span className="eq__sub">Kept on the machine&rsquo;s page</span></span>
+            <li key={c.label} className="ls__row">
+              <Link className="ls__open" href={machineHref}>
+                <span className="ls__main"><b>{c.label}</b><span className="ls__sub">Kept on the machine&rsquo;s page</span></span>
                 <CheckPill check={{ ...c, label: null }} />
-                <span className="eq__go" aria-hidden>›</span>
+                <span className="ls__go" aria-hidden>›</span>
               </Link>
             </li>
           ))}
           {states.map((s) => (
-            <li key={s.profile.id} className="eq__row eq__row--check">
-              <div className="eq__open">
-                <span className="eq__main">
+            <li key={s.profile.id} className="ls__row ls__row--check">
+              <div className="ls__open">
+                <span className="ls__main">
                   <b>{s.profile.label}</b>
-                  <span className="eq__sub">{describeProfile(s.profile)}{s.profile.assigned_to ? ` · reminds ${nameOf(s.profile.assigned_to)}` : ''}{s.profile.priority !== 'normal' ? ` · ${PRIORITY_LABEL[s.profile.priority]}` : ''}</span>
-                  {(s.profile.basis || s.profile.notes) && <span className="eq__sub">{[s.profile.basis, s.profile.notes].filter(Boolean).join(' · ')}</span>}
+                  <span className="ls__sub">{describeProfile(s.profile)}{s.profile.assigned_to ? ` · reminds ${nameOf(s.profile.assigned_to)}` : ''}{s.profile.priority !== 'normal' ? ` · ${PRIORITY_LABEL[s.profile.priority]}` : ''}</span>
+                  {(s.profile.basis || s.profile.notes) && <span className="ls__sub">{[s.profile.basis, s.profile.notes].filter(Boolean).join(' · ')}</span>}
                 </span>
                 <CheckPill check={{ label: null, text: s.says, status: s.status, due: s.due }} />
               </div>
               {canManage && a.active && (
-                <div className="eq__row-do">
+                <div className="ls__row-do">
                   {!isPlant && <button type="button" className="linklike" onClick={() => open('check', s.profile.id)}>Record it</button>}
                   <StopCheck profile={s.profile} />
                 </div>
@@ -159,17 +159,17 @@ export function AssetScreen({ orgId, projectId, today, verdict, profiles, done, 
           ))}
         </ul>
         {canManage && a.active && adding == null && (
-          <div className="eq__usual">
+          <div className="ls__usual">
             {presets.length > 0 && <p className="caption">Set up a reminder — press one to start from:</p>}
-            <div className="eq__usual-row">
-              {presets.map((p) => <button key={p.label} type="button" className="eq__usual-one" onClick={() => setAdding(p.i)}><b>{p.label}</b><span>{describeProfile({ every: p.every ?? null, unit: p.unit ?? null, every_hours: p.every_hours ?? null })}</span></button>)}
-              <button type="button" className="eq__usual-one" onClick={() => setAdding('own')}><b>Something else</b><span>You say what and how often</span></button>
+            <div className="ls__usual-row">
+              {presets.map((p) => <button key={p.label} type="button" className="ls__usual-one" onClick={() => setAdding(p.i)}><b>{p.label}</b><span>{describeProfile({ every: p.every ?? null, unit: p.unit ?? null, every_hours: p.every_hours ?? null })}</span></button>)}
+              <button type="button" className="ls__usual-one" onClick={() => setAdding('own')}><b>Something else</b><span>You say what and how often</span></button>
             </div>
           </div>
         )}
         {adding != null && <AddCheck key={String(adding)} asset={a} orgId={orgId} people={people} meter={verdict.meter} preset={adding === 'own' ? null : presetsFor(a.asset_class)[adding]} onDone={finished} onCancel={() => setAdding(null)} />}
         {actions.length > 0 && (
-          <div className="eq__open-actions">
+          <div className="ls__open-actions">
             <p className="label">Still to be done</p>
             <ul className="regs__others">
               {actions.map((x) => (
@@ -184,7 +184,7 @@ export function AssetScreen({ orgId, projectId, today, verdict, profiles, done, 
         )}
       </section>
 
-      <section className="eq__group">
+      <section className="ls__group">
         <h2 className="label">History</h2>
         {isPlant
           ? <p className="caption"><Link className="linklike" href={machineHref}>Its inspections, services and repairs</Link> are on the machine&rsquo;s page.</p>
@@ -217,7 +217,7 @@ export function AssetScreen({ orgId, projectId, today, verdict, profiles, done, 
         )}
       </section>
 
-      <section className="eq__group">
+      <section className="ls__group">
         <h2 className="label">Details</h2>
         <p className="caption">{facts}{a.notes ? <><br />{a.notes}</> : null}</p>
         <p className="regs__links">
@@ -496,14 +496,14 @@ function AddCheck({ asset, orgId, people, meter, preset, onDone, onCancel }: { a
   }
 
   return (
-    <div className="eq__card eq__add">
-      <div className="eq__add-head"><p className="label">{preset ? preset.label : 'A regular check'}</p><button type="button" className="linklike" onClick={onCancel}>Cancel</button></div>
+    <div className="ls__card ls__add">
+      <div className="ls__add-head"><p className="label">{preset ? preset.label : 'A regular check'}</p><button type="button" className="linklike" onClick={onCancel}>Cancel</button></div>
       <div className="regs__fields">
         {!preset && <Field label="What is the check" wide><input className="field field--sm" value={label} autoFocus placeholder="Battery check; yearly service" onChange={(e) => setLabel(e.target.value)} /></Field>}
         <Field label="Goes by">
           <select className="field field--sm" value={clock} onChange={(e) => setClock(e.target.value as typeof clock)}><option value="date">The date</option><option value="hours">Hours on the meter</option><option value="both">Both — whichever comes first</option></select>
         </Field>
-        {byDate && <Field label="Every"><span className="eq__every"><input className="field field--sm" inputMode="numeric" aria-label="Every how many" value={every} onChange={(e) => setEvery(e.target.value)} /><select className="field field--sm" aria-label="Days, weeks or months" value={unit} onChange={(e) => setUnit(e.target.value as Unit)}><option value="day">days</option><option value="week">weeks</option><option value="month">months</option></select></span></Field>}
+        {byDate && <Field label="Every"><span className="ls__every"><input className="field field--sm" inputMode="numeric" aria-label="Every how many" value={every} onChange={(e) => setEvery(e.target.value)} /><select className="field field--sm" aria-label="Days, weeks or months" value={unit} onChange={(e) => setUnit(e.target.value as Unit)}><option value="day">days</option><option value="week">weeks</option><option value="month">months</option></select></span></Field>}
         {byDate && <Field label="Next one is due"><input className="field field--sm" type="date" value={firstDue} onChange={(e) => setFirstDue(e.target.value)} /></Field>}
         {byHours && <Field label="Every how many hours"><input className="field field--sm" inputMode="decimal" value={everyHours} onChange={(e) => setEveryHours(e.target.value)} /></Field>}
         {byHours && <Field label="Meter at the last service"><input className="field field--sm" inputMode="decimal" value={startHours} placeholder={meter ? `Now ${fmtHours(meter.reading)}` : ''} onChange={(e) => setStartHours(e.target.value)} /></Field>}
@@ -534,7 +534,7 @@ function AddCheck({ asset, orgId, people, meter, preset, onDone, onCancel }: { a
 function StopCheck({ profile }: { profile: ProfileRow }) {
   const save = useSave();
   const [sure, setSure] = useState(false);
-  if (!sure) return <button type="button" className="linklike eq__quiet" onClick={() => setSure(true)}>Stop checking this</button>;
+  if (!sure) return <button type="button" className="linklike ls__quiet" onClick={() => setSure(true)}>Stop checking this</button>;
   return (
     <>
       <span className="caption">What has been recorded stays. Stop reminding?</span>
@@ -565,17 +565,17 @@ function Records({ records, profiles }: { records: AssetRecordRow[]; profiles: P
   }, [records]);
 
   return (
-    <ul className="eq__rows">
+    <ul className="ls__rows">
       {records.map((r) => (
-        <li key={r.id} className="eq__row">
-          <div className="eq__open">
-            <span className="eq__main">
+        <li key={r.id} className="ls__row">
+          <div className="ls__open">
+            <span className="ls__main">
               <b>{profiles.find((p) => p.id === r.profile_id)?.label ?? RECORD_KIND_LABEL[r.kind]}</b>
-              <span className="eq__sub">{fmtDate(r.done_on)} · {r.performed_by_name}{r.competence ? ` (${r.competence})` : ''}{r.organisation ? `, ${r.organisation}` : ''}{r.meter_reading != null ? ` · ${fmtHours(r.meter_reading)}` : ''}{r.next_due_on ? ` · next due ${fmtDate(r.next_due_on)}` : ''}</span>
-              {r.findings && <span className="eq__sub">{r.findings}</span>}
-              {r.file_path && (urls[r.file_path] ? <a className="linklike" href={urls[r.file_path]} target="_blank" rel="noreferrer">Open the report</a> : <span className="eq__sub">A report is attached</span>)}
+              <span className="ls__sub">{fmtDate(r.done_on)} · {r.performed_by_name}{r.competence ? ` (${r.competence})` : ''}{r.organisation ? `, ${r.organisation}` : ''}{r.meter_reading != null ? ` · ${fmtHours(r.meter_reading)}` : ''}{r.next_due_on ? ` · next due ${fmtDate(r.next_due_on)}` : ''}</span>
+              {r.findings && <span className="ls__sub">{r.findings}</span>}
+              {r.file_path && (urls[r.file_path] ? <a className="linklike" href={urls[r.file_path]} target="_blank" rel="noreferrer">Open the report</a> : <span className="ls__sub">A report is attached</span>)}
             </span>
-            {r.outcome && <span className={`eq__pill eq__pill--${r.outcome === 'fail' ? 'bad' : r.outcome === 'pass' ? 'ok' : 'warn'}`}><b>{OUTCOME_LABEL[r.outcome]}</b></span>}
+            {r.outcome && <span className={`ls__pill ls__pill--${r.outcome === 'fail' ? 'bad' : r.outcome === 'pass' ? 'ok' : 'warn'}`}><b>{OUTCOME_LABEL[r.outcome]}</b></span>}
           </div>
         </li>
       ))}

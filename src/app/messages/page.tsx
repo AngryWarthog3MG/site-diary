@@ -9,6 +9,7 @@ import { ROLE_LABEL } from '@/lib/roles';
 import type { MemberRole } from '@/types/database';
 import { orderMessages, type MessageRow } from '@/lib/messages/model';
 import { SendMessage, type Person, type SentRow } from './send-message';
+import { How } from '@/components/how';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Send a message · Kooboolong IMS' };
@@ -72,10 +73,11 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
       </Suspense>
       <p className="label"><BrandMark size={18} /> {current.project.org.name}</p>
       <h1 className="page-title">Send a message</h1>
-      <p className="page-subtitle">
+      <p className="page-subtitle">Goes to their phone, and you can see when they have opened it.</p>
+      <How>
         Tell someone something — take photos, sign the SWMS, ring the office. It goes to their phone as a notification and
         sits in their app under Messages for you, and every message stays on the record: sent, delivered, opened, got it.
-      </p>
+      </How>
       <SendMessage orgId={orgId} people={people} jobs={jobs} defaultJob={current.project_id} sent={rows} />
     </main>
   );

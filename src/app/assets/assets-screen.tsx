@@ -55,10 +55,10 @@ export function AssetsScreen({ orgId, projectId, jobCode, today, verdicts, machi
           : 'Nothing is listed yet. Add the first thing above.';
 
   return (
-    <div className="eq">
-      <div className="eq__lists" role="group" aria-label="Which list">
+    <div className="ls">
+      <div className="ls__lists" role="group" aria-label="Which list">
         {lists.map((l) => (
-          <button key={l.key} type="button" aria-pressed={view === l.key} className={`eq__list${view === l.key ? ' eq__list--on' : ''}${l.key === 'check' && counts.check > 0 ? ' eq__list--warn' : ''}`} onClick={() => setView(l.key)}>
+          <button key={l.key} type="button" aria-pressed={view === l.key} className={`ls__list${view === l.key ? ' ls__list--on' : ''}${l.key === 'check' && counts.check > 0 ? ' ls__list--warn' : ''}`} onClick={() => setView(l.key)}>
             <b>{counts[l.key]}</b><span>{l.label}</span>
           </button>
         ))}
@@ -67,14 +67,14 @@ export function AssetsScreen({ orgId, projectId, jobCode, today, verdicts, machi
       {adding
         ? <AddSomething orgId={orgId} projectId={projectId} today={today} onCancel={() => setAdding(false)} />
         : (
-          <div className="eq__bar">
+          <div className="ls__bar">
             {canManage && <button type="button" className="button" onClick={() => setAdding(true)}>Add equipment</button>}
             <button type="button" className="button button--quiet" aria-expanded={printing} onClick={() => { setPrinting(!printing); pick.clear(); }}>{printing ? 'Done printing' : 'Print or labels'}</button>
           </div>
         )}
 
       {printing && (
-        <div className="eq__print">
+        <div className="ls__print">
           <PrintBar pdf="/api/assets/register/pdf" projectId={projectId} pick={pick} all={all} onJob={onJob} jobCode={jobCode} />
           {pick.list.length > 0
             ? <a className="button button--quiet" href={printHref('/api/assets/labels', projectId, { ids: pick.list })} target="_blank" rel="noreferrer">QR labels for the {pick.list.length} ticked</a>
@@ -82,7 +82,7 @@ export function AssetsScreen({ orgId, projectId, jobCode, today, verdicts, machi
         </div>
       )}
 
-      <div className="eq__find">
+      <div className="ls__find">
         <input className="field" type="search" placeholder="Name or number" aria-label="Find equipment" value={query} onChange={(e) => setQuery(e.target.value)} />
         {types.length > 1 && (
           <select className="field" aria-label="Type" value={cls ?? ''} onChange={(e) => setCls((e.target.value || null) as AssetClass | null)}>
@@ -94,16 +94,16 @@ export function AssetsScreen({ orgId, projectId, jobCode, today, verdicts, machi
 
       {shown.length === 0 && <p className="notice" style={{ marginTop: '1rem' }}>{empty}</p>}
       {byType(shown).map((g) => (
-        <section key={g.type} className="eq__group">
+        <section key={g.type} className="ls__group">
           <h2 className="label">{CLASS_LABEL[g.type]} · {g.rows.length}</h2>
-          <ul className="eq__rows">{g.rows.map((r) => <Row key={r.v.asset.id} r={r} today={today} q={q} pick={printing ? pick : null} />)}</ul>
+          <ul className="ls__rows">{g.rows.map((r) => <Row key={r.v.asset.id} r={r} today={today} q={q} pick={printing ? pick : null} />)}</ul>
         </section>
       ))}
 
       {retired.length > 0 && (
-        <div className="eq__group">
+        <div className="ls__group">
           <button type="button" className="linklike" aria-expanded={showRetired} onClick={() => setShowRetired(!showRetired)}>{showRetired ? 'Hide' : 'Show'} the {retired.length} no longer in use</button>
-          {showRetired && <ul className="eq__rows">{retired.map((r) => <Row key={r.v.asset.id} r={r} today={today} q={q} pick={null} />)}</ul>}
+          {showRetired && <ul className="ls__rows">{retired.map((r) => <Row key={r.v.asset.id} r={r} today={today} q={q} pick={null} />)}</ul>}
         </div>
       )}
     </div>
@@ -119,17 +119,17 @@ function Row({ r, today, q, pick }: { r: BoardRow; today: string; q: string; pic
   ].filter(Boolean).join(' · ');
   const where = [r.machine?.jobs.length ? `On ${r.machine.jobs.join(', ')}` : null, a.location ? `Kept at ${a.location}` : null].filter(Boolean).join(' · ');
   return (
-    <li className={`eq__row${a.active ? '' : ' eq__row--retired'}`}>
+    <li className={`ls__row${a.active ? '' : ' ls__row--retired'}`}>
       {pick && <PickBox id={a.id} pick={pick} label={a.name} />}
-      <Link className="eq__open" href={`/assets/${a.id}${q}`}>
-        <span className="eq__main">
+      <Link className="ls__open" href={`/assets/${a.id}${q}`}>
+        <span className="ls__main">
           <b>{a.name}</b>
-          {what && <span className="eq__sub">{what}</span>}
-          {r.v.custody ? <span className={`eq__who${r.lateBack ? ' eq__who--late' : ''}`}>{who.text}{r.lateBack ? ' — late' : ''}</span> : where && <span className="eq__sub">{where}</span>}
-          {!a.active && a.retired_reason && <span className="eq__sub">{a.retired_reason}</span>}
+          {what && <span className="ls__sub">{what}</span>}
+          {r.v.custody ? <span className={`ls__who${r.lateBack ? ' ls__who--late' : ''}`}>{who.text}{r.lateBack ? ' — late' : ''}</span> : where && <span className="ls__sub">{where}</span>}
+          {!a.active && a.retired_reason && <span className="ls__sub">{a.retired_reason}</span>}
         </span>
         {a.active && <CheckPill check={r.check} />}
-        <span className="eq__go" aria-hidden>›</span>
+        <span className="ls__go" aria-hidden>›</span>
       </Link>
     </li>
   );
@@ -152,15 +152,15 @@ function AddSomething({ orgId, projectId, today, onCancel }: { orgId: string; pr
   }
 
   return (
-    <div className="eq__card eq__add">
-      <div className="eq__add-head">
+    <div className="ls__card ls__add">
+      <div className="ls__add-head">
         <p className="label">{cls ? `Add · ${CLASS_LABEL[cls]}` : 'What are you adding?'}</p>
         <button type="button" className="linklike" onClick={cls ? () => setCls(null) : onCancel}>{cls ? 'Change type' : 'Cancel'}</button>
       </div>
       {!cls && (
-        <div className="eq__types">
+        <div className="ls__types">
           {ASSET_CLASSES.map((c) => (
-            <button key={c} type="button" className="eq__type" onClick={() => setCls(c)}><b>{CLASS_LABEL[c]}</b><span>{c === 'plant' ? 'Machines, trucks and trailers' : CLASS_HINT[c]}</span></button>
+            <button key={c} type="button" className="ls__type" onClick={() => setCls(c)}><b>{CLASS_LABEL[c]}</b><span>{c === 'plant' ? 'Machines, trucks and trailers' : CLASS_HINT[c]}</span></button>
           ))}
         </div>
       )}
