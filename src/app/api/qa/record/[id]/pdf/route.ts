@@ -2,7 +2,9 @@ import { createHash } from 'node:crypto';
 import { fail, requireApiUser, isUuid, forbidUnlessSees } from '@/lib/api';
 import { renderPdfDocument, BrowserUnavailableError } from '@/lib/pdf/render';
 import { perthToday } from '@/lib/push/decide';
-import { loadQaRecord, loadPhotoAdditions, loadPhotoRemovals } from '@/lib/qa/load';
+import { loadQaRecord, loadPhotoAdditions, loadPhotoRemovals, loadQaDocuments } from '@/lib/qa/load';
+import { currentDocs, removedDocs, QA_DOC_BUCKET } from '@/lib/qa/documents';
+import { buildAppendix, bindAppendix, type DocFile } from '@/lib/qa/bind';
 import { addedAfterSignoff, removalsAfterSignoff } from '@/lib/qa/photos';
 import { qaRecordHtml } from '@/lib/qa/pdf';
 
@@ -14,7 +16,8 @@ const PHOTO_MAX = 1600;
 
 /**
  * One inspection and test record as a PDF (README R166), under the caller's RLS: the record, its signatures and its
- * photographs read as the caller may read them, rendered on demand, returned, never stored.
+ * photographs read as the caller may read them, rendered on demand, returned, never stored. The record's documents
+ * (README R200) — crush results, certificates — are bound in behind its own pages, each as it was received.
  */
 export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
   const { supabase, user, response } = await requireApiUser();
@@ -44,7 +47,17 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   const today = perthToday();
   const addedAfter = addedAfterSignoff(await loadPhotoAdditions(supabase, id));
   const removedAfter = removalsAfterSignoff(await loadPhotoRemovals(supabase, id), loaded.record.completed_at).reduce((n, r) => n + r.paths.length, 0);
-  const built = qaRecordHtml(loaded.template, loaded.record, { orgName: org.name, orgCode: org.code, projectName: project.name as string, projectCode: project.code as string, today, images, addedAfter, removedAfter });
+  // The documents, read under the caller's RLS and opened BEFORE the record is rendered, so its own list can say
+  // which follow it and which could not be bound in. A table not there yet (deployed before the migration) is none.
+  const allDocs = (await loadQaDocuments(supabase, id)) ?? [];
+  const files: DocFile[] = [];
+  for (const d of currentDocs(allDocs)) {
+    const { data: blob } = await supabase.storage.from(QA_DOC_BUCKET).download(d.file_path);
+    files.push({ title: d.title, afterSignoff: d.after_signoff, addedAt: d.added_at, addedBy: d.added_by_name ?? null, bytes: blob ? new Uint8Array(await blob.arrayBuffer()) : null });
+  }
+  const { bound, appendix } = await buildAppendix(files);
+  const documentsRemovedAfter = removedDocs(allDocs).filter((d) => d.after_signoff).length;
+  const built = qaRecordHtml(loaded.template, loaded.record, { orgName: org.name, orgCode: org.code, projectName: project.name as string, projectCode: project.code as string, today, images, addedAfter, removedAfter, documents: bound, documentsRemovedAfter });
   const lot = (loaded.record.lot_or_element ?? 'record').replace(/[^A-Za-z0-9._-]+/g, '_');
   try {
     const pdf = await renderPdfDocument(built.html, {
@@ -55,7 +68,8 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       imageMax: PHOTO_MAX,
       footerLeft: `${org.code}_${project.code} · ${loaded.template.code} REV ${loaded.template.revision} · ${(loaded.record.lot_or_element ?? '').toUpperCase()}`,
     });
-    return new Response(Buffer.from(pdf), { status: 200, headers: { 'content-type': 'application/pdf', 'content-disposition': `inline; filename="${org.code}_${project.code}_${loaded.template.code}_${lot}.pdf"`, 'cache-control': 'private, no-store' } });
+    const whole = await bindAppendix(pdf, appendix);
+    return new Response(Buffer.from(whole), { status: 200, headers: { 'content-type': 'application/pdf', 'content-disposition': `inline; filename="${org.code}_${project.code}_${loaded.template.code}_${lot}.pdf"`, 'cache-control': 'private, no-store' } });
   } catch (err) {
     if (err instanceof BrowserUnavailableError) return fail('server_error', err.message, 501);
     return fail('server_error', `Could not render the record: ${err instanceof Error ? err.message : 'PDF rendering failed.'}`, 500);

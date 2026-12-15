@@ -4,6 +4,7 @@ import { LOGO_DATA_URI } from '@/lib/pdf/logo';
 import { fmtDate, fmtPerthDate } from '@/lib/pdf/dates';
 import { recordState, STATE_LABEL, type ItemState, type Signoff } from './model';
 import type { QaRecordRow, QaTemplateRow } from './load';
+import type { BoundDoc } from './documents';
 
 const TICK = '<svg class="qa-tick" viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="M2.5 8.5 6.2 12 13.5 4" fill="none" stroke="#16211F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const esc = (v: unknown) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -27,6 +28,10 @@ export interface QaPdfMeta {
   addedAfter?: Record<string, { at: string; by: string | null }>;
   /** Photographs taken off after sign-off (README R189) — only ones that had been added after it; counted, since they are not on the sheet. */
   removedAfter?: number;
+  /** The record's documents (README R200), in the order attached, each with its pages once bound in — or why it is not. */
+  documents?: BoundDoc[];
+  /** Documents taken off after sign-off: counted, since they are not in the PDF. */
+  documentsRemovedAfter?: number;
 }
 
 /**
@@ -91,6 +96,19 @@ export function qaRecordHtml(template: QaTemplateRow, record: QaRecordRow, meta:
   const register = (spec.columns?.length ? regTable(spec.register_heading ?? 'Register', spec.columns, mainRows) : '') + (spec.sub_register ? regTable(spec.sub_register.heading ?? 'Register', spec.sub_register.columns, subRows) : '');
   const loose = signoffDefs.filter((s) => !inHold.has(s.party));
 
+  // The documents bound in behind the record (README R200): what follows the last page, in order, and anything that
+  // could not be bound in, with why. The pages themselves are the documents as received — nothing of ours on them.
+  const docs = meta.documents ?? [];
+  const docsBound = docs.filter((d) => d.pages);
+  const docsAfter = docs.filter((d) => d.afterSignoff).length;
+  const docRows = docs.map((d, i) => `<tr${d.pages ? '' : ' class="qa-gap"'}><td class="mono c">${i + 1}</td><td>${esc(d.title)}</td><td class="c">${d.pages ?? '—'}</td><td>${esc(fmtPerthDate(d.addedAt))}${d.addedBy ? ` · ${esc(d.addedBy)}` : ''}${d.afterSignoff ? ' · <b>after sign-off</b>' : ''}</td><td>${d.pages ? 'Bound in' : `Not in this PDF: ${esc(d.problem ?? 'could not be bound in')}`}</td></tr>`).join('');
+  const documents = docs.length || meta.documentsRemovedAfter
+    ? `<section class="sect"><p class="lbl">Attached documents · ${docs.length}${docsAfter ? ` · ${docsAfter} attached after sign-off` : ''}${meta.documentsRemovedAfter ? ` · ${meta.documentsRemovedAfter} taken off after sign-off` : ''}</p>`
+      + (docs.length ? `<table class="qa-reg qa-docs"><colgroup><col style="width:9mm"><col><col style="width:14mm"><col style="width:52mm"><col style="width:44mm"></colgroup><thead><tr><th>#</th><th>Document</th><th class="c">Pages</th><th>Attached</th><th>In this PDF</th></tr></thead><tbody>${docRows}</tbody></table>` : '')
+      + (docsBound.length ? `<p class="qa-foot">${docsBound.length === 1 ? 'This document follows' : `These ${docsBound.length} documents follow`} the record's last page, in this order, each as it was received.</p>` : '')
+      + '</section>'
+    : '';
+
   const html = [
     '<!doctype html>', '<html lang="en-AU"><head><meta charset="utf-8">',
     `<title>${esc(template.title)} — ${esc(record.lot_or_element ?? record.id)}</title>`,
@@ -106,6 +124,7 @@ export function qaRecordHtml(template: QaTemplateRow, record: QaRecordRow, meta:
     register,
     `<section class="sect"><p class="lbl">${esc(spec.comments_heading ?? 'Comments')}</p><div class="qa-comments">${esc(record.comments ?? '')}</div></section>`,
     loose.length ? `<section class="sect"><p class="lbl">${spec.certification ? 'Certification' : 'Sign-off'}</p>${spec.certification ? `<p class="qa-cert">${esc(spec.certification)}</p>` : ''}<div class="qa-sigs">${loose.map((s) => signBlock(s.party, s)).join('')}</div>${spec.footer ? `<p class="qa-foot">${esc(spec.footer)}</p>` : ''}</section>` : '',
+    documents,
     // One photograph per row at the page's full width, whole (never cropped), at the size it was stored (README R185):
     // a docket or a test certificate photographed on site has to be readable off the sheet.
     photoKeys.length ? `<section class="sect"><p class="lbl">Photographs · ${photoKeys.length}${afterCount ? ` · ${afterCount} added after sign-off` : ''}${meta.removedAfter ? ` · ${meta.removedAfter} taken off after sign-off` : ''}</p><div class="photos__grid">${photoKeys.map(({ k, after }, i) => `<figure><span class="qa-pics__no mono">Photograph ${i + 1} of ${photoKeys.length}</span><img data-photo="${k}" alt="" />${after ? `<figcaption class="qa-pics">Added after sign-off ${esc(fmtPerthDate(after.at))}${after.by ? ` · ${esc(after.by)}` : ''}</figcaption>` : ''}</figure>`).join('')}</div></section>` : '',

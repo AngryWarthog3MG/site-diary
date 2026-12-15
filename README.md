@@ -4484,6 +4484,40 @@ whoever manages people there (an admin, or a PM who manages people), and logged 
 - Deploy order does not matter: the home and the Staff page ask for the switch on its own and read an error as "off".
   Migration 20261214100000, suite 83 (proven on the hosted database, rolled back, with suite 63 beside it).
 
+**R200. Test reports and documents on a QA record.** "In the ITPs, can you please add a section where I can upload PDFs —
+for instance I have crush result reports I want to add into the document when I download the overall PDF." A concrete lot
+record is signed at the pour; the laboratory's 7- and 28-day crush results come back weeks later, as a PDF, and until now
+the only way onto the record was a photograph of a printout. Read as: the RECORD (the ITR filled in for one lot) and the
+PDF its screen prints — the only QA document the app produces. An ITP-level evidence pack is still not built (R164).
+
+- **Where.** Under the record's photographs: "Test reports and documents". Choose one or more PDFs, name each (the name
+  defaults to the file's), Attach. Each is listed with its size, who attached it and when, and opens from the list.
+- **In the PDF.** The record's own pages gain an "Attached documents" table — name, pages, attached by whom and when,
+  and whether it is bound in — and each document's pages follow the record's last page, in the order attached, exactly as
+  received: nothing redrawn, stamped or re-encoded (`src/lib/qa/bind.ts`, pdf-lib; the record's own pages, metadata and
+  file id are untouched). The PDF is returned, never stored, as before.
+- **A file that will not bind is said, not hidden.** Password-protected, damaged, or not really a PDF: the table names it
+  with the reason and it is left out — the rest still bind, and the file is still read from the record's screen. Past
+  40 MB of attachments in one PDF a document is left out WHOLE and named the same way; a report is never cut.
+- **The rules are the photographs' (R176, R189).** Table `qa_record_documents`, one row per document, in its own trigger
+  so the record's is not touched. Attached by whoever writes the record (`app.can_write_qa`), to a record that is saved
+  and not voided. One attached BEFORE sign-off is part of what was signed and never comes off; one attached AFTER is
+  stamped `after_signoff` by the database — the caller cannot say otherwise — printed and shown as such, and may be taken
+  off again. Taking off is a stamp, once; the row is never deleted (`app.frozen_row`), nothing else about it ever changes,
+  and the FILE is never deleted. A labourer reads none (`qa_record_documents_reads_record`).
+- **Its own bucket.** `qa-documents`, private, PDFs only, 20 MB a file, `{project}/{record}/{document}.pdf` — the record's
+  photographs live in `entry-photos`, which takes images only. File first, then the row; a row the database refuses
+  clears its own file, and the delete policy allows only a file no row names. Reads follow the record's lock. The
+  nightly orphan check walks it (`qa_document_file_orphans` / `qa_document_files_missing`, an hour's grace for an upload
+  on its way); the off-site backup copies every bucket, so this one with them.
+- **Live writes, no outbox.** A laboratory report is attached at a desk, and a 10 MB file is not something to hold on a
+  phone's queue. The browser uploads straight to storage (a Vercel request body stops at 4.5 MB).
+- **Not built:** a document per checklist item; documents on the ITP itself; reading a result out of the report into the
+  record's fields — the numbers on a signed record are typed and signed by a person, and stay that way.
+- Deploy order does not matter: the screen and the PDF read a database without the table as "no documents".
+  Migration 20261215100000, suite 84 (proven on the hosted database, rolled back). `src/lib/qa/documents.ts` and
+  `bind.ts` are node-tested.
+
 ## Not built, and deliberately so
 
 - **Organisation and project creation.** `projects` can be inserted by an org admin;

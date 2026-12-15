@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { recordState, STATE_LABEL, type ItemResult, type QaTemplate, type RecordSignoff, type RecordState } from './model';
 import type { QaPhotoAddition, QaPhotoRemoval } from './photos';
+import type { QaDocumentRow } from './documents';
 
 /** A template as the job reads it: the row and its form. */
 export interface QaTemplateRow { id: string; code: string; revision: string; kind: QaTemplate['kind']; title: string; governing_itp: string | null; issued_at: string | null; spec: QaTemplate }
@@ -191,4 +192,24 @@ export async function loadPhotoRemovals(supabase: SupabaseClient, recordId: stri
     for (const p of (people ?? []) as Array<{ id: string; full_name: string | null }>) names.set(p.id, p.full_name);
   }
   return rows.map((r) => ({ paths: r.paths ?? [], by: r.by_user_id ? (names.get(r.by_user_id) ?? null) : null, at: r.at }));
+}
+
+/**
+ * The record's documents (README R200), every one ever attached, oldest first, with the people's names where kept —
+ * read under the caller's RLS. `null` when the table is not there yet: the app may be deployed before the migration,
+ * and the record must open as it always did.
+ */
+export async function loadQaDocuments(supabase: SupabaseClient, recordId: string): Promise<QaDocumentRow[] | null> {
+  const { data, error } = await supabase.from('qa_record_documents')
+    .select('id, record_id, project_id, title, file_path, file_name, size_bytes, after_signoff, added_by, added_at, removed_at, removed_by')
+    .eq('record_id', recordId).order('added_at');
+  if (error) return null;
+  const rows = (data ?? []) as QaDocumentRow[];
+  const ids = [...new Set(rows.flatMap((r) => [r.added_by, r.removed_by]).filter((x): x is string => !!x))];
+  const names = new Map<string, string | null>();
+  if (ids.length) {
+    const { data: people } = await supabase.from('profiles').select('id, full_name').in('id', ids);
+    for (const p of (people ?? []) as Array<{ id: string; full_name: string | null }>) names.set(p.id, p.full_name);
+  }
+  return rows.map((r) => ({ ...r, size_bytes: r.size_bytes == null ? null : Number(r.size_bytes), added_by_name: r.added_by ? (names.get(r.added_by) ?? null) : null, removed_by_name: r.removed_by ? (names.get(r.removed_by) ?? null) : null }));
 }

@@ -580,9 +580,20 @@ async function reconcileStorage(): Promise<Record<string, unknown>> {
     .map((f) => f.path);
   const inductionMissing = [...inductionPaths].filter((p) => !inductionFiles.some((f) => f.path === p));
 
+  // A QA record's test reports and documents (README R200): the file goes up, then the row that names it, so a file
+  // filed within the hour may be an upload still on its way. A row whose file is gone is a hole in a record's PDF —
+  // a taken-off document counts too, because its file is kept.
+  const qaDocFiles = await walk('qa-documents');
+  const { data: qaDocRows } = await admin.from('qa_record_documents').select('file_path');
+  const qaDocPaths = new Set((qaDocRows ?? []).map((r) => r.file_path as string));
+  const qaDocOrphans = qaDocFiles
+    .filter((f) => !qaDocPaths.has(f.path) && (!f.createdAt || now - new Date(f.createdAt).getTime() > 60 * 60 * 1000))
+    .map((f) => f.path);
+  const qaDocMissing = [...qaDocPaths].filter((p) => !qaDocFiles.some((f) => f.path === p));
+
   const fresh = unrecoverable.filter((u) => u.recent);
   let emailed = false;
-  if (attached.length > 0 || fresh.length > 0 || audioOrphans.length > 0 || ticketOrphans.length > 0 || subOrphans.length > 0 || subMissing.length > 0 || docOrphans.length > 0 || docMissing.length > 0 || programmeOrphans.length > 0 || programmeMissing.length > 0 || inductionOrphans.length > 0 || inductionMissing.length > 0) {
+  if (attached.length > 0 || fresh.length > 0 || audioOrphans.length > 0 || ticketOrphans.length > 0 || subOrphans.length > 0 || subMissing.length > 0 || docOrphans.length > 0 || docMissing.length > 0 || programmeOrphans.length > 0 || programmeMissing.length > 0 || inductionOrphans.length > 0 || inductionMissing.length > 0 || qaDocOrphans.length > 0 || qaDocMissing.length > 0) {
     const lines = [
       ...attached.map((p) => `<li>Put back on its day: <code>${p.split('/').pop()}</code> (${entries.get(p.split('/')[1])?.entry_date ?? '?'})</li>`),
       ...fresh.map((u) => `<li><b>Cannot be recovered:</b> ${u.reason} — <code>${u.path.split('/').pop()}</code> (${u.entryDate ?? '?'})</li>`),
@@ -600,6 +611,8 @@ async function reconcileStorage(): Promise<Record<string, unknown>> {
       ...programmeMissing.map((p) => `<li><b>Programme upload whose file is gone:</b> <code>${p}</code></li>`),
       ...inductionOrphans.map((p) => `<li><b>Induction slide no version names:</b> <code>${p}</code></li>`),
       ...inductionMissing.map((p) => `<li><b>Induction slide whose file is gone:</b> <code>${p}</code></li>`),
+      ...qaDocOrphans.map((p) => `<li><b>QA record document no record names:</b> <code>${p}</code></li>`),
+      ...qaDocMissing.map((p) => `<li><b>QA record document whose file is gone:</b> <code>${p}</code></li>`),
     ].join('');
     emailed = await fetch('https://api.resend.com/emails', {
       method: 'POST',
@@ -634,6 +647,8 @@ async function reconcileStorage(): Promise<Record<string, unknown>> {
     programme_files_missing: programmeMissing,
     induction_file_orphans: inductionOrphans,
     induction_files_missing: inductionMissing,
+    qa_document_file_orphans: qaDocOrphans,
+    qa_document_files_missing: qaDocMissing,
     emailed,
   };
 }

@@ -37,8 +37,10 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(
  * is an answer, never a block. A sign-off once saved is never changed; when every required party has signed, the
  * record is frozen and this screen reads only.
  */
-export function RecordEditor({ projectId, recordId, template, record, instanceId, canWrite, isOffice, trail, addedAfter, removedAfter, myName, today, signatureUrls, people, formLots, backTo }: {
+export function RecordEditor({ projectId, recordId, template, record, instanceId, canWrite, isOffice, trail, addedAfter, removedAfter, myName, today, signatureUrls, people, formLots, backTo, documents }: {
   projectId: string; recordId: string; template: QaTemplateRow; record: QaRecordRow | null; instanceId: string | null;
+  /** The record's test reports and documents (README R200), drawn under its photographs; it saves itself. */
+  documents?: React.ReactNode;
   canWrite: boolean; isOffice: boolean; trail: QaVoidEvent[]; addedAfter: Record<string, { at: string; by: string | null }>; removedAfter: QaPhotoRemoval[]; myName: string; today: string; signatureUrls: Record<string, string>; people: string[]; formLots: Record<string, FormLot[]>; backTo: string;
 }) {
   const router = useRouter();
@@ -414,6 +416,8 @@ export function RecordEditor({ projectId, recordId, template, record, instanceId
         )}
         {kept && signedPhotosOpen && <p className="caption">Kept on this phone, sends with signal.</p>}
       </section>
+
+      {documents}
 
       <section className="qa-section">
         <p className="label">{spec.comments_heading ?? 'Comments'}</p>

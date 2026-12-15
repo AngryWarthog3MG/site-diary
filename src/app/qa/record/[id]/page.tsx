@@ -4,9 +4,11 @@ import { requireUser, resolveProject, guardScreen } from '@/lib/auth';
 import { sees } from '@/lib/roles';
 import { BrandMark } from '@/components/brand-mark';
 import { perthToday } from '@/lib/push/decide';
-import { loadQaRecord, loadVoidTrail, loadPhotoAdditions, loadPhotoRemovals, loadFormLots } from '@/lib/qa/load';
+import { loadQaRecord, loadVoidTrail, loadPhotoAdditions, loadPhotoRemovals, loadFormLots, loadQaDocuments } from '@/lib/qa/load';
+import { currentDocs, QA_DOC_BUCKET } from '@/lib/qa/documents';
 import { addedAfterSignoff, removalsAfterSignoff } from '@/lib/qa/photos';
 import { RecordEditor } from './record-editor';
+import { RecordDocuments } from './record-documents';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Inspection and test record · Kooboolong IMS' };
@@ -43,6 +45,15 @@ export default async function QaRecordPage({ params, searchParams }: { params: P
   const addedAfter = record ? addedAfterSignoff(await loadPhotoAdditions(supabase, id)) : {};
   // And which came off again after the signatures (README R189).
   const removedAfter = record ? removalsAfterSignoff(await loadPhotoRemovals(supabase, id), record.completed_at) : [];
+  // The record's test reports and documents (README R200), with links that last the hour. `null` is a database
+  // without the table yet: the section is left off and the record opens as it always did.
+  const docs = record ? await loadQaDocuments(supabase, id) : [];
+  const docUrls: Record<string, string> = {};
+  const docPaths = currentDocs(docs ?? []).map((d) => d.file_path);
+  if (docPaths.length) {
+    const { data } = await supabase.storage.from(QA_DOC_BUCKET).createSignedUrls(docPaths, 3600);
+    for (const d of data ?? []) if (d.path && d.signedUrl) docUrls[d.path] = d.signedUrl;
+  }
   const instanceId = record?.itp_instance_id ?? (itp && UUID_RE.test(itp) ? itp : null);
   // The signatures already given, as links that last the hour.
   const paths = [...(record?.signoffs ?? []).map((s) => s.signature_path), ...(record?.photo_paths ?? [])].filter(Boolean);
@@ -84,6 +95,18 @@ export default async function QaRecordPage({ params, searchParams }: { params: P
         people={people}
         formLots={formLots}
         backTo={`/qa${q}`}
+        documents={docs && (
+          <RecordDocuments
+            projectId={current.project_id}
+            recordId={id}
+            saved={Boolean(record)}
+            completedAt={record?.completed_at ?? null}
+            voidedAt={record?.voided_at ?? null}
+            canWrite={current.role !== 'labourer'}
+            docs={docs}
+            urls={docUrls}
+          />
+        )}
       />
     </main>
   );
