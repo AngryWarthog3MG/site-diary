@@ -12,7 +12,7 @@ import { ChemicalsEditor, type OnSite, type Product } from './chemicals-editor';
 import { CalibrationEditor } from './calibration-editor';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Registers · Kooboolong IMS' };
+export const metadata = { title: 'All registers · Kooboolong IMS' };
 
 /**
  * Registers (README R118): the company's registers on one page, chosen from a
@@ -91,7 +91,7 @@ export default async function RegistersPage({ searchParams }: { searchParams: Pr
   return (
     <main className="sheet regs">
       <p className="label"><BrandMark size={18} /> {org.name}</p>
-      <h1 className="page-title">Registers</h1>
+      <h1 className="page-title">All registers</h1>
       <p className="page-subtitle">
         The company&rsquo;s registers on one page. Pick one, tap Edit on a line, save. What you change here is the record
         itself, so Plant, Chemicals, Quality, the diary and the printed registers all read it at once.

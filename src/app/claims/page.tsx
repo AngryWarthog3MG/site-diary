@@ -17,7 +17,7 @@ import { loadDayworksCosting, type DayworksCosting } from '@/lib/dayworks/costin
 import { whyNoAmount, type LineCost } from '@/lib/dayworks/costing';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Claims · Kooboolong IMS' };
+export const metadata = { title: 'Claims summary · Kooboolong IMS' };
 
 /**
  * The claims register: the whole project's delays, variations and dayworks
@@ -89,7 +89,7 @@ export default async function ClaimsPage({
       <p className="label">
         <BrandMark size={18} /> {current.project.name}
       </p>
-      <h1 className="page-title">What you can claim for</h1>
+      <h1 className="page-title">Claims summary</h1>
       <p className="page-subtitle">
         Every delay, variation and daywork across the whole job, each line traced to the day it came from.
       </p>

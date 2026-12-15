@@ -183,7 +183,7 @@ improvising; the register once shipped dead because a live smoke test was skippe
   holds the folder; a defect's photo stays on the defect); outbox payload `photos`; printed with `data-src`. `app.entry_warnings`
   raises `plant_without_prestart`; the TS half is `reviewQualityWarnings(payload, { plantPrestarted })`. The day's prestart
   screen carries a Plant tab — the job's machines and that day's checks, "Do the check" opening `/plant/new?…&back=` and
-  returning (README R151); the nav item sits under Plant & equipment. A LABOURER checks the plant they operate in their own name
+  returning (README R151); the nav item sits under Plant & orders. A LABOURER checks the plant they operate in their own name
   (README R162): `/plant/check` (screen `plant_check`, a labourer door) is the same form with the operator fixed and the
   job's machines alone; `app.can_check_own_plant` is the policies' second half on `plant_prestarts` and `plant_defects`,
   and the labourer reads their own checks, defects and tickets (own-row clauses on the restrictive policies). Suite 61.
@@ -226,7 +226,7 @@ improvising; the register once shipped dead because a live smoke test was skippe
   `/day-photos` (no screen key, no menu item; the labourer home draws a row when `can_add_day_photos` says yes) — never
   open `entries` to a labourer, and never widen the switch past the day's photographs
 - `src/lib/photos/library.ts` + `library-load.ts` — the job's photographs in one place, by day (README R173): `/entries/photos`
-  (screen `entries`; its own `Photographs` item under Each day since README R183, with a finder — `kindOf`, `photoMatches`,
+  (screen `entries`; its own `Photographs` item under Daily records since README R183, with a finder — `kindOf`, `photoMatches`,
   `filterMonths`, pure — in `photo-finder.tsx`; incident and QA record photographs listed too since README R184, under the caller's own read rule, each its own kind) lists every photograph the diary and
   `day_photos` hold, current version of a day only, signed links for the hour, no copy kept. `GET /api/entries/photos/zip
   ?project[&month]` streams them as a zip of dated folders through `src/lib/zip.ts` (STORE, streamed, dependency-free,
@@ -286,7 +286,7 @@ improvising; the register once shipped dead because a live smoke test was skippe
   where booked plus unfinished material orders on their needed-by day, an order with a booking shown once; `monthGrid`,
   `toneFor`, `summarise`, `describe`), `load.ts`. Table `deliveries` (booked → received | cancelled, then frozen; every
   earlier day kept in `moved_from`; never deleted; `order_id` must be the job's). Writes = `app.can_run_talks`; labourer
-  reads none. Screen `deliveries` (Site works; `?scope=company` for pm/admin), outbox kinds `delivery_book` / `delivery_update`.
+  reads none. Screen `deliveries` (Plant & orders; `?scope=company` for pm/admin), outbox kinds `delivery_book` / `delivery_update`.
   The home's today panel and the day's review read it as a PROMPT — a booking is never a diary row. Suite 55
 - `src/lib/watering/` — the watering register (README R190), on a landscape job: `model.ts` (pure, node-tested; `METHODS`
   irrigation | manual | soaker, `lineProblems` / `closeProblems` the TS halves of the table constraints and
@@ -455,16 +455,17 @@ improvising; the register once shipped dead because a live smoke test was skippe
   caller's RLS across sign-ins, prestarts, plant, permits, incidents, inspections, tickets, subcontractors, SWMS,
   documents, labour hours). Screen `/safety`; GET `/api/safety/pdf?project`. No tables of its own — every number
   is read from the modules, never typed
-- `src/lib/nav.ts` — the ONE list of the app's sections (`NAV_GROUPS` — eleven headings for the job, five for the company — `showNav`, `navFor`).
-  FILED BY WHAT A THING IS (README R191): Each day · Site works · Plant & equipment · Safety · Health & environment · Quality ·
-  Compliance · Claims · People · Documents · Job setup, then Reports · Registers · Staff & subcontractors · Money · Standards.
-  A new section goes under the heading that names what it is — never the nearest heading with room — and a heading that
-  would hold one door is folded into its neighbour.
+- `src/lib/nav.ts` — the ONE list of the app's sections (`NAV_GROUPS` — nine headings for the job, three for the company — `showNav`, `navFor`).
+  FILED WHERE SOMEONE NEW WOULD LOOK (README R201, over R191): Daily records · Plant & orders · Safety & environment ·
+  High-risk work · Quality & compliance · Progress & claims · People & training · Documents & setup · For you (what a person does
+  as themselves: sign on, messages, details), then Jobs & rates · Staff & subcontractors · Registers & templates. A heading holds three to eight doors, there are
+  never more than twelve, and no two doors share a name, long or `short` — `nav.test.ts` holds all of it. A door's `name` is its
+  page's `page-title`: change both together. A new section goes under the heading that names what it is.
   The home page draws it as the heading bar (`src/components/section-bar.tsx`), the phone's Menu drawer as a
   list, the desktop rail as links. A section is added, renamed or moved there and nowhere else; each drawing
-  filters it by role through `canSee`. Group labels are written for someone new (README R132: Site works, Documents,
-  Job setup; parts captioned `SITE_LABEL` "This job" / `COMPANY_LABEL` "The company"). Two parts (README R111): a GROUP's `scope` is 'site' (this job's record) or
-  'company' (the office's, the same on every job — Reports, Registers, Staff & subcontractors, Money, Standards — drawn for the OFFICE, admin and PM, README R136); `navFor` keeps site then company,
+  filters it by role through `canSee`. Group labels are written for someone new (README R132;
+  parts captioned `SITE_LABEL` "This job" / `COMPANY_LABEL` "The company"). Two parts (README R111): a GROUP's `scope` is 'site' (this job's record) or
+  'company' (the office's, the same on every job — Jobs & rates, Staff & subcontractors, Registers & templates — drawn for the OFFICE, admin and PM, README R136); `navFor` keeps site then company,
   `partsFor` splits them for the home bar's two tabs; the rail and drawer caption the two runs. A new section goes in
   the part its RECORD belongs to. A screen that is both (Plant, Chemicals) stays with the site and names the company
   on its company half. Never reuse a heading label across the two parts — the rail keys its open state by label. The
@@ -536,9 +537,9 @@ improvising; the register once shipped dead because a live smoke test was skippe
   lookahead; one row per upload; the trigger allows voiding only, once, with a reason; a file sits in its own job's
   folder), bucket `programmes` `{project}/{id}.ext` (file first then row; a refused row clears its file; the orphan
   check walks it). Keeping = `app.can_keep_programme` (supervisor/pm/admin); reads = every member behind `reads_record`,
-  leading hand included. `/programme` is screen `programme`, under Site works. Suite 41
+  leading hand included. `/programme` is screen `programme`, under Progress & claims. Suite 41
 - `src/lib/qa/` — the QA engine (README R96; screens since R164 — `/qa` the job's QA home, `/qa/itp/[id]` the plan and the
-  office's issue → approve → sign moves, `/qa/record/[id]` the record editor, `load.ts` the loaders; screen `qa` under Quality;
+  office's issue → approve → sign moves, `/qa/record/[id]` the record editor, `load.ts` the loaders; screen `qa` under Quality & compliance;
   a record's id is chosen on the way in and saved by upsert through outbox kind `qa_record`, signatures as blobs; the
   Kalgoorlie concrete set 6425-KBS-ITP-002 / ITR-002 / ITR-002A is transcribed by script from the documents' cells; `pdf.ts` +
   `/api/qa/record/[id]/pdf` print a record in the Kooboolong format, never stored, in `outputFileTracingIncludes`;
@@ -558,7 +559,7 @@ improvising; the register once shipped dead because a live smoke test was skippe
   `review_actions`, `compliance_evaluation_results`) STAY the record and grew `priority` + `assigned_to`; table `actions` is the
   ones raised by hand (`project_id` null = company-wide, shown on every job); the view unions the six. `update_action` /
   `complete_action` dispatch by origin as the caller — the assignee closes any origin, done is frozen, a manual action is removed
-  only by its raiser while open; `app.action_assignee_ok` refuses anyone not on the job. Screen `actions` (`/actions`, Compliance,
+  only by its raiser while open; `app.action_assignee_ok` refuses anyone not on the job. Screen `actions` (`/actions`, Quality & compliance,
   leading hand yes, labourer no), API `/api/actions`. The Safety dashboard and home card count actions through the view — never
   add a seventh source without adding it to the view. Suite 67
 - `src/lib/incidents/investigation.ts` — the investigation behind a report (README R178; pure, node-tested): built-in root causes and
@@ -603,7 +604,7 @@ improvising; the register once shipped dead because a live smoke test was skippe
   (RSK-001 per company; the DB stamps each level from its pair on the matrix, a level alone stands; closed with a reason, frozen),
   `risk_controls` (kind existing | planned is fixed; existing = in place at once; a PLANNED control is `action_register`
   origin `risk` — `complete_action` is what puts it in place; withdrawn with a reason, frozen). Reads behind
-  `reads_org_record`; labourer none. Screens `risks` (`/risks`, `/risks/[id]`, Compliance; leading hand reads), PDF
+  `reads_org_record`; labourer none. Screens `risks` (`/risks`, `/risks/[id]`, Quality & compliance; leading hand reads), PDF
   `/api/risks/pdf` (in `outputFileTracingIncludes`), What's due source `risks`, four Safety tiles. NO outbox — desk work, live
   writes. Suite 73
 - `src/lib/forms/` — the forms engine (README R180): `model.ts` (pure, node-tested; `templateProblems`, `answerFails`, `score`,
@@ -618,7 +619,7 @@ improvising; the register once shipped dead because a live smoke test was skippe
   (`app.is_org_office`), the audience fills (`app.can_fill_form`), `can_run_talks` works the register; reads are the record
   plus one's OWN rows (the labourer reads back only what they filled; storage folder `{project}/form/{id}/` follows via
   `app.form_photo_readable`). Screens `forms` (every role; `/forms`, `/forms/fill/[id]`, `/forms/[id]`,
-  `/forms/non-compliance`) and `forms_design` (`/forms/design`, pm/admin, Company › Standards). PDF `/api/forms/[id]/pdf`
+  `/forms/non-compliance`) and `forms_design` (`/forms/design`, pm/admin, Company › Registers & templates). PDF `/api/forms/[id]/pdf`
   (in `outputFileTracingIncludes`). Inspections (R37) stay; vehicle prestarts are plant prestarts, not forms. Schedules,
   the calendar, the ten templates and the VOC ticket offer are R181. Design: `docs/forms-engine.md`. Suite 70
   SCHEDULES (README R181, suite 71): table `form_schedules` (names a form CODE, so a new revision is filled from then on; a job's by
@@ -694,7 +695,7 @@ improvising; the register once shipped dead because a live smoke test was skippe
   `source_variation_id` + person; frozen unless the variation is raised/priced — `app.variation_cost_lines_guard`). The
   build-up IS the estimate (`variation_register.estimate_source = 'build_up'`, synced by trigger; `set_variation_details`
   cannot type over it); a submission stamps `claimed_total`/`claimed_lines` on its status event. Screens `/rates` (screen
-  `rates`, Company › Money) and `/variations/[id]` (the build-up, screen `variations`); links carry `?project=`. `src/lib/money.ts`
+  `rates`, Company › Jobs & rates) and `/variations/[id]` (the build-up, screen `variations`); links carry `?project=`. `src/lib/money.ts`
   `fmtMoney` for new money on screen. Suite 45
   THE PRICE SHEET (README R194, suite 78): `sheet.ts` (pure, node-tested: `sheetItems`, `moveItem`, `sheetTotals`, `sheetProblems`,
   `bullets`, `closingLine`, `fmtPrice`), `sheet-html.ts`, `sheet-load.ts`. The FIGURES are the build-up lines — never a second copy;
@@ -727,7 +728,7 @@ improvising; the register once shipped dead because a live smoke test was skippe
   the caller against the register's screen, `registerPdf` renders). Routes `/api/plant/register/pdf`, `/api/chemicals/pdf`,
   `/api/quality/equipment/pdf`, each `?project=`, each in `outputFileTracingIncludes`. Returned, never stored. An empty
   register prints empty — never an example row. A NEW register is a row builder and a thin route, not a new template
-- `/registers` — every editable register on one page (README R118): screen `registers` (admin, Company › Registers), a
+- `/registers` — every editable register on one page (README R118): screen `registers` (admin, Company › Registers & templates), a
   dropdown (`src/lib/registers/kinds.ts`, choice in `?r=`), one editor per kind in `src/app/registers/`. It saves THE ROW
   ITSELF (`plant_register`, `project_plant`, `chemical_products`, `project_chemicals`, `measuring_equipment`) under the
   caller's RLS — never a copy, so nothing needs syncing. Sheets and calibrations are frozen records: recorded from the

@@ -4518,6 +4518,39 @@ PDF its screen prints — the only QA document the app produces. An ITP-level ev
   Migration 20261215100000, suite 84 (proven on the hosted database, rolled back). `src/lib/qa/documents.ts` and
   `bind.ts` are node-tested.
 
+**R201. Fewer headings, plainer names.** "Can we tidy up the folders and make it more user friendly, more easier to
+understand and folders that make sense." R191 put each door under a heading that named it and ended with sixteen of
+them — eleven for the job, five for the company — some holding one door or two, some named in the system's words
+(Compliance, Standards, Registers), and several doors that could not be told apart in the rail: two called "Sign on",
+two "Messages", two "Forms", a "Quality" inside Quality, a "Calendar" that is the deliveries. Twelve headings now, and
+every name says what is behind it. Nothing was added or taken away: every door keeps its address, its screen and who may
+open it.
+
+| Heading | What is under it |
+|---|---|
+| **Daily records** | Site sign-in, Prestarts, Daily Diary, Photographs, Watering register, Weekly report |
+| **Plant & orders** | Plant prestarts, Assets & equipment, Orders & plant issues, Deliveries calendar |
+| **Safety & environment** | Hazards & incidents, Toolbox talks, Inspections, Forms & checklists, Emergency plan, Chemicals & SDS, Environment, Safety dashboard |
+| **High-risk work** | SWMS & JSA, Permits to work, WHS plan & excavations, Asbestos |
+| **Quality & compliance** | ITPs & ITRs, Lots hold points & NCRs, Action register, What's due, Risk register, Audits and reviews |
+| **Progress & claims** | Programme, Progress, Claims summary, Dayworks schedule, Variation tracker, Notices |
+| **People & training** | Who is on this job, Training matrix, Training classes |
+| **Documents & setup** | Job documents, Policies & procedures, Ask a question, Mobilisation, Words and names, Settings |
+| **For you** | Sign on to the prestart, Sign on to a SWMS, Messages for you, My details |
+| *Company* **Jobs & rates** | All jobs, Weekly report — all jobs, Rates |
+| *Company* **Staff & subcontractors** | Staff, Approvals, Inductions, Timesheets, Subcontractors, Send a message, Health monitoring |
+| *Company* **Registers & templates** | All registers, Calibration register, Templates, Form designer |
+
+Decisions: High-risk work is the paper that has to be right before the work starts, kept apart from what is reported and
+checked as it goes — R191's worry about one Safety list of fourteen still stands, so it is eight and four. "For you" is
+what a person does as themselves whatever their role, which is why the two sign-ons left the crew's own records. Rates
+sits beside the jobs and still opens with the money alone (R105). Renamed: Calendar → Deliveries calendar, Quality →
+Lots, hold points & NCRs, Construction records → WHS plan & excavations, Forms → Forms & checklists, Claims → Claims
+summary. A door's name is its page's title now, so you land on the page you pressed (Members is Who is on this job,
+Vocabulary is Words and names, and so on). The rail draws Who is on this job and Words and names, which only the phone's
+drawer had, and lights one heading — it matched loosely, and SWMS sign-on opened two. `nav.test.ts` holds the shape:
+every screen has a door, no name twice, three to eight doors a heading, twelve headings at most.
+
 ## Not built, and deliberately so
 
 - **Organisation and project creation.** `projects` can be inserted by an org admin;

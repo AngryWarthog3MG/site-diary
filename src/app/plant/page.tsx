@@ -11,7 +11,7 @@ import { DefectList, type DefectRow } from './defect-list';
 import { OutboxStatus } from '@/components/outbox-status';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Plant · Kooboolong IMS' };
+export const metadata = { title: 'Plant prestarts · Kooboolong IMS' };
 
 /**
  * Plant: which machines have been walked around this morning, what is
@@ -52,7 +52,7 @@ export default async function PlantPage({ searchParams }: { searchParams: Promis
   return (
     <main className="sheet">
       <p className="label"><BrandMark size={18} /> {current.project.name}</p>
-      <h1 className="page-title">Plant</h1>
+      <h1 className="page-title">Plant prestarts</h1>
       <p className="page-subtitle">
         Every machine gets a walk-around before it starts: fluids, leaks, tracks or tyres, lights,
         guards, the bits that fall off. The operator answers each check and signs; a defect tags

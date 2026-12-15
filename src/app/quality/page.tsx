@@ -13,7 +13,7 @@ import {
 import { NewItpForm, OpenLotForm, RaiseNcrForm, NcrClockSetting } from './quality-forms';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Quality · Kooboolong IMS' };
+export const metadata = { title: 'Lots, hold points & NCRs · Kooboolong IMS' };
 
 /**
  * The job's quality record: its inspection and test plans, the lots worked to
@@ -50,7 +50,7 @@ export default async function QualityPage({ searchParams }: { searchParams: Prom
   return (
     <main className="sheet">
       <p className="label"><BrandMark size={18} /> {current.project.name}</p>
-      <h1 className="page-title">Quality</h1>
+      <h1 className="page-title">Lots, hold points &amp; NCRs</h1>
       <p className="page-subtitle">
         Inspection and test plans, the lots worked to them, hold points, non-conformances, and the calibration register.
       </p>

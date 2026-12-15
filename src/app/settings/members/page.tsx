@@ -9,7 +9,7 @@ import { MembersForm, AccessHistory, type AccessEvent, type MemberRow } from './
 import { InductionsBlock } from './inductions-block';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Members · Kooboolong IMS' };
+export const metadata = { title: 'Who is on this job · Kooboolong IMS' };
 
 export default async function MembersPage({
   searchParams,
@@ -112,7 +112,7 @@ export default async function MembersPage({
         <header className="page-header">
           <div>
             <p className="label">{current.project.name}</p>
-            <h1 className="page-title">Members</h1>
+            <h1 className="page-title">Who is on this job</h1>
             <p className="page-subtitle">
               Who is on this job. Add someone with their email and a title; they sign in with that email. The title
               says what they can do; the tick boxes under Access say which screens they see.

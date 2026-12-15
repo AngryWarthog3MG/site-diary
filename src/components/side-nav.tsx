@@ -44,12 +44,22 @@ export function SideNav() {
   // the session so a desk that likes everything open keeps it that way.
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const viewer = { role: me?.role ?? null, screens: me?.screens ?? null, finance: me?.finance ?? null, features: me?.features ?? null, canRecord: Boolean(me?.canRecord), multiJob: (me?.projects?.length ?? 0) > 1 };
-  // The rail draws every heading as a dropdown; Settings sits in its foot, and the crew pages live under it.
+  // The rail draws every heading as a dropdown, every door the drawer has — but Settings, which sits in its foot.
   // The job's headings first, then the company's (README R87) — the same split as the drawer and the home bar.
   const groups = navFor(viewer)
-    .map((g) => ({ ...g, items: g.items.filter((it) => it.href !== '/settings' && it.when !== 'canRecord') }))
+    .map((g) => ({ ...g, items: g.items.filter((it) => it.href !== '/settings') }))
     .filter((g) => g.items.length > 0);
-  const isHereGroup = (label: string) => groups.find((g) => g.label === label)?.items.some((it) => (it.href === '/' ? pathname === '/' : pathname.startsWith(it.href))) ?? false;
+  // The longest section address that prefixes the path is where you are — so /swms/sign lights
+  // "Sign on: SWMS" under For you, and not "SWMS & JSA" and its heading as well.
+  const hereHref = (() => {
+    let best = pathname === '/' ? '/' : '';
+    for (const g of groups) for (const it of g.items) {
+      if (it.href !== '/' && (pathname === it.href || pathname.startsWith(`${it.href}/`)) && it.href.length > best.length) best = it.href;
+    }
+    if (!best && pathname.startsWith('/settings')) best = '/settings';
+    return best;
+  })();
+  const isHereGroup = (label: string) => groups.find((g) => g.label === label)?.items.some((it) => it.href === hereHref) ?? false;
   useEffect(() => {
     try { const saved = window.sessionStorage.getItem('site-diary-rail'); if (saved) setOpen(JSON.parse(saved) as Record<string, boolean>); } catch { /* no storage */ }
   }, []);
@@ -82,16 +92,6 @@ export function SideNav() {
   const jobId = me?.project?.id ?? projectParam ?? null;
   const q = jobId ? `?project=${jobId}` : '';
   const see = (screen: 'settings') => showNav({ href: '/settings', name: '', what: '', screen }, viewer);
-  // The longest section address that prefixes the path is where you are — so /swms/sign lights
-  // "Sign on" and not "SWMS & JSA" as well.
-  const hereHref = (() => {
-    let best = pathname === '/' ? '/' : '';
-    for (const g of groups) for (const it of g.items) {
-      if (it.href !== '/' && (pathname === it.href || pathname.startsWith(`${it.href}/`)) && it.href.length > best.length) best = it.href;
-    }
-    if (!best && pathname.startsWith('/settings')) best = '/settings';
-    return best;
-  })();
   const here = (href: string) => href === hereHref;
   const isOpen = (label: string) => open[label] ?? isHereGroup(label);
 

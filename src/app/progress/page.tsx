@@ -42,7 +42,7 @@ export default async function ProgressPage({
       <p className="label">
         <BrandMark size={18} /> {current.project.name}
       </p>
-      <h1 className="page-title">How far along each area is</h1>
+      <h1 className="page-title">Progress</h1>
       <p className="page-subtitle">
         Taken from the days you have signed. An area only moves when a supervisor says it
         moved — nothing here is estimated, and nothing creeps up on its own.

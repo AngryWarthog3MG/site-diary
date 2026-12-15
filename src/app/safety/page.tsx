@@ -10,7 +10,7 @@ import { loadSafety } from '@/lib/safety/load';
 import { VERDICT_LABEL, type Verdict } from '@/lib/subcontractors/model';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Safety · Kooboolong IMS' };
+export const metadata = { title: 'Safety dashboard · Kooboolong IMS' };
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -35,7 +35,7 @@ export default async function SafetyPage({ searchParams }: { searchParams: Promi
   return (
     <main className="sheet sheet--wide">
       <p className="label"><BrandMark size={18} /> {current.project.name}</p>
-      <h1 className="page-title">Safety</h1>
+      <h1 className="page-title">Safety dashboard</h1>
       <p className="page-subtitle">Every number here is read from the record, today. Nothing is typed in. <a href={`/api/safety/pdf?project=${current.project_id}`} target="_blank" rel="noopener">Monthly safety report (PDF)</a></p>
 
       <p className="label">Today</p>

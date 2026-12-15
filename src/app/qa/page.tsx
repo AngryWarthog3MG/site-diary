@@ -134,7 +134,7 @@ export default async function QaHomePage({ searchParams }: { searchParams: Promi
       )}
       {!office && home && home.itps.length === 0 && <p className="caption">The office brings an inspection and test plan onto the job.</p>}
 
-      <p className="caption" style={{ marginTop: '1rem' }}>Lots, hold points and non-conformances by the conformance rules: <Link href={`/quality${q}`}>Quality</Link>.</p>
+      <p className="caption" style={{ marginTop: '1rem' }}>Lots, hold points and non-conformances by the conformance rules: <Link href={`/quality${q}`}>Lots, hold points &amp; NCRs</Link>.</p>
     </main>
   );
 }

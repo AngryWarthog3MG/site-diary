@@ -15,7 +15,7 @@ import { OutboxStatus } from '@/components/outbox-status';
 import type { HcDoc } from '@/lib/subcontract/model';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Construction records · Kooboolong IMS' };
+export const metadata = { title: 'WHS plan & excavations · Kooboolong IMS' };
 
 interface WhsPlan {
   id: string; version: number; responsibilities: string; consultation_arrangements: string; incident_arrangements: string;
@@ -58,7 +58,7 @@ export default async function ConstructionPage({ searchParams }: { searchParams:
   return (
     <main className="sheet">
       <p className="label"><BrandMark size={18} /> {current.project.name}</p>
-      <h1 className="page-title">Construction records</h1>
+      <h1 className="page-title">WHS plan &amp; excavations</h1>
       <p className="page-subtitle">
         The head contractor&rsquo;s plans you work to — or your own WHS management plan when you are principal contractor — the
         services and trench record for every dig, and the white cards on the crew list.

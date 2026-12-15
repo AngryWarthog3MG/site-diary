@@ -5,7 +5,7 @@ import { canAuthorEntries, requireUser, resolveProject } from '@/lib/auth';
 import { VocabularyForm, type KeywordRow } from './vocabulary-form';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Vocabulary · Kooboolong IMS' };
+export const metadata = { title: 'Words and names · Kooboolong IMS' };
 
 export default async function VocabularyPage({
   searchParams,
@@ -41,7 +41,7 @@ export default async function VocabularyPage({
         <header className="page-header">
           <div>
             <p className="label">{current.project.name}</p>
-            <h1 className="page-title">Vocabulary</h1>
+            <h1 className="page-title">Words and names</h1>
             <p className="page-subtitle">
               Site names, suppliers, plant and area shorthand used by transcription and extraction.
             </p>

@@ -13,7 +13,7 @@ import { describeEvery } from '@/lib/forms/schedule';
 import { summariseForms, CATEGORY_LABEL } from '@/lib/forms/model';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Forms · Kooboolong IMS' };
+export const metadata = { title: 'Forms & checklists · Kooboolong IMS' };
 
 /**
  * Forms (README R180): the ones this person may fill, the ones they have open, and the job's completed-forms
@@ -47,7 +47,7 @@ export default async function FormsPage({ searchParams }: { searchParams: Promis
   return (
     <main className="sheet">
       <p className="label"><BrandMark size={18} /> {current.project.name}</p>
-      <h1 className="page-title">Forms</h1>
+      <h1 className="page-title">Forms &amp; checklists</h1>
       <p className="page-subtitle">
         The company&rsquo;s checklists, filled on the phone and saved as you go. A failing answer goes on the non-compliance register;
         the ones the form says to raise become actions. Nothing is on the record until the form is completed.

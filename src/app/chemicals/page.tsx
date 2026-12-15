@@ -11,7 +11,7 @@ import { SDS_STATUS_LABEL, hazardLabel, sdsNeedsAttention } from '@/lib/chemical
 import { ChemicalsScreen } from './chemicals-screen';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Chemicals · Kooboolong IMS' };
+export const metadata = { title: 'Chemicals & SDS · Kooboolong IMS' };
 
 /**
  * The hazardous chemicals register for this workplace: what is here, where it
@@ -39,7 +39,7 @@ export default async function ChemicalsPage({ searchParams }: { searchParams: Pr
   return (
     <main className="sheet chemreg">
       <p className="label"><BrandMark size={18} /> {current.project.name}</p>
-      <h1 className="page-title">Chemicals on site</h1>
+      <h1 className="page-title">Chemicals &amp; SDS</h1>
       <p className="page-subtitle">
         {canPutOnSite
           ? 'Everything hazardous used, handled or stored here, and the safety data sheet for each. Keep it current and keep it where the crew can reach it — that is what the law asks of this page. Print it for the smoko hut so it is still readable when the network is not.'
