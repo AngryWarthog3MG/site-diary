@@ -2,6 +2,8 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   assetVerdict, type AssetRow, type AssetVerdict, type CheckoutFacts, type DoneFacts, type MeterFacts, type ProfileRow,
 } from './model';
+import type { MachineFacts } from './board';
+import type { RecordFacts } from '../plant/inspections';
 
 /**
  * The asset register under the caller's RLS (README R186): every asset of the
@@ -66,4 +68,22 @@ export async function loadAssetRegister(supabase: SupabaseClient, orgId: string,
 
   const verdicts = assets.map((a) => assetVerdict(a, profiles, done, readings.get(a.id) ?? [], checkouts, today));
   return { verdicts, profiles, done, readings, checkouts };
+}
+
+/**
+ * A machine's own side of things, by its plant register id (README R202): what its inspection and registration are
+ * worked out from, and the jobs it is on. Read from where they are kept — never copied onto the asset.
+ */
+export async function loadMachineFacts(supabase: SupabaseClient, orgId: string, plantId?: string): Promise<Record<string, MachineFacts>> {
+  const machines = supabase.from('plant_register').select('id, inspection_basis, inspection_interval_months, registration_required, registration_no, registration_expires_on, plant_maintenance_records(kind, done_on, next_due_on, outcome), project_plant(active, project:projects(code, active))').eq('org_id', orgId);
+  const { data, error } = await (plantId ? machines.eq('id', plantId) : machines);
+  if (error) throw new Error(`Could not read the plant register: ${error.message}`);
+  type Job = { code: string; active: boolean };
+  type Raw = Omit<MachineFacts, 'records' | 'jobs'> & { id: string; plant_maintenance_records: RecordFacts[] | null; project_plant: Array<{ active: boolean; project: Job | Job[] | null }> | null };
+  const out: Record<string, MachineFacts> = {};
+  for (const { id, plant_maintenance_records: records, project_plant: links, ...facts } of (data ?? []) as unknown as Raw[]) {
+    const jobs = (links ?? []).filter((l) => l.active).map((l) => (Array.isArray(l.project) ? l.project[0] : l.project)).filter((j): j is Job => Boolean(j?.active)).map((j) => j.code).sort();
+    out[id] = { ...facts, registration_required: Boolean(facts.registration_required), records: records ?? [], jobs };
+  }
+  return out;
 }

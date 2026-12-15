@@ -1,4 +1,4 @@
-import { loadAssetRegister } from '@/lib/assets/load';
+import { loadAssetRegister, loadMachineFacts } from '@/lib/assets/load';
 import { assetRegister } from '@/lib/registers/assets';
 import { registerContext, registerPdf } from '@/lib/registers/respond';
 import { readIds, readScope, scopeLine } from '@/lib/registers/select';
@@ -26,6 +26,6 @@ export async function GET(request: Request) {
     const onJob = new Set((links ?? []).map((l) => l.plant_id as string));
     shown = all.filter((v) => (v.asset.plant_id && onJob.has(v.asset.plant_id)) || v.custody?.project_code === ctx.project.code);
   }
-  const doc = assetRegister(shown, ctx.today);
+  const doc = assetRegister(shown, ctx.today, await loadMachineFacts(ctx.supabase, ctx.org.id));
   return registerPdf(doc, ctx, { slug: 'assets', scope: scopeLine(scope, shown.length, all.length, ctx.project, ctx.org.name) });
 }

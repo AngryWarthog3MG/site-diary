@@ -593,7 +593,11 @@ improvising; the register once shipped dead because a live smoke test was skippe
   next due. Keeping = `app.can_manage_plant`; the labourer reads none and is never an assignee (no door to actions).
   Screens `/assets`, `/assets/[id]` (screen `assets`; outbox kinds `asset_checkout`, `asset_checkin`, `asset_meter`);
   `/api/assets/register/pdf` (R117 layout, `?scope=job` = the job's plant list + what is checked out onto it) and
-  `/api/assets/labels?ids=` (QR labels), both in `outputFileTracingIncludes`. What's due source `assets`. Suite 72
+  `/api/assets/labels?ids=` (QR labels), both in `outputFileTracingIncludes`. What's due source `assets`. Suite 72.
+  The screens' wording and shape are README R202: `board.ts` (pure, node-tested) is the ONE line said about a thing —
+  `checkLine` = its profiles AND a machine's own inspection and registration (`loadMachineFacts`, read from the plant
+  register, never copied), used by the list, its page and the print; `boardRows` / `inView` / `countViews` the four lists.
+  On screen a profile is a "regular check" and custody is "who has it" — never the table's words; one panel open at a time
 - `src/lib/risks/` — the risk register (README R187): `model.ts` (pure, node-tested; `DEFAULT_MATRIX` = the SWMS matrix =
   `app.risk_matrix_default()`, held equal by test; `riskLevelOn` / `reviewDue` the TS twins of `app.risk_level` /
   `app.risk_profile_review_due` — change both together; `riskScore`, `summariseRisks` the ONE arithmetic for the gauges,

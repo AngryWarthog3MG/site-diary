@@ -4551,6 +4551,30 @@ Vocabulary is Words and names, and so on). The rail draws Who is on this job and
 drawer had, and lights one heading — it matched loosely, and SWMS sign-on opened two. `nav.test.ts` holds the shape:
 every screen has a door, no name twice, three to eight doors a heading, twelve headings at most.
 
+**R202. Assets & equipment, made simple.** "Simplify the assets and equipment section, make it more user friendly and
+easier to understand and navigate." R186 built the register whole and its screens read like the tables behind it: profile,
+custody, discharges, class, twelve fields to add an extinguisher, and five sections open at once on every asset. The
+record underneath is unchanged — no table, rule or address moved — and the screens now answer what people ask.
+
+- **The list.** Four lists to press, each with its count: Everything, On this job, Needs attention (overdue, due within 30
+  days, or late coming back), Out with someone. Then a finder, then one line per thing under a heading per type: what it
+  is, where it is or who has it, and one mark for its checks. Press the line to open it. Printing and its tick boxes
+  appear when asked for.
+- **Adding** asks what it is first, then the name, where it is kept, its number and whose it is. The rest is under More
+  details. A machine goes onto the plant register and this job's plant list from the same button, and saving lands on the
+  new thing's own page, where the checks it usually needs are one press away.
+- **One thing's page** opens with the next check, who has it and where it is kept, then Record a check, Hand it to
+  someone (It's back, when someone has it) and Enter hours, one open at a time. Below: regular checks, history, details.
+  Hours are drawn only where there is a meter. The crew's names are offered when handing over, never forced.
+- **The words.** A profile is a regular check, custody is who has it, retired is no longer in use. The tables keep their
+  names.
+- **A fault found on the way.** A machine's own inspection and registration live on the plant register (R64), and the
+  asset register did not read them: a machine with an inspection on record said "Nothing set", on the screen and on the
+  printed register. `src/lib/assets/board.ts` (`checkLine`, `machineChecks`) says the worst of both, from
+  `plant/inspections.ts`'s own functions, and the print takes the same answer. Nothing set is still grey, never green:
+  it is not a pass.
+- No database change. `board.ts` is node-tested; the forms were driven in a browser with sample data.
+
 ## Not built, and deliberately so
 
 - **Organisation and project creation.** `projects` can be inserted by an org admin;
