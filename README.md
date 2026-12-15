@@ -4415,6 +4415,19 @@ with a login; and a pass is once, for good, even when the induction later change
   `scripts/induction-build.mjs` renders it to the PDF and to a questions file the editor loads ("Load sections and
   questions from a file"). A rule or a number in it is company policy: Mitchell's to change, not an edit. The 54
   questions are proposed — the paper questionnaire was not supplied — and are his to read before issuing.
+- *The deck, drawn (15/12).* Mitchell, after sitting it: "can we tidy it up with better text and visuals?" It was
+  111 slides of bullets with not one picture. The same 111 slides, sections and order now carry a pictogram each
+  (`icons.mjs`, one hand-drawn set — beside the title, or large under it when the slide has the room), lists drawn
+  as tiles, icon rows and numbered rules, and the things a picture says faster drawn as pictures (`art.mjs`): the
+  PPE on the person who wears it, the knees-not-waist lift, restraint against arrest, the fire triangle, the four
+  sign shapes, speed roundels, the test-tag colours, the heat ladder, four cans and no fifth. The palette is the
+  app's green, and each section opens on the company's own artwork (`public/brand/wave.jpg`) — the build never
+  draws artwork of its own in that style. The builder sizes each slide to fill its page: type grows or shrinks, and
+  only then is the picture enlarged. What did NOT change is the induction: the 54 questions moved untouched into
+  `questions.mjs`, apart from how a slide looks, and every rule and number is where it was — the wording was only
+  tightened. Proven by comparing the built questions file and each section's numbers and words with the version in
+  force. An issued induction is frozen, so this goes live only as the next version: Change it → Replace the slides
+  → Load sections and questions from a file → Issue. Nobody who has passed, or was recorded in person, is asked again.
 - *Everyone already here had done it (08/12).* Mitchell, with the deck uploaded and nothing issued: "dont issue the
   induction, everyone that is already in the app has passed the induction already." Issuing never sent it to anyone
   already on the books — only Send does, and the first-job trigger for people who join afterwards — but the list

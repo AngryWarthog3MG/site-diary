@@ -161,7 +161,12 @@ improvising; the register once shipped dead because a live smoke test was skippe
   their first job in the company is assigned by trigger `z_member_joins_company_induction`; every path that adds a
   member then calls `notifyInduction(..., { onlyNew: true })`. Bucket `company-inductions` `{org}/{induction}/…`
   (in the orphan check). The deck: `docs/induction/deck.mjs` → `node scripts/induction-build.mjs` → the PDF and the
-  questions file the editor loads; a rule or number in it is company policy — Mitchell's to change
+  questions file the editor loads; a rule or number in it is company policy — Mitchell's to change. Beside it:
+  `questions.mjs` (the 54 questions, apart from how a slide looks — a restyle must leave the built questions file
+  identical), `icons.mjs` (every slide names a pictogram; the build refuses one without), `art.mjs` (the diagrams — a
+  drawing never says more than its slide). `--peek DIR` writes every slide as a PNG, `--sizes` each slide's fit; a
+  slide reported OVER is cut off — fix it before it is uploaded. Covers use the company's own `public/brand/wave.jpg`;
+  never draw artwork in that style
 - `src/lib/members/account.ts` — removed from their last job, the account is CLOSED, never deleted (README R115): a ban in
   the auth service, the profile and the record kept, `account_closed` / `account_reopened` in `member_access_events`. The
   members DELETE calls `closeAccountIfOrphaned`; add and bulk add call `reopenAccount`. Never `auth.admin.deleteUser` —
