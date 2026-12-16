@@ -24,7 +24,7 @@ export function Line({ row }: { row: ListRow }) {
         <span className="ls__go" aria-hidden>{row.href ? '›' : ''}</span>
     </>
   );
-  return <li className="ls__row">{row.href ? <Link className="ls__open" href={row.href}>{inner}</Link> : <div className="ls__open ls__open--flat">{inner}</div>}</li>;
+  return <li className="ls__row">{row.href && row.file ? <a className="ls__open" href={row.href} target="_blank" rel="noopener">{inner}</a> : row.href ? <Link className="ls__open" href={row.href}>{inner}</Link> : <div className="ls__open ls__open--flat">{inner}</div>}</li>;
 }
 
 const STEP = 30;

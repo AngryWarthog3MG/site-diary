@@ -19,9 +19,9 @@ export const metadata = { title: 'Staff · Kooboolong IMS' };
  * offer. Nothing on the page is a copy: each line is the staff list, the crew lists, the tickets and the inductions
  * themselves, so a change here is the change everywhere. Admin.
  */
-export default async function StaffPage({ searchParams }: { searchParams: Promise<{ project?: string; job?: string }> }) {
+export default async function StaffPage({ searchParams }: { searchParams: Promise<{ project?: string; job?: string; person?: string }> }) {
   const { userId, memberships, aal } = await requireUser();
-  const { project, job } = await searchParams;
+  const { project, job, person } = await searchParams;
   const current = resolveProject(memberships, project);
   if (!current) redirect('/');
   guardScreen(current, 'staff');
@@ -72,6 +72,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
         people={people} jobs={jobs} crewCounts={crewCounts} roles={roles}
         competencies={input.competencies.filter((c) => !c.retired).map((c) => ({ key: c.key, label: c.label }))}
         codeEntered={aal.current === 'aal2'}
+        initialPerson={person}
         initialJob={job && jobs.some((j) => j.id === job) ? job : 'all'}
         offList={loginsOffTheList(input)}
       />

@@ -4599,6 +4599,38 @@ words only: no table, rule, address, permission, saved row or print changed.
 - The day's review, the prestart and the gate keep their own screens as they were: they are where the record is made, and
   were not rearranged to match a list.
 
+### R204. Search
+
+Mitchell: "add a search tab to find tabs, files etc." The menu has over fifty doors and the records sit behind them, so
+finding one thing meant knowing which door it was behind.
+
+**One box.** `/search` is in the rail under Home, in the phone's Menu and as a button in its top bar, and the home page
+(a labourer's too) carries the box itself. It is for every role, has no screen key, and opens nothing by itself.
+
+**Pages answer as you type**, on the phone, with no connection: the person's own menu, plus the pages and tabs the menu
+does not draw ("White cards", "Add time", "What each role must hold") and the words people use instead of our names
+("payroll", "msds", "dial before you dig"). `src/lib/search/pages.ts` is built from `nav.ts` and asks the menu's question
+of every line, so nothing is offered that will not open.
+
+**Files and records follow a moment later**, from `GET /api/search`. `src/lib/search/sources.ts` is the list of places: one
+row each, with the columns it reads, the columns a word is looked for in, and where a hit goes. Each is read under the
+caller's own login and only if its screen opens for them on this job. So Search is not a second way in: it shows what
+the person could have walked to. Every word has to match. A number finds its record however it is typed (INC-003, inc3),
+a day finds that day's records, and the name of a sort of record narrows to it ("permit trench"). The words in signed
+diaries and inside read-in job documents use the two searches Ask already had, with the page number.
+
+**A file opens from the list.** The link names the row, never the path: `/api/search/file` reads the row under the
+caller's login, asks for the screen on that row's job, and signs a five-minute link as it is opened.
+
+**"Nothing found" has to be true.** A place that did not answer is named on the screen with Try again, and with no signal
+the page says only pages are shown. The same nil-is-not-a-gap rule as the diary.
+
+**What it never searches**, on purpose: health monitoring, messages, a person's private details, and any figure in
+dollars. Another job's records are found from that job. Photographs have their own finder (R183).
+
+No table, rule or migration. What is typed is kept in the page's address and nowhere else: it is not stored or logged.
+Staff opens on one person (`?person=`), so a name found lands on them.
+
 ## Not built, and deliberately so
 
 - **Organisation and project creation.** `projects` can be inserted by an org admin;

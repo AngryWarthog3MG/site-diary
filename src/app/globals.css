@@ -5601,3 +5601,29 @@ a.safety__tile:hover { border-color: var(--teal); }
 @media print { .ls__tabs--press { display: none; } .ls__panel[hidden] { display: block; } .ls__how { display: none; } }
 .setup__filter select.field { min-width: 6rem; padding-right: 2rem; }
 .ls__how + .ls { margin-top: 0; }
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Search (README R204): one box, drawn the same on the home page and on its own. */
+.searchbox { display: flex; align-items: center; gap: 0.6rem; min-height: 3rem; padding: 0 0.9rem; border: 1px solid var(--ink-12); border-radius: 0.75rem; background: #fff; color: var(--ink-60); }
+.searchbox:focus-within { border-color: var(--teal); box-shadow: 0 0 0 3px var(--teal-tint); }
+.searchbox svg { flex: none; }
+.searchbox__input { flex: 1 1 auto; min-width: 0; width: 100%; padding: 0.7rem 0; border: 0; outline: 0; background: none; color: var(--ink); font: inherit; font-size: 1rem; }
+.dash > .searchbox { margin-top: 0.75rem; }
+.search-button { padding-inline: 0.65rem; text-decoration: none; min-height: 2.1rem; }
+@media (max-width: 350px) {
+  /* Four buttons on the smallest phone: closer together, and none on two lines. */
+  .topbar { padding-inline: 0.6rem; }
+  .topbar__actions { gap: 0.25rem; }
+  .topbar__actions .home-button, .topbar__actions .menu-button, .topbar__actions .refresh-button { padding-inline: 0.5rem; white-space: nowrap; }
+}
+.search__found { display: grid; gap: 1rem; }
+.search__found:empty { display: none; }
+.search__found--old { opacity: 0.5; }
+.search__found .quotebtn { justify-self: start; }
+.search__hints { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+.search__hints li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; color: var(--ink-60); font-size: 0.9rem; }
+@media (max-width: 699px) {
+  /* The day still comes first on a phone (README R97); the box sits with the other ways around. */
+  .dash > .searchbox { order: 3; }
+}

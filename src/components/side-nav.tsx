@@ -6,7 +6,7 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import { BrandMark } from '@/components/brand-mark';
 import { RefreshButton } from '@/components/refresh-button';
 import { ROLE_LABEL } from '@/lib/roles';
-import { COMPANY_LABEL, SITE_LABEL, HOME_ITEM, navFor, showNav } from '@/lib/nav';
+import { COMPANY_LABEL, SITE_LABEL, HOME_ITEM, SEARCH_ITEM, navFor, showNav } from '@/lib/nav';
 import { onJob } from '@/lib/jobs';
 import { JobSwitcher, type SwitchableJob } from '@/components/job-switcher';
 import type { MemberRole } from '@/types/database';
@@ -111,6 +111,9 @@ export function SideNav() {
       <ul className="rail__list">
         <li>
           <Link className={`rail__item${here('/') ? ' rail__item--here' : ''}`} href={`/${q}`}>{HOME_ITEM.name}</Link>
+        </li>
+        <li>
+          <Link className={`rail__item${here('/search') ? ' rail__item--here' : ''}`} href={`/search${q}`}>{SEARCH_ITEM.name}</Link>
         </li>
         {groups.map((group, i) => {
           const items = group.items;

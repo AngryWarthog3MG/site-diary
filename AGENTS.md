@@ -474,6 +474,14 @@ improvising; the register once shipped dead because a live smoke test was skippe
   without only on the login, the link landing, the visitor's gate and the offline page — a new path prefix that
   hides it needs a reason written there. The phone's top bar (`top-bar.tsx`: Home, Menu, Refresh) follows the same rule
   — `refresh-button.tsx` and `app-menu.tsx` carry the exclusion too; change all three together
+- `src/lib/search/` — Search (README R204; `/search`, every role, no screen key; `SEARCH_ITEM` sits outside `NAV_GROUPS` like Home):
+  `query.ts` (pure, node-tested: `readQuery` strips anything PostgREST or LIKE would read as syntax — never build a filter from
+  raw text), `pages.ts` (pure, node-tested: the menu's doors via `navFor` + `INNER_PAGES` + the words people use; matched on the
+  phone), `sources.ts` (ONE ROW PER PLACE: table, spelled-out `select`, columns matched, screen, link), `run.ts` (all asked at once
+  under the caller's RLS, gated by `sees`; a place that fails is NAMED, never dropped). A new record table gets a row in
+  `sources.ts`; a new page or tab the menu does not draw gets one in `INNER_PAGES`. Never `select *`, never a money column, never
+  health monitoring, messages or `staff_details`; never the service role. Files open through `GET /api/search/file?kind=&id=` (row
+  under RLS → screen on that row's job → a signed link at that moment) — never put a storage path or signed link in a result
 - `src/lib/jobs.ts` — which job you are looking at, and how it sticks (README R87): cookie `kbl-job`;
   `preferJob` puts the chosen job first in the memberships `requireUser` and `/api/me` return, so every screen
   that falls back to "the first active job" opens on it; `switchTarget` is where a switch lands (the section,

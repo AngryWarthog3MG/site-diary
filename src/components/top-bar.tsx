@@ -7,6 +7,7 @@ import { BrandMark } from '@/components/brand-mark';
 import { AppMenu } from '@/components/app-menu';
 import { RefreshButton } from '@/components/refresh-button';
 import { HomeButton } from '@/components/home-button';
+import { SearchButton } from '@/components/search-button';
 
 /**
  * The bar across the top of every screen: the mark on the left, Menu and
@@ -30,6 +31,7 @@ export function TopBar() {
         <div className="topbar__actions">
           <Suspense fallback={null}>
             <HomeButton />
+            <SearchButton />
             <AppMenu slotId="menu-slot-bar" />
           </Suspense>
           <RefreshButton />

@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 import { BrandMark } from '@/components/brand-mark';
 import { RefreshButton } from '@/components/refresh-button';
 import { SectionBar } from '@/components/section-bar';
+import { SearchBox } from '@/components/search-box';
 import {
   requireUser,
   resolveProject,
@@ -99,6 +100,7 @@ export default async function TodayPage({
       {(current.role === 'admin' || current.role === 'pm') && <ApprovalsNudge orgId={current.project.org.id} projectId={current.project_id} />}
       <WaitingPanel userId={userId} projectId={current.project_id} />
 
+      <SearchBox projectId={current.project_id} />
       <SectionBar groups={groups} q={q} jobId={current.project_id} orgName={current.project.org.name} />
       <FirstRun role={current.role} />
 

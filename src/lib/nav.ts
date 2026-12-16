@@ -45,6 +45,9 @@ export const COMPANY_LABEL = 'The company';
 
 export const HOME_ITEM: NavItem = { href: '/', name: 'Home', what: 'Today’s diary — record it, or type it in', screen: 'today' };
 
+/** Search (README R204): every role, every screen, outside the headings like Home — it is how you find a heading. */
+export const SEARCH_ITEM: NavItem = { href: '/search', name: 'Search', what: 'Find a page, a file or a record' };
+
 export const NAV_GROUPS: NavGroup[] = [
   // ---- Site: this job's own record ------------------------------------------------------------
   // Nine headings, each one saying in plain words what is inside (README R201). A door goes where someone who has never

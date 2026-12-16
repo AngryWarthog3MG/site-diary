@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { SearchBox } from '@/components/search-box';
 import { BrandMark } from '@/components/brand-mark';
 import { SignOutButton } from '@/components/sign-out-button';
 import { FirstRun } from '@/components/first-run';
@@ -93,6 +94,7 @@ export async function LabourerHome({ current, name, userId, jobs = [] }: { curre
           <div className="dash-head__tools"><SignOutButton /></div>
         </div>
       </header>
+      <SearchBox projectId={current.project_id} />
       {jobs.length > 1 && (
         <section className="labhome__jobs">
           <p className="caption">You are on {jobs.length} jobs. Pick the one you are at today — the gate, the prestart and the SWMS below are that job’s.</p>

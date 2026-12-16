@@ -10,6 +10,8 @@ export interface ListRow {
   id: string;
   /** Where pressing it goes; none where there is nothing further to open. */
   href: string | null;
+  /** A stored file: it opens in a tab of its own, so the list is still there after it. */
+  file?: boolean;
   title: string;
   /** Plain lines under the title; blanks are dropped. */
   sub?: Array<string | null | undefined | false>;

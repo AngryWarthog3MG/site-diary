@@ -27,7 +27,7 @@ const BLANK_TICKET = { key: 'white_card', no: '', issued: '', expires: '', photo
  * row, the ticket, the induction — then re-reads the page, so what is shown is what is stored. A ticket and an
  * induction are added here exactly as they are from the job's own screens; nothing is kept twice.
  */
-export function StaffScreen({ orgId, orgName, projectId, userId, today, people, jobs, crewCounts, roles, competencies, codeEntered, initialJob, offList = [] }: {
+export function StaffScreen({ orgId, orgName, projectId, userId, today, people, jobs, crewCounts, roles, competencies, codeEntered, initialJob, initialPerson, offList = [] }: {
   orgId: string; orgName: string; projectId: string; userId: string; today: string;
   people: Person[]; jobs: Job[]; crewCounts: Record<string, number>; roles: string[];
   competencies: Array<{ key: string; label: string }>;
@@ -35,6 +35,8 @@ export function StaffScreen({ orgId, orgName, projectId, userId, today, people, 
   codeEntered: boolean;
   /** The job the page opened filtered to, when it came from a job's Settings (README R148). */
   initialJob?: JobFilter;
+  /** Someone Search was asked for (README R204): the list opens on their name, with them open. */
+  initialPerson?: string;
   /** Logins on the company's jobs with no staff row yet — offered here, so the page is everyone (README R148). */
   offList?: Array<{ name: string; where: string[] }>;
 }) {
@@ -116,6 +118,14 @@ export function StaffScreen({ orgId, orgName, projectId, userId, today, people, 
     })();
     return () => { live = false; };
   }, [cardPaths]);
+
+  useEffect(() => {
+    const p = initialPerson ? people.find((x) => x.id === initialPerson) : undefined;
+    if (!p) return;
+    setQ(p.name); setShowLeft(!p.active); toggle(p);
+    // Once, as the page opens: after that the finder is theirs.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function toggle(p: Person) {
     if (ticketDirty && openId) { pointAtTicket('This ticket is not saved yet. Press Save ticket, or Clear to drop it.'); return; }

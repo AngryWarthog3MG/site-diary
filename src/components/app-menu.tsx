@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
-import { COMPANY_LABEL, SITE_LABEL, HOME_ITEM, navFor, type NavItem } from '@/lib/nav';
+import { COMPANY_LABEL, SITE_LABEL, HOME_ITEM, SEARCH_ITEM, navFor, type NavItem } from '@/lib/nav';
 import { onJob } from '@/lib/jobs';
 import { JobSwitcher, type SwitchableJob } from '@/components/job-switcher';
 import type { MemberRole } from '@/types/database';
@@ -93,6 +93,7 @@ export function AppMenu({ slotId }: { slotId: string }) {
         </div>
       )}
       {item(HOME_ITEM, 'wide')}
+      {item(SEARCH_ITEM, 'wide')}
 
       {groups.map((group, i) => {
         // Two parts (README R111): "Site · this job" captions the site's headings, "Company · <name>" the company's.
